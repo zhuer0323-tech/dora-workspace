@@ -98,6 +98,8 @@ section{margin-bottom:34px}
 .tg{font-size:12px;padding:1px 9px;border-radius:999px;border:2px solid var(--ink);white-space:nowrap}
 .tg.metro{background:var(--water)} .tg.bus{background:var(--coral)} .tg.taxi{background:var(--yellow)}
 .tg.walk{background:var(--green)} .tg.air{background:#fff}
+.tg.wait{background:#fff;border-style:dashed;color:var(--ink2)}
+.tg.booked{background:var(--green)}
 .tg.mustg{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .tg.flex{background:#fff;border-style:dashed}
 .more{margin-top:8px;border-top:2px dashed #d8d2cc;padding-top:8px;font-size:14px}
@@ -361,22 +363,26 @@ footer{text-align:center;font-size:13px;color:var(--ink2);margin-top:10px}
   <div class="card" style="margin-bottom:14px">
     <div class="muted" style="margin-bottom:6px">同行友人不吃牛肉，以豬肉、雞肉、海鮮為主</div>
     <table class="food">
-      <thead><tr><th>日期</th><th>餐廳</th><th>推薦</th></tr></thead>
+      <thead><tr><th>日期</th><th>餐廳</th><th>推薦</th><th>訂位</th></tr></thead>
       <tbody>
-        <tr><td class="d">12/15 候補</td><td>元堂馬鈴薯排骨湯</td><td>豬骨湯、白飯</td></tr>
-        <tr><td class="d">12/16 午餐</td><td>新美京辣炒雞排</td><td>起司辣炒雞排、炒飯</td></tr>
-        <tr><td class="d">12/16 晚餐</td><td>MGM 목구멍</td><td>豬五花、水芹菜烤肉</td></tr>
-        <tr><td class="d">12/16 備選</td><td>Myth Jokbal／橋村炸雞</td><td>蒜香豬腳／醬油蒜香炸雞</td></tr>
-        <tr><td class="d">12/17 午餐</td><td>聖水馬鈴薯豬骨湯</td><td>豬骨湯、炒飯</td></tr>
-        <tr><td class="d">12/17 下午茶</td><td>Tournesol</td><td>法式吐司、咖啡</td></tr>
-        <tr><td class="d">12/17 備選</td><td>Cafe Onion／聖水豬腳</td><td>Pandoro 麵包／韓式豬腳</td></tr>
-        <tr><td class="d">12/18 午餐</td><td>COEX 商場美食</td><td>豬排飯、海鮮鍋飯</td></tr>
-        <tr><td class="d">12/18 晚上</td><td>明洞街頭小吃／明洞餃子</td><td>糖餅、魚板、辣炒年糕／刀削麵</td></tr>
+        <tr><td class="d">12/16 午餐</td><td>新美京辣炒雞排</td><td>起司辣炒雞排、炒飯</td><td class="d">現場候位</td></tr>
+        <tr><td class="d">12/16 晚餐</td><td>MGM 목구멍</td><td>豬五花、水芹菜烤肉</td><td class="d">其他預約管道</td></tr>
+        <tr><td class="d">12/16 備選</td><td>Myth Jokbal</td><td>蒜香豬腳</td><td class="d">其他預約管道</td></tr>
+        <tr><td class="d">12/16 備選</td><td>橋村炸雞</td><td>醬油蒜香炸雞</td><td class="d">現場候位</td></tr>
+        <tr><td class="d">12/17 午餐</td><td>聖水馬鈴薯豬骨湯</td><td>豬骨湯、炒飯</td><td class="d">現場排隊</td></tr>
+        <tr><td class="d">12/17 下午茶</td><td>Tournesol</td><td>法式吐司、咖啡</td><td class="d">現場候位</td></tr>
+        <tr><td class="d">12/17 備選</td><td>Cafe Onion 聖水</td><td>Pandoro 麵包、咖啡</td><td class="d">現場候位</td></tr>
+        <tr><td class="d">12/17 備選</td><td>聖水豬腳</td><td>韓式豬腳</td><td class="d">現場登記</td></tr>
+        <tr><td class="d">12/17 晚餐</td><td>百濟人參雞湯</td><td>人參雞湯、鮑魚粥</td><td class="d">現場候位</td></tr>
+        <tr><td class="d">12/18 午餐</td><td>COEX 商場美食</td><td>豬排飯、海鮮鍋飯</td><td class="d">—</td></tr>
+        <tr><td class="d">12/18 備選</td><td>明洞餃子</td><td>刀削麵、蒸餃</td><td class="d">現場排隊</td></tr>
+        <tr><td class="d">12/18 晚上</td><td>明洞街頭小吃</td><td>糖餅、魚板、辣炒年糕</td><td class="d">—</td></tr>
       </tbody>
     </table>
+    <div class="muted" style="margin-top:8px">以上餐廳都還沒確認能用 CatchTable Global 線上訂位，不代表不能訂，到現場再看。</div>
   </div>
   <div class="grid2">
-    <div class="card mini"><h4>弘大・延南洞</h4><ul><li>平價韓系服飾：毛衣、針織衫、裙子</li><li>包包、飾品、靴子</li><li>延南洞小眾選物、文創雜貨</li></ul></div>
+    <div class="card mini"><h4>鐘路・弘大・延南洞</h4><ul><li>鐘路三街 YEIJAK：天然玉戒指、玉手環</li><li>平價韓系服飾：毛衣、針織衫、裙子</li><li>包包、飾品、靴子</li><li>延南洞小眾選物、文創雜貨</li></ul></div>
     <div class="card mini"><h4>聖水洞</h4><ul><li>MUSINSA、Olive Young N</li><li>emis、Matin Kim、Gentle Monster</li><li>Tamburins 香氛、LCDC Seoul</li></ul></div>
     <div class="card mini"><h4>江南 COEX</h4><ul><li>品牌服飾、美妝</li><li>韓國文創、特色伴手禮</li></ul></div>
     <div class="card mini"><h4>明洞（最後補貨）</h4><ul><li>Olive Young 面膜、保養、彩妝</li><li>SPAO 毛衣、睡衣</li><li>韓國零食、伴手禮</li></ul></div>
@@ -426,22 +432,23 @@ const DAYS = [
    {t:'22:15–23:45',n:'前往 G3 Hotel Chungmuro',tags:[['bus','機場巴士 6001／6015']],
     more:['優先搭機場巴士 6001 或 6015，出發前先查末班車','趕不上末班車：改搭 AREX、夜間機場巴士或計程車']},
    {t:'23:45 後',n:'辦理入住、宵夜或便利商店採買',tags:[['walk','步行']],
-    more:['元堂馬鈴薯排骨湯 <span class="ko">원당감자탕</span>：豬骨湯、韓式辣湯、白飯（深夜備選，先確認營業時間）','便利商店：飯糰、泡麵、熱食、香蕉牛奶'],map:'원당감자탕 명동'},
+    more:['接近午夜，不特別安排餐廳','飯店附近找還開著的宵夜店','便利商店：泡麵、飯糰、熱食、香蕉牛奶']},
    {t:'凌晨',n:'回飯店休息'}
   ]},
- {d:'12/16',w:'三',key:'2026-12-16',area:'弘大・延南洞',color:'#FBE1DB',
-  title:'弘大・延南洞・韓系購物・TOUCH FIVE',
-  tip:'晚上有固定表演時間，MGM 候位太久就改去 Myth Jokbal（蒜香豬腳）或橋村炸雞。',
+ {d:'12/16',w:'三',key:'2026-12-16',area:'鐘路・弘大・延南洞',color:'#FBE1DB',
+  title:'YEIJAK 玉戒・弘大購物・TOUCH FIVE',
+  tip:'晚上有固定表演時間，MGM 候位太久就改去 Myth Jokbal（蒜香豬腳）或橋村炸雞。YEIJAK 營業時間出發前再確認一次。',
   items:[
-   {t:'10:00–11:00',n:'從飯店出發，前往弘大入口站',tags:[['metro','地鐵']]},
-   {t:'11:00–12:30',n:'延南洞逛街、小店、咖啡廳',tags:[['walk','步行']],
-    more:['韓系小眾服飾、質感選物店','文創雜貨、街景拍照']},
-   {t:'12:30–13:30',n:'午餐：新美京辣炒雞排',tags:[['walk','步行']],
-    more:['<span class="ko">신미경 홍대닭갈비</span>','推薦：起司辣炒雞排、炒飯'],map:'신미경 홍대닭갈비'},
-   {t:'13:30–17:00',n:'弘大購物街、韓系服飾、鞋包、飾品',tags:[['walk','步行']],
-    more:['弘大購物街：針織毛衣、外套、裙子、靴子、包包、飾品，單件約 NT$300～800','AK PLAZA Hongdae：潮流服飾、角色商品、K-pop 周邊、快閃店','MUSINSA 弘大門市：街頭穿搭、運動鞋、帽子、設計品牌']},
-   {t:'17:00–18:30',n:'晚餐：MGM 목구멍 韓式烤肉',tags:[['walk','步行']],
-    more:['<span class="ko">목구멍 홍대입구역점</span>・마포구 월드컵북로4길 8','推薦：厚切豬五花、豬頸肉、水芹菜烤肉','備選：Myth Jokbal <span class="ko">미쓰족발</span> 蒜香豬腳；橋村炸雞 <span class="ko">교촌치킨</span>'],map:'목구멍 홍대입구역점'},
+   {t:'10:30',n:'從 G3 飯店出發，前往鐘路三街',tags:[['metro','地鐵']]},
+   {t:'11:00–11:45',n:'YEIJAK 挑選天然玉戒指',tags:[['walk','步行']],
+    more:['YEIJAK Jewelry <span class="ko">예작쥬얼리</span>','종로구 돈화문로 32, 1층（鐘路三街）','推薦：天然玉戒指、玉手環、玉項鍊、飾品'],map:'예작쥬얼리 돈화문로 32'},
+   {t:'11:45–12:30',n:'前往弘大',tags:[['metro','地鐵']]},
+   {t:'12:30–13:30',n:'午餐：新美京辣炒雞排',tags:[['walk','步行'],['wait','現場候位']],
+    more:['<span class="ko">신미경 홍대닭갈비</span>','推薦：起司辣炒雞排、炒飯','2 人建議現場候位；CatchTable 未確認'],map:'신미경 홍대닭갈비'},
+   {t:'13:30–17:00',n:'弘大購物街、延南洞逛街',tags:[['walk','步行']],
+    more:['弘大購物街：針織毛衣、外套、裙子、靴子、包包、飾品，單件約 NT$300～800','AK PLAZA Hongdae：潮流服飾、角色商品、K-pop 周邊、快閃店','MUSINSA 弘大門市：街頭穿搭、運動鞋、帽子、設計品牌','延南洞：小眾服飾、選物店、文創雜貨（這天停留時間較短）']},
+   {t:'17:00–18:30',n:'晚餐：MGM 목구멍 韓式烤肉',tags:[['walk','步行'],['wait','訂位未確認']],
+    more:['<span class="ko">목구멍 홍대입구역점</span>・마포구 월드컵북로4길 8','推薦：厚切豬五花、豬頸肉、水芹菜烤肉','有其他預約管道；CatchTable 未確認','備選：Myth Jokbal <span class="ko">미쓰족발</span> 蒜香豬腳；橋村炸雞 <span class="ko">교촌치킨</span>（都建議現場候位）'],map:'목구멍 홍대입구역점'},
    {t:'18:30–19:15',n:'補逛弘大、前往劇場',tags:[['walk','步行']]},
    {t:'19:15',n:'TOUCH FIVE 報到',must:true,more:['報到時間依票券規定']},
    {t:'20:00',n:'TOUCH FIVE 猛男秀',must:true,
@@ -449,25 +456,26 @@ const DAYS = [
    {t:'表演結束後',n:'返回 G3 飯店',tags:[['metro','地鐵']]}
   ]},
  {d:'12/17',w:'四',key:'2026-12-17',area:'聖水洞・明洞',color:'#E4F1DC',
-  title:'聖水洞逛街日・Tournesol・ONA 搓澡',
-  tip:'也可以直接回明洞吃晚餐，晚上去搓澡比較順。想買 YEIJAK 玉飾品（鐘路三街）可以換掉部分聖水洞時間。',
+  title:'聖水洞逛街・Tournesol・人參雞・ONA 搓澡',
+  tip:'20:00 搓澡是固定時間，百濟人參雞湯排隊太久就改吃簡單的，不要影響預約。',
   items:[
-   {t:'10:00–11:00',n:'早餐、從飯店出發',tags:[['metro','地鐵']]},
-   {t:'11:00–12:00',n:'首爾林散步拍照',flex:true,tags:[['walk','步行']],
-    more:['首爾林站周邊，停留 30～60 分鐘','太冷就直接取消，不影響購物']},
-   {t:'12:00–13:00',n:'午餐：聖水馬鈴薯豬骨湯',tags:[['walk','步行']],
-    more:['<span class="ko">소문난성수감자탕</span>','推薦：馬鈴薯豬骨湯、炒飯，熱門時段要排隊'],map:'소문난성수감자탕'},
+   {t:'10:30–11:30',n:'從 G3 飯店出發，前往聖水洞',tags:[['metro','地鐵']]},
+   {t:'11:30–12:00',n:'首爾林或聖水洞周邊散步',flex:true,tags:[['walk','步行']],
+    more:['太冷就直接取消，不影響購物']},
+   {t:'12:00–13:00',n:'午餐：聖水馬鈴薯豬骨湯',tags:[['walk','步行'],['wait','現場排隊']],
+    more:['<span class="ko">소문난성수감자탕</span>','推薦：馬鈴薯豬骨湯、炒飯','現場排隊為主，CatchTable 未確認可訂','排太久就彈性調整，別壓到下午購物'],map:'소문난성수감자탕'},
    {t:'13:00–15:30',n:'聖水洞購物：MUSINSA、Olive Young',tags:[['walk','步行']],
     more:['MUSINSA Megastore Seongsu：潮流服飾、鞋款、美妝','Olive Young N Seongsu：保養、彩妝、面膜，適合試色','emis 帽包、Matin Kim、MARITHÉ FRANÇOIS GIRBAUD','Gentle Monster 眼鏡、Tamburins 香水與護手霜']},
-   {t:'15:30–16:30',n:'Tournesol 咖啡廳',must:true,tags:[['walk','步行']],
-    more:['<span class="ko">뚜흐느솔</span>・성동구 성수이로 123','推薦：法式吐司、咖啡、甜點','客滿就改 Cafe Onion Seongsu（Pandoro 糖粉麵包）'],map:'뚜흐느솔 성수'},
-   {t:'16:30–18:00',n:'LCDC Seoul、韓系品牌、選物店',tags:[['walk','步行']],
-    more:['設計服飾、生活雜貨、香氛、文創、快閃空間']},
-   {t:'18:00–19:00',n:'晚餐',
-    more:['聖水豬腳 <span class="ko">성수족발</span>：韓式豬腳，兩人分享剛好','或直接回明洞吃']},
-   {t:'19:00–20:15',n:'返回明洞、前往 ONA',tags:[['metro','地鐵']]},
-   {t:'20:30',n:'ONA 明洞韓式搓澡',must:true,tags:[['walk','步行']],
-    more:['ONA Women Spa Myeongdong・31 Myeongdong 4-gil, Jung-gu','韓式搓澡、身體按摩，預留 60～90 分鐘','<a href="https://www.ona-spa.com/" target="_blank" rel="noopener">官方網站</a>（建議先預約）'],map:'ONA Women Spa Myeongdong'},
+   {t:'15:30–16:30',n:'Tournesol 咖啡廳',must:true,tags:[['walk','步行'],['wait','現場候位']],
+    more:['<span class="ko">뚜흐느솔</span>・성동구 성수이로 123','推薦：法式吐司、咖啡、甜點','建議現場候位，CatchTable 未確認','客滿就改 Cafe Onion Seongsu（Pandoro 糖粉麵包，同樣現場候位）'],map:'뚜흐느솔 성수'},
+   {t:'16:30–17:15',n:'聖水洞繼續購物',tags:[['walk','步行']],
+    more:['LCDC Seoul：設計服飾、生活雜貨、香氛、文創、快閃空間']},
+   {t:'17:15–18:15',n:'返回明洞',tags:[['metro','地鐵']]},
+   {t:'18:15–19:15',n:'晚餐：百濟人參雞湯',tags:[['walk','步行'],['wait','現場候位']],
+    more:['百濟蔘雞湯 <span class="ko">백제삼계탕</span>','중구 명동8길 8-10（明洞）','推薦：經典人參雞湯、鮑魚粥','建議現場候位，CatchTable 未確認','排太久就改簡單晚餐，20:00 搓澡優先'],map:'백제삼계탕 명동'},
+   {t:'19:40',n:'抵達 ONA、準備報到',tags:[['walk','步行']]},
+   {t:'20:00',n:'ONA 明洞韓式搓澡',must:true,booked:'已預約・2 位',
+    more:['ONA Women Spa 明洞店，<b>12/17（四）20:00・2 位，已預約</b>','地址以預約確認單為準','韓式搓澡、身體按摩，預留 60～90 分鐘','<a href="https://www.ona-spa.com/" target="_blank" rel="noopener">官方網站</a>'],map:'ONA Women Spa Myeongdong'},
    {t:'療程結束後',n:'回 G3 飯店休息',tags:[['walk','步行']]}
   ]},
  {d:'12/18',w:'五',key:'2026-12-18',area:'江南・東大門・明洞',color:'#FCEFC8',
@@ -508,11 +516,12 @@ const DAYS = [
 const LISTS = {
  todo:[
   ['TOUCH FIVE 票券','確認 12/16 20:00 場次與報到時間'],
-  ['ONA 明洞搓澡預約','12/17 20:30，預留 60～90 分鐘'],
+  ['ONA 預約確認單存好','已預約 12/17 20:00・2 位，地址照確認單'],
+  ['YEIJAK 營業時間','12/16 11:00 要去鐘路三街挑玉戒'],
   ['RERA 醫美療程','確認 12/18 14:00 的項目與所需時間'],
   ['12/15 機場巴士末班車','6001／6015，查不到就準備 AREX 或計程車'],
   ['飯店告知晚到','預計 23:45 才入住'],
-  ['餐廳營業時間','元堂排骨湯深夜、MGM、Tournesol、明洞餃子'],
+  ['餐廳營業時間','MGM、Tournesol、百濟人參雞湯、明洞餃子'],
   ['DDP 燈光秀主秀時間','看官方公告']
  ],
  before:[
@@ -576,9 +585,10 @@ function renderDay(i, animate){
       <li class="${it.must?'must':''}"><div class="item">
         <div class="t">${it.t}</div>
         <div class="n">${it.n}</div>
-        ${(it.tags||it.must||it.flex)?`<div class="tags">
+        ${(it.tags||it.must||it.flex||it.booked)?`<div class="tags">
           ${it.must?'<span class="tg mustg">必去</span>':''}
           ${it.flex?'<span class="tg flex">彈性</span>':''}
+          ${it.booked?`<span class="tg booked">✓ ${it.booked}</span>`:''}
           ${(it.tags||[]).map(([k,txt])=>`<span class="tg ${k}">${txt}</span>`).join('')}
         </div>`:''}
         ${it.more?`<details class="more"><summary>看細節</summary><ul>${it.more.map(m=>`<li>${m}</li>`).join('')}</ul>
