@@ -290,7 +290,7 @@ footer{text-align:center;font-size:13px;color:var(--ink2);margin-top:10px}
         <div class="box"><b id="cd-h">-</b><span>小時</span></div>
         <div class="box"><b id="cd-m">-</b><span>分</span></div>
       </div>
-      <div class="count-msg" id="count-msg">距離抵達仁川還有</div>
+      <div class="count-msg" id="count-msg">距離台中起飛還有</div>
       <div class="focus">
         <span>購物</span><span>美食</span><span>咖啡廳</span><span>TOUCH FIVE</span><span>韓式搓澡</span><span>醫美</span><span>聖誕拍照</span>
       </div>
@@ -300,9 +300,9 @@ footer{text-align:center;font-size:13px;color:var(--ink2);margin-top:10px}
     <div class="arr-h"><span class="arr-badge" id="arr-badge">提醒</span><h3>韓國電子入境卡 e-Arrival Card</h3></div>
     <div class="arr-when" id="arr-when"></div>
     <ul class="arr-list">
-      <li><b>開放時間</b>：抵達前 72 小時內才能填，最早 <b>12/12（六）21:00 首爾時間</b>（台灣 20:00）</li>
+      <li><b>開放時間</b>：抵達前 72 小時內才能填，最早 <b>12/12（六）21:40 首爾時間</b>（台灣 20:40）</li>
       <li><b>建議</b>：12/13（日）或 12/14（一）晚上填好，兩個人都要各填一份</li>
-      <li><b>要準備</b>：護照、去程班機號碼、韓國住址</li>
+      <li><b>要準備</b>：護照、去程班機號碼 <b>TW670</b>、韓國住址</li>
       <li><b>官方網站免費</b>，看到要收費的代辦網站不要填</li>
     </ul>
     <div class="arr-addr">韓國住址：<b>G3 Hotel, 7 Chungmu-ro, Jung-gu, Seoul</b>
@@ -321,17 +321,17 @@ footer{text-align:center;font-size:13px;color:var(--ink2);margin-top:10px}
   <div class="flights">
     <div class="card flight">
       <span class="lbl">去程 12/15（二）</span>
-      <div class="ap"><b>TPE</b><span>台灣</span></div>
+      <div class="ap"><b>RMQ</b><span class="time">18:30 起飛</span><span>台中國際機場</span></div>
       <svg class="fly" viewBox="0 0 84 24" aria-hidden="true"><line x1="4" y1="12" x2="70" y2="12" stroke="#3E3A39" stroke-width="3" stroke-dasharray="5 5" stroke-linecap="round"/><path d="M66 5 L80 12 L66 19" fill="none" stroke="#3E3A39" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <div class="ap"><b>ICN</b><span class="time">21:00 抵達</span><span>仁川國際機場</span></div>
-      <div class="f-note">入境、領行李約 75 分鐘，22:15 用 Uber 叫車到飯店（約 60～80 分鐘）。</div>
+      <div class="ap"><b>ICN</b><span class="time">21:40 抵達</span><span>仁川 第 1 航廈</span></div>
+      <div class="f-note"><b>德威航空 TW670</b>（時間為當地時間，首爾比台灣快 1 小時）。入境、領行李約 75 分鐘，22:55 用 Uber 叫車到飯店（約 60～80 分鐘）。</div>
     </div>
     <div class="card flight back">
       <span class="lbl">回程 12/19（六）</span>
-      <div class="ap"><b>ICN</b><span class="time">14:25 起飛</span><span>仁川國際機場</span></div>
+      <div class="ap"><b>ICN</b><span class="time">14:25 起飛</span><span>仁川 第 1 航廈</span></div>
       <svg class="fly" viewBox="0 0 84 24" aria-hidden="true"><line x1="4" y1="12" x2="70" y2="12" stroke="#3E3A39" stroke-width="3" stroke-dasharray="5 5" stroke-linecap="round"/><path d="M66 5 L80 12 L66 19" fill="none" stroke="#3E3A39" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <div class="ap"><b>TPE</b><span>台灣</span></div>
-      <div class="f-note">09:00 從飯店叫 Uber 出發，11:00–11:25 到機場，留 3 小時辦登機、托運、退稅、逛免稅店。</div>
+      <div class="ap"><b>台灣</b><span>抵達機場待補</span></div>
+      <div class="f-note"><b>德威航空</b>（班機號碼待補）。09:00 從飯店叫 Uber 到第 1 航廈，11:00–11:25 到機場，留 3 小時辦登機、托運、退稅、逛免稅店。</div>
     </div>
   </div>
 </section>
@@ -398,7 +398,7 @@ footer{text-align:center;font-size:13px;color:var(--ink2);margin-top:10px}
       <dt>地址</dt><dd>서울 중구 충무로 7<br><span class="muted">7 Chungmu-ro, Jung-gu, Seoul</span></dd>
       <dt>地鐵</dt><dd>忠武路站（3 號線、4 號線）</dd>
       <dt>明洞</dt><dd>步行約 10～15 分鐘</dd>
-      <dt>入住</dt><dd>12/15 約 23:45 抵達，記得先告知飯店會晚到</dd>
+      <dt>入住</dt><dd>12/15 約 00:30 才到，記得先告知飯店會晚到</dd>
       <dt>退房</dt><dd>12/19 08:30–09:00</dd>
     </dl>
     <div class="btns">
@@ -482,11 +482,12 @@ const DAYS = [
   title:'抵達韓國・明洞入住・宵夜',
   tip:'當天不排逛街，免得航班、入境或交通延誤影響休息。',
   items:[
-   {t:'21:00',n:'抵達仁川國際機場',tags:[['air','飛機']]},
-   {t:'21:00–22:15',n:'入境、領行李、準備交通'},
-   {t:'22:15–23:45',n:'Uber 前往 G3 Hotel Chungmuro',tags:[['uber','Uber']],go:'g3',
+   {t:'18:30',n:'台中機場起飛（德威航空 TW670）',tags:[['air','飛機']],more:['台灣時間 18:30，首爾時間 19:30']},
+   {t:'21:40',n:'抵達仁川機場第 1 航廈',tags:[['air','飛機']]},
+   {t:'21:40–22:55',n:'入境、領行李、準備交通'},
+   {t:'22:55–00:25',n:'Uber 前往 G3 Hotel Chungmuro',tags:[['uber','Uber']],go:'g3',
     more:['車程約 60～80 分鐘','入境大廳出來後在 Uber App 叫車，上車地點照 App 指示']},
-   {t:'23:45 後',n:'辦理入住、宵夜或便利商店採買',tags:[['walk','步行']],
+   {t:'00:25 後',n:'辦理入住、宵夜或便利商店採買',tags:[['walk','步行']],
     more:['接近午夜，不特別安排餐廳','飯店附近找還開著的宵夜店','便利商店：泡麵、飯糰、熱食、香蕉牛奶']},
    {t:'凌晨',n:'回飯店休息'}
   ]},
@@ -557,14 +558,14 @@ const DAYS = [
   ]},
  {d:'12/19',w:'六',key:'2026-12-19',area:'明洞・仁川',color:'#DDEFF6',
   title:'退房・仁川機場・返回台灣',
-  tip:'Uber 目的地要選對航廈，看機票上寫的。',
+  tip:'德威航空在仁川第 1 航廈，Uber 目的地選「제1여객터미널」。',
   items:[
    {t:'07:30–08:30',n:'早餐、整理行李'},
    {t:'08:30–09:00',n:'G3 飯店退房'},
-   {t:'09:00 左右',n:'前往仁川機場',tags:[['uber','Uber']],go:'icn',more:['車程約 60～80 分鐘','先看機票是第 1 還是第 2 航廈，選錯要再搭接駁車']},
+   {t:'09:00 左右',n:'前往仁川機場',tags:[['uber','Uber']],go:'icn1',more:['車程約 60～80 分鐘','德威航空在第 1 航廈']},
    {t:'11:00–11:25',n:'抵達機場'},
    {t:'11:25–13:30',n:'登機、托運、退稅、出境、免稅店',more:['退稅要帶護照和收據']},
-   {t:'14:25',n:'班機起飛，返回台灣',tags:[['air','飛機']]}
+   {t:'14:25',n:'德威航空起飛，返回台灣',tags:[['air','飛機']]}
   ]}
 ];
 
@@ -573,7 +574,6 @@ const DAYS = [
 const PLACES = {
  g3:     {zh:'G3 飯店',ko:'G3 호텔',ad:'서울 중구 충무로 7',id:'1106076459'},
  icn1:   {zh:'仁川機場 第 1 航廈',ko:'인천국제공항 제1여객터미널',ad:'인천 중구 공항로 272'},
- icn2:   {zh:'仁川機場 第 2 航廈',ko:'인천국제공항 제2여객터미널',ad:'인천 중구 제2터미널대로 446'},
  yeijak: {zh:'YEIJAK 玉飾',ko:'예작쥬얼리',ad:'서울 종로구 돈화문로 32 1층',id:'1990540445'},
  sinmi:  {zh:'新美京辣炒雞排',ko:'신미경홍대닭갈비',ad:'서울 마포구 와우산로21길 31-10 1층',id:'32572240'},
  akhd:   {zh:'AK PLAZA 弘大',ko:'AK PLAZA 홍대',ad:'서울 마포구 양화로 188',id:'1982416889'},
@@ -595,7 +595,7 @@ const PLACES = {
 };
 const nvLink = P => P.id ? 'https://map.naver.com/p/entry/place/'+P.id : nv(P.ko);
 function rideCard(key, label){
-  const keys = key==='icn' ? ['icn1','icn2'] : [key];
+  const keys = [key];
   return keys.map(k=>{const P=PLACES[k]; return `<div class="ride">
     <div class="lb">${label||'Uber 目的地'}・${P.zh}</div>
     <div class="ko">${P.ko}</div>
@@ -619,8 +619,8 @@ const LISTS = {
   ['YEIJAK 營業時間','12/16 11:00 要去鐘路三街挑玉戒'],
   ['RERA 醫美療程','確認 12/18 14:00 的項目與所需時間'],
   ['Uber 綁好可海外刷的信用卡','出發前在台灣先登入、確認能叫車'],
-  ['回程是第幾航廈','12/19 Uber 要選對航廈'],
-  ['飯店告知晚到','預計 23:45 才入住'],
+  ['回程班機號碼','德威航空 12/19 14:25，從機票上補進網站'],
+  ['飯店告知晚到','預計 12/16 凌晨 00:30 才入住'],
   ['餐廳營業時間','MGM、Tournesol、百濟人參雞湯、明洞餃子'],
   ['DDP 燈光秀主秀時間','看官方公告']
  ],
@@ -712,16 +712,16 @@ const todayKey = `${tw.getFullYear()}-${String(tw.getMonth()+1).padStart(2,'0')}
 const startIdx = Math.max(0, DAYS.findIndex(D=>D.key===todayKey));
 renderDay(startIdx, false);
 
-/* ---------- 倒數（以首爾時間 12/15 21:00 抵達為準） ---------- */
-const ARRIVE = Date.parse('2026-12-15T21:00:00+09:00'), END = Date.parse('2026-12-19T14:25:00+09:00');
+/* ---------- 倒數（台中 12/15 18:30 起飛；入境卡看首爾 21:40 抵達） ---------- */
+const DEPART = Date.parse('2026-12-15T18:30:00+08:00'), ARRIVE = Date.parse('2026-12-15T21:40:00+09:00'), END = Date.parse('2026-12-19T14:25:00+09:00');
 function tick(){
   const now = Date.now(), msg = document.getElementById('count-msg'), box = document.getElementById('count');
-  if(now < ARRIVE){
-    const s = Math.floor((ARRIVE-now)/1000);
+  if(now < DEPART){
+    const s = Math.floor((DEPART-now)/1000);
     document.getElementById('cd-d').textContent = Math.floor(s/86400);
     document.getElementById('cd-h').textContent = Math.floor(s%86400/3600);
     document.getElementById('cd-m').textContent = Math.floor(s%3600/60);
-    msg.textContent = '距離抵達仁川還有';
+    msg.textContent = '距離台中起飛還有';
   } else if(now < END){
     box.style.display='none';
     const day = Math.min(5, Math.floor((now-Date.parse('2026-12-15T00:00:00+09:00'))/86400000)+1);
@@ -759,7 +759,7 @@ const io = new IntersectionObserver(es=>{
 document.querySelectorAll('main section').forEach(s=>io.observe(s));
 
 renderLists();
-const RIDE_ORDER=[['12/15・12/19 機場與飯店',['icn1','icn2','g3']],['12/16 鐘路・弘大',['yeijak','sinmi']],['12/17 聖水・明洞',['forest','gamja','baekje']],['12/18 江南・東大門・明洞',['coex','rera','ddp','oymd']]];
+const RIDE_ORDER=[['12/15・12/19 機場與飯店',['icn1','g3']],['12/16 鐘路・弘大',['yeijak','sinmi']],['12/17 聖水・明洞',['forest','gamja','baekje']],['12/18 江南・東大門・明洞',['coex','rera','ddp','oymd']]];
 document.getElementById('ride-list').innerHTML = RIDE_ORDER.map(([g,ks])=>`<div class="grp">${g}</div>${ks.map(k=>rideCard(k,'')).join('')}`).join('');
 </script>
 </body>
