@@ -113,6 +113,16 @@ section{margin-bottom:34px}
 .drop h4{font-size:17px;font-weight:400}
 .drop ol{padding-left:20px;font-size:14px;margin-top:6px}
 .drop li{margin:3px 0}
+.arrive{margin-top:16px;background:var(--coral-l)}
+.arr-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.arr-h h3{font-size:18px;font-weight:400}
+.arr-badge{font-size:12px;padding:1px 10px;border:2px solid var(--ink);border-radius:999px;background:#fff}
+.arr-badge.open{background:var(--green)} .arr-badge.wait{background:var(--yellow)}
+.arr-when{margin:8px 0 4px;font-size:16px}
+.arr-list{padding-left:18px;font-size:14px}
+.arr-list li{margin:3px 0}
+.arr-addr{margin-top:10px;padding:8px 10px;background:#fff;border:2px solid var(--ink);border-radius:12px;font-size:14px}
+.mini-btn{font-size:12px;padding:1px 10px;border:2px solid var(--ink);border-radius:999px;background:var(--yellow);margin-left:4px}
 .tg.mustg{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .tg.flex{background:#fff;border-style:dashed}
 .more{margin-top:8px;border-top:2px dashed #d8d2cc;padding-top:8px;font-size:14px}
@@ -286,6 +296,20 @@ footer{text-align:center;font-size:13px;color:var(--ink2);margin-top:10px}
       </div>
     </div>
   </div>
+  <div class="card arrive" id="arrive">
+    <div class="arr-h"><span class="arr-badge" id="arr-badge">提醒</span><h3>韓國電子入境卡 e-Arrival Card</h3></div>
+    <div class="arr-when" id="arr-when"></div>
+    <ul class="arr-list">
+      <li><b>開放時間</b>：抵達前 72 小時內才能填，最早 <b>12/12（六）21:00 首爾時間</b>（台灣 20:00）</li>
+      <li><b>建議</b>：12/13（日）或 12/14（一）晚上填好，兩個人都要各填一份</li>
+      <li><b>要準備</b>：護照、去程班機號碼、韓國住址</li>
+      <li><b>官方網站免費</b>，看到要收費的代辦網站不要填</li>
+    </ul>
+    <div class="arr-addr">韓國住址：<b>G3 Hotel, 7 Chungmu-ro, Jung-gu, Seoul</b>
+      <button type="button" class="mini-btn" data-copy="G3 Hotel, 7 Chungmu-ro, Jung-gu, Seoul">複製</button></div>
+    <div class="btns"><a class="btn" target="_blank" rel="noopener" href="https://www.e-arrivalcard.go.kr/">前往官方網站填寫</a></div>
+    <ul class="chk" style="margin-top:8px"><li><label><input type="checkbox" data-id="arrive-0"><span>我的入境卡填好了</span></label></li><li><label><input type="checkbox" data-id="arrive-1"><span>同行友人的入境卡填好了</span></label></li></ul>
+  </div>
 </section>
 
 <!-- ===== 航班 ===== -->
@@ -328,9 +352,9 @@ footer{text-align:center;font-size:13px;color:var(--ink2);margin-top:10px}
     <svg viewBox="0 0 48 48" aria-hidden="true"><g class="float"><path d="M8 28 l4 -10 q1 -3 4 -3 h16 q3 0 4 3 l4 10 v8 h-36z" fill="#F6D27A" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/><path d="M14 26 l3 -7 h14 l3 7z" fill="#A8D3E6" stroke="#3E3A39" stroke-width="2.5" stroke-linejoin="round"/><circle cx="15" cy="37" r="4" fill="#fff" stroke="#3E3A39" stroke-width="3"/><circle cx="33" cy="37" r="4" fill="#fff" stroke="#3E3A39" stroke-width="3"/></g></svg>
     Uber 叫車與下車點
   </h2>
-  <div class="tip" style="margin:0 0 14px">在 Uber 輸入目的地時，先貼<b>韓文名稱</b>；搜不到就改貼<b>地址</b>。上車後也可以直接把韓文那行給司機看。</div>
+  <div class="tip" style="margin:0 0 14px">只列要跨區移動的地方，同一區的店走路就到。在 Uber 輸入目的地時，先貼<b>韓文名稱</b>；搜不到就改貼<b>地址</b>。上車後也可以直接把韓文那行給司機看。</div>
   <div class="grid2" style="margin-bottom:14px">
-    <div class="card drop"><h4>12/16 弘大・延南洞</h4><div class="muted">下車：신미경홍대닭갈비（午餐店）</div><ol><li>吃完往弘大購物街逛</li><li>往北走到 AK PLAZA 홍대</li><li>旁邊轉進延南洞（京義線林道一帶）</li><li>晚餐 MGM 在 AK PLAZA 附近</li><li>TOUCH FIVE 走 15 分鐘，累了就叫短程 Uber</li></ol></div>
+    <div class="card drop"><h4>12/16 弘大・延南洞</h4><div class="muted">下車：신미경홍대닭갈비（午餐店）</div><ol><li>吃完往弘大購物街逛</li><li>往北走到 AK PLAZA 홍대</li><li>旁邊轉進延南洞（京義線林道一帶）</li><li>晚餐 MGM 在 AK PLAZA 附近</li><li>TOUCH FIVE 走約 15 分鐘</li></ol></div>
     <div class="card drop"><h4>12/17 聖水洞</h4><div class="muted">下車：소문난성수감자탕（午餐店）</div><ol><li>午餐後走 1 分鐘到 Olive Young N</li><li>往西南逛到 MUSINSA 성수（성수이로 74）</li><li>沿성수이로往北到 Tournesol</li><li>再走約 10 分鐘到 LCDC Seoul</li><li>想先去首爾林就在「서울숲」下車</li></ol></div>
     <div class="card drop"><h4>12/18 江南 COEX</h4><div class="muted">下車：별마당 도서관</div><ol><li>星空圖書館在 COEX Mall 地下一樓中央</li><li>拍完就近逛 COEX Mall、吃午餐</li><li>12:50 從 COEX 叫車去 RERA</li></ol></div>
     <div class="card drop"><h4>12/18 明洞</h4><div class="muted">下車：올리브영 명동 타운</div><ol><li>從 Olive Young 開始逛明洞大街</li><li>SPAO、小店、街頭小吃都在這一帶</li><li>逛完往南走回 G3 飯店（約 10 分鐘）</li></ol></div>
@@ -480,7 +504,7 @@ const DAYS = [
     more:['弘大購物街：針織毛衣、外套、裙子、靴子、包包、飾品，單件約 NT$300～800','AK PLAZA Hongdae：潮流服飾、角色商品、K-pop 周邊、快閃店','MUSINSA 弘大門市：街頭穿搭、運動鞋、帽子、設計品牌','延南洞：小眾服飾、選物店、文創雜貨（這天停留時間較短）','<b>怎麼逛</b>：午餐店出來 → 弘大購物街 → 往北走到 AK PLAZA 홍대 → 旁邊的延南洞（京義線林道）→ 晚餐 MGM 就在 AK PLAZA 附近，全程步行']},
    {t:'17:00–18:30',n:'晚餐：MGM 목구멍 韓式烤肉',tags:[['walk','步行'],['wait','訂位未確認']],
     more:['<span class="ko">목구멍 홍대입구역점</span>・마포구 월드컵북로4길 8','推薦：厚切豬五花、豬頸肉、水芹菜烤肉','有其他預約管道；CatchTable 未確認','備選：Myth Jokbal <span class="ko">미쓰족발</span> 蒜香豬腳；橋村炸雞 <span class="ko">교촌치킨</span>（都建議現場候位）'],map:'목구멍 홍대입구역점'},
-   {t:'18:30–19:15',n:'補逛弘大、前往劇場',tags:[['walk','步行約 15 分鐘'],['uber','或 Uber']],go:'touch'},
+   {t:'18:30–19:15',n:'補逛弘大、前往劇場',tags:[['walk','步行約 15 分鐘']]},
    {t:'19:15',n:'TOUCH FIVE 報到',must:true,more:['報到時間依票券規定']},
    {t:'20:00',n:'TOUCH FIVE 猛男秀',must:true,
     more:['弘大劇場・76-1 Wausan-ro, Mapo-gu, Seoul，B2','實際時間以訂票資訊為準'],map:'76-1 Wausan-ro Mapo-gu Seoul'},
@@ -500,14 +524,14 @@ const DAYS = [
    {t:'15:30–16:30',n:'Tournesol 咖啡廳',must:true,tags:[['walk','步行'],['wait','現場候位']],
     more:['<span class="ko">뚜흐느솔</span>・성동구 성수이로 123','推薦：法式吐司、咖啡、甜點','建議現場候位，CatchTable 未確認','客滿就改 Cafe Onion Seongsu（Pandoro 糖粉麵包，同樣現場候位）'],map:'뚜흐느솔 성수'},
    {t:'16:30–17:15',n:'聖水洞繼續購物',tags:[['walk','步行']],
-    go:'lcdc',more:['LCDC Seoul：設計服飾、生活雜貨、香氛、文創、快閃空間','從 Tournesol 步行約 10 分鐘']},
+    more:['LCDC Seoul：設計服飾、生活雜貨、香氛、文創、快閃空間','從 Tournesol 步行約 10 分鐘']},
    {t:'17:15–18:15',n:'返回明洞',tags:[['uber','Uber']],go:'baekje'},
    {t:'18:15–19:15',n:'晚餐：百濟人參雞湯',tags:[['walk','步行'],['wait','現場候位']],
     more:['百濟蔘雞湯 <span class="ko">백제삼계탕</span>','중구 명동8길 8-10（明洞）','推薦：經典人參雞湯、鮑魚粥','建議現場候位，CatchTable 未確認','排太久就改簡單晚餐，20:00 搓澡優先'],map:'백제삼계탕 명동'},
-   {t:'19:40',n:'抵達 ONA、準備報到',tags:[['walk','步行約 5 分鐘']],go:'ona'},
+   {t:'19:40',n:'抵達 ONA、準備報到',tags:[['walk','步行約 5 分鐘']]},
    {t:'20:00',n:'ONA 明洞韓式搓澡',must:true,booked:'已預約・2 位',
-    more:['ONA Women Spa 明洞店，<b>12/17（四）20:00・2 位，已預約</b>','地址以預約確認單為準','韓式搓澡、身體按摩，預留 60～90 分鐘','<a href="https://www.ona-spa.com/" target="_blank" rel="noopener">官方網站</a>'],map:'ONA Women Spa Myeongdong'},
-   {t:'療程結束後',n:'回 G3 飯店休息',tags:[['walk','步行約 10 分鐘'],['uber','或 Uber']],go:'g3'}
+    more:['ONA Women Spa 明洞店，<b>12/17（四）20:00・2 位，已預約</b>','1 號店 <span class="ko">1인세신샵 온아</span>・명동4길 31 지층','韓式搓澡、身體按摩，預留 60～90 分鐘','<a href="https://www.ona-spa.com/" target="_blank" rel="noopener">官方網站</a>'],map:'ONA Women Spa Myeongdong'},
+   {t:'療程結束後',n:'回 G3 飯店休息',tags:[['walk','步行約 10 分鐘']]}
   ]},
  {d:'12/18',w:'五',key:'2026-12-18',area:'江南・東大門・明洞',color:'#FCEFC8',
   title:'COEX 聖誕拍照・RERA 醫美・DDP 燈光秀',
@@ -529,7 +553,7 @@ const DAYS = [
     more:['Seoul Light DDP Winter 2026（12/17～12/31），戶外免費','<span class="ko">동대문디자인플라자</span>・281 Eulji-ro, Jung-gu','主秀時間以官方當日公告為準'],map:'동대문디자인플라자'},
    {t:'20:00–21:30',n:'明洞購物街',flex:true,tags:[['uber','Uber']],go:'oymd',
     more:['Olive Young：面膜、保養、彩妝、美妝套組','SPAO：毛衣、外套、睡衣','小店：包包、帽子、髮飾、耳環、伴手禮','街頭小吃：糖餅、魚板串、辣炒年糕、雞肉串、鯛魚燒','明洞餃子 <span class="ko">명동교자</span>：刀削麵、蒸餃，約 21:00 打烊，高湯先確認']},
-   {t:'21:30 後',n:'回 G3 飯店休息',tags:[['walk','步行約 10 分鐘'],['uber','或 Uber']],go:'g3'}
+   {t:'21:30 後',n:'回 G3 飯店休息',tags:[['walk','步行約 10 分鐘']]}
   ]},
  {d:'12/19',w:'六',key:'2026-12-19',area:'明洞・仁川',color:'#DDEFF6',
   title:'退房・仁川機場・返回台灣',
@@ -562,8 +586,7 @@ const PLACES = {
  tourn:  {zh:'Tournesol 咖啡廳',ko:'뚜흐느솔',ad:'서울 성동구 성수이로 123',id:'2047554607'},
  lcdc:   {zh:'LCDC Seoul',ko:'LCDC SEOUL',ad:'서울 성동구 연무장17길 10',id:'1450511980'},
  baekje: {zh:'百濟人參雞湯',ko:'백제삼계탕',ad:'서울 중구 명동8길 8-10',id:'11657952'},
- ona:    {zh:'ONA 搓澡（1 號店）',ko:'1인세신샵 온아',ad:'서울 중구 명동4길 31 지층',id:'2019681697',
-          warn:'ONA 明洞有 1 號店和 2 號店（명동8가길 6 3층），請對照預約確認單是哪一間'},
+ ona:    {zh:'ONA 搓澡',ko:'1인세신샵 온아',ad:'서울 중구 명동4길 31 지층',id:'2019681697',},
  coex:   {zh:'COEX 星空圖書館',ko:'별마당 도서관',ad:'서울 강남구 영동대로 513 스타필드 코엑스몰 B1',id:'214665616'},
  rera:   {zh:'RERA 皮膚科',ko:'리라피부과의원 청담',ad:'서울 강남구 선릉로 806 킹콩빌딩 7층',id:'37336315'},
  ddp:    {zh:'DDP 東大門設計廣場',ko:'동대문디자인플라자',ad:'서울 중구 을지로 281',id:'18063223'},
@@ -596,7 +619,6 @@ const LISTS = {
   ['YEIJAK 營業時間','12/16 11:00 要去鐘路三街挑玉戒'],
   ['RERA 醫美療程','確認 12/18 14:00 的項目與所需時間'],
   ['Uber 綁好可海外刷的信用卡','出發前在台灣先登入、確認能叫車'],
-  ['ONA 是 1 號店還是 2 號店','對照預約確認單，叫車地址才不會錯'],
   ['回程是第幾航廈','12/19 Uber 要選對航廈'],
   ['飯店告知晚到','預計 23:45 才入住'],
   ['餐廳營業時間','MGM、Tournesol、百濟人參雞湯、明洞餃子'],
@@ -635,6 +657,7 @@ function renderLists(){
   });
   document.querySelector('[data-list="bag"]').innerHTML = Object.entries(LISTS.bag).map(([g,arr],gi)=>
     `<div class="grp">${g}</div><ul class="chk">${arr.map((x,i)=>li(`bag-${gi}-${i}`,x)).join('')}</ul>`).join('');
+  document.querySelectorAll('#arrive input').forEach(i=>i.checked=!!state[i.dataset.id]);
   document.querySelectorAll('.card').forEach(updateProg);
 }
 function updateProg(card){
@@ -708,6 +731,21 @@ function tick(){
   }
 }
 tick(); setInterval(tick, 30000);
+/* ---------- 入境卡提醒 ---------- */
+const ARR_OPEN = ARRIVE - 72*3600*1000;
+function arrTick(){
+  const now=Date.now(), el=document.getElementById('arrive'), b=document.getElementById('arr-badge'), w=document.getElementById('arr-when');
+  if(now>=ARRIVE){el.style.display='none';return}
+  if(now<ARR_OPEN){
+    const s=Math.floor((ARR_OPEN-now)/1000), d=Math.floor(s/86400), h=Math.floor(s%86400/3600), m=Math.floor(s%3600/60);
+    b.className='arr-badge wait'; b.textContent='還沒開放';
+    w.innerHTML=`還有 <b>${d} 天 ${h} 小時 ${m} 分</b> 開放填寫`;
+  } else {
+    b.className='arr-badge open'; b.textContent='現在可以填';
+    w.innerHTML='已經開放，<b>出發前記得兩個人都填好</b>';
+  }
+}
+arrTick(); setInterval(arrTick, 30000);
 
 /* ---------- 選單目前位置 ---------- */
 const navLinks = [...document.querySelectorAll('.nav a:not(.logo)')];
@@ -721,7 +759,7 @@ const io = new IntersectionObserver(es=>{
 document.querySelectorAll('main section').forEach(s=>io.observe(s));
 
 renderLists();
-const RIDE_ORDER=[['12/15・12/19 機場與飯店',['icn1','icn2','g3']],['12/16 鐘路・弘大',['yeijak','sinmi','akhd','mgm','touch']],['12/17 聖水・明洞',['forest','gamja','oyn','musinsa','tourn','lcdc','baekje','ona']],['12/18 江南・東大門・明洞',['coex','rera','ddp','oymd','kyoja']]];
+const RIDE_ORDER=[['12/15・12/19 機場與飯店',['icn1','icn2','g3']],['12/16 鐘路・弘大',['yeijak','sinmi']],['12/17 聖水・明洞',['forest','gamja','baekje']],['12/18 江南・東大門・明洞',['coex','rera','ddp','oymd']]];
 document.getElementById('ride-list').innerHTML = RIDE_ORDER.map(([g,ks])=>`<div class="grp">${g}</div>${ks.map(k=>rideCard(k,'')).join('')}`).join('');
 </script>
 </body>
