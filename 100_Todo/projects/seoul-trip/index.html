@@ -18,7 +18,7 @@
   --nav-h:58px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + 12px)}
+html{overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + 12px)}
 body{font-family:"Huninn",system-ui,-apple-system,"PingFang TC",sans-serif;background:var(--paper);color:var(--ink);
   line-height:1.6;font-size:16px;-webkit-font-smoothing:antialiased;padding-bottom:40px}
 a{color:inherit}
@@ -100,7 +100,7 @@ section{margin-bottom:34px}
 .tg.walk{background:var(--green)} .tg.air{background:#fff}
 .tg.wait{background:#fff;border-style:dashed;color:var(--ink2)}
 .tg.booked{background:var(--green)}
-.tg.uber{background:var(--yellow)}
+.tg.uber{background:var(--yellow);white-space:normal}
 .ride{margin-top:8px;padding:9px 11px;border:2px solid var(--ink);border-radius:12px;background:var(--yellow-l);font-size:14px}
 .ride .lb{font-size:12px;color:var(--ink2)}
 .ride .ko{font-size:17px;line-height:1.35;color:var(--ink)}
@@ -177,6 +177,7 @@ table.food th,table.food td{text-align:left;padding:7px 6px;border-bottom:2px da
 table.food th{font-weight:400;color:var(--ink2);font-size:13px}
 table.food tr:last-child td{border-bottom:0}
 .d{white-space:nowrap}
+@media(max-width:420px){table.food{font-size:13px} table.food th,table.food td{padding:6px 4px} table.food td.d{white-space:normal;min-width:4.2em}}
 
 footer{text-align:center;font-size:13px;color:var(--ink2);margin-top:10px}
 
@@ -324,7 +325,7 @@ footer{text-align:center;font-size:13px;color:var(--ink2);margin-top:10px}
       <div class="ap"><b>RMQ</b><span class="time">18:30 起飛</span><span>台中國際機場</span></div>
       <svg class="fly" viewBox="0 0 84 24" aria-hidden="true"><line x1="4" y1="12" x2="70" y2="12" stroke="#3E3A39" stroke-width="3" stroke-dasharray="5 5" stroke-linecap="round"/><path d="M66 5 L80 12 L66 19" fill="none" stroke="#3E3A39" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <div class="ap"><b>ICN</b><span class="time">21:40 抵達</span><span>仁川 第 1 航廈</span></div>
-      <div class="f-note"><b>德威航空 TW670</b>（時間為當地時間，首爾比台灣快 1 小時）。入境、領行李約 75 分鐘，22:55 用 Uber 叫車到飯店（約 60～80 分鐘）。</div>
+      <div class="f-note"><b>德威航空 TW670</b>（時間為當地時間，首爾比台灣快 1 小時）。入境、領行李約 75 分鐘，22:55 用 Uber 叫車到飯店（深夜約 60–70 分鐘）。</div>
     </div>
     <div class="card flight back">
       <span class="lbl">回程 12/19（六）</span>
@@ -353,6 +354,25 @@ footer{text-align:center;font-size:13px;color:var(--ink2);margin-top:10px}
     Uber 叫車與下車點
   </h2>
   <div class="tip" style="margin:0 0 14px">只列要跨區移動的地方，同一區的店走路就到。在 Uber 輸入目的地時，先貼<b>韓文名稱</b>；搜不到就改貼<b>地址</b>。上車後也可以直接把韓文那行給司機看。</div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="muted" style="margin-bottom:6px">跨區車程（Uber 預估，尖峰時段抓長一點）</div>
+    <table class="food">
+      <thead><tr><th>日期</th><th>從 → 到</th><th>車程</th></tr></thead>
+      <tbody>
+        <tr><td class="d">12/15 22:55</td><td>仁川機場 T1 → G3 飯店</td><td class="d">60–70 分</td></tr>
+        <tr><td class="d">12/16 10:30</td><td>G3 飯店 → 鐘路三街 YEIJAK</td><td class="d">10–15 分</td></tr>
+        <tr><td class="d">12/16 11:45</td><td>YEIJAK → 弘大午餐</td><td class="d">30–40 分</td></tr>
+        <tr><td class="d">12/16 夜</td><td>弘大 TOUCH FIVE → G3 飯店</td><td class="d">30–40 分</td></tr>
+        <tr><td class="d">12/17 10:30</td><td>G3 飯店 → 聖水午餐</td><td class="d">25–35 分</td></tr>
+        <tr><td class="d">12/17 17:15</td><td>聖水 → 明洞人參雞湯</td><td class="d">35–50 分</td></tr>
+        <tr><td class="d">12/18 09:30</td><td>G3 飯店 → COEX</td><td class="d">35–50 分</td></tr>
+        <tr><td class="d">12/18 12:50</td><td>COEX → 清潭 RERA</td><td class="d">10–15 分</td></tr>
+        <tr><td class="d">12/18 18:00</td><td>清潭 → 東大門 DDP</td><td class="d">35–50 分</td></tr>
+        <tr><td class="d">12/18 19:30</td><td>DDP → 明洞</td><td class="d">15–20 分</td></tr>
+        <tr><td class="d">12/19 09:00</td><td>G3 飯店 → 仁川機場 T1</td><td class="d">60–80 分</td></tr>
+      </tbody>
+    </table>
+  </div>
   <div class="grid2" style="margin-bottom:14px">
     <div class="card drop"><h4>12/16 弘大・延南洞</h4><div class="muted">下車：신미경홍대닭갈비（午餐店）</div><ol><li>吃完往弘大購物街逛</li><li>往北走到 AK PLAZA 홍대</li><li>旁邊轉進延南洞（京義線林道一帶）</li><li>晚餐 MGM 在 AK PLAZA 附近</li><li>TOUCH FIVE 走約 15 分鐘</li></ol></div>
     <div class="card drop"><h4>12/17 聖水洞</h4><div class="muted">下車：소문난성수감자탕（午餐店）</div><ol><li>午餐後走 1 分鐘到 Olive Young N</li><li>往西南逛到 MUSINSA 성수（성수이로 74）</li><li>沿성수이로往北到 Tournesol</li><li>再走約 10 分鐘到 LCDC Seoul</li><li>想先去首爾林就在「서울숲」下車</li></ol></div>
@@ -485,8 +505,8 @@ const DAYS = [
    {t:'18:30',n:'台中機場起飛（德威航空 TW670）',tags:[['air','飛機']],more:['台灣時間 18:30，首爾時間 19:30']},
    {t:'21:40',n:'抵達仁川機場第 1 航廈',tags:[['air','飛機']]},
    {t:'21:40–22:55',n:'入境、領行李、準備交通'},
-   {t:'22:55–00:25',n:'Uber 前往 G3 Hotel Chungmuro',tags:[['uber','Uber']],go:'g3',
-    more:['車程約 60～80 分鐘','入境大廳出來後在 Uber App 叫車，上車地點照 App 指示']},
+   {t:'22:55–00:25',n:'Uber 前往 G3 Hotel Chungmuro',tags:[['uber','Uber・機場→飯店 約 60–70 分鐘（深夜車少）']],go:'g3',
+    more:['入境大廳出來後在 Uber App 叫車，上車地點照 App 指示']},
    {t:'00:25 後',n:'辦理入住、宵夜或便利商店採買',tags:[['walk','步行']],
     more:['接近午夜，不特別安排餐廳','飯店附近找還開著的宵夜店','便利商店：泡麵、飯糰、熱食、香蕉牛奶']},
    {t:'凌晨',n:'回飯店休息'}
@@ -495,10 +515,10 @@ const DAYS = [
   title:'YEIJAK 玉戒・弘大購物・TOUCH FIVE',
   tip:'晚上有固定表演時間，MGM 候位太久就改去 Myth Jokbal（蒜香豬腳）或橋村炸雞。YEIJAK 營業時間出發前再確認一次。',
   items:[
-   {t:'10:30',n:'從 G3 飯店出發，前往鐘路三街',tags:[['uber','Uber']],go:'yeijak'},
+   {t:'10:30',n:'從 G3 飯店出發，前往鐘路三街',tags:[['uber','Uber・飯店→鐘路三街 約 10–15 分鐘']],go:'yeijak'},
    {t:'11:00–11:45',n:'YEIJAK 挑選天然玉戒指',tags:[['walk','步行']],
     more:['YEIJAK Jewelry <span class="ko">예작쥬얼리</span>','종로구 돈화문로 32, 1층（鐘路三街）','推薦：天然玉戒指、玉手環、玉項鍊、飾品'],map:'예작쥬얼리 돈화문로 32'},
-   {t:'11:45–12:30',n:'前往弘大',tags:[['uber','Uber']],go:'sinmi',more:['直接在午餐店門口下車，吃完就從這裡開逛']},
+   {t:'11:45–12:30',n:'前往弘大',tags:[['uber','Uber・鐘路→弘大 約 30–40 分鐘']],go:'sinmi',more:['直接在午餐店門口下車，吃完就從這裡開逛']},
    {t:'12:30–13:30',n:'午餐：新美京辣炒雞排',tags:[['walk','步行'],['wait','現場候位']],
     more:['<span class="ko">신미경 홍대닭갈비</span>','推薦：起司辣炒雞排、炒飯','2 人建議現場候位；CatchTable 未確認'],map:'신미경 홍대닭갈비'},
    {t:'13:30–17:00',n:'弘大購物街、延南洞逛街',tags:[['walk','步行']],
@@ -509,13 +529,13 @@ const DAYS = [
    {t:'19:15',n:'TOUCH FIVE 報到',must:true,more:['報到時間依票券規定']},
    {t:'20:00',n:'TOUCH FIVE 猛男秀',must:true,
     more:['弘大劇場・76-1 Wausan-ro, Mapo-gu, Seoul，B2','實際時間以訂票資訊為準'],map:'76-1 Wausan-ro Mapo-gu Seoul'},
-   {t:'表演結束後',n:'返回 G3 飯店',tags:[['uber','Uber']],go:'g3'}
+   {t:'表演結束後',n:'返回 G3 飯店',tags:[['uber','Uber・弘大→飯店 約 30–40 分鐘']],go:'g3'}
   ]},
  {d:'12/17',w:'四',key:'2026-12-17',area:'聖水洞・明洞',color:'#E4F1DC',
   title:'聖水洞逛街・Tournesol・人參雞・ONA 搓澡',
   tip:'20:00 搓澡是固定時間，百濟人參雞湯排隊太久就改吃簡單的，不要影響預約。',
   items:[
-   {t:'10:30–11:30',n:'從 G3 飯店出發，前往聖水洞',tags:[['uber','Uber']],go:'gamja',more:['直接在午餐店下車，旁邊就是聖水洞逛街區','想先去首爾林：改在「서울숲」下車，散步完再叫一趟短程 Uber 到午餐店（約 5 分鐘）']},
+   {t:'10:30–11:30',n:'從 G3 飯店出發，前往聖水洞',tags:[['uber','Uber・飯店→聖水 約 25–35 分鐘']],go:'gamja',more:['直接在午餐店下車，旁邊就是聖水洞逛街區','想先去首爾林：改在「서울숲」下車，散步完再叫一趟短程 Uber 到午餐店（約 5 分鐘）']},
    {t:'11:30–12:00',n:'首爾林或聖水洞周邊散步',flex:true,tags:[['walk','步行']],
     more:['太冷就直接取消，不影響購物']},
    {t:'12:00–13:00',n:'午餐：聖水馬鈴薯豬骨湯',tags:[['walk','步行'],['wait','現場排隊']],
@@ -526,7 +546,7 @@ const DAYS = [
     more:['<span class="ko">뚜흐느솔</span>・성동구 성수이로 123','推薦：法式吐司、咖啡、甜點','建議現場候位，CatchTable 未確認','客滿就改 Cafe Onion Seongsu（Pandoro 糖粉麵包，同樣現場候位）'],map:'뚜흐느솔 성수'},
    {t:'16:30–17:15',n:'聖水洞繼續購物',tags:[['walk','步行']],
     more:['LCDC Seoul：設計服飾、生活雜貨、香氛、文創、快閃空間','從 Tournesol 步行約 10 分鐘']},
-   {t:'17:15–18:15',n:'返回明洞',tags:[['uber','Uber']],go:'baekje'},
+   {t:'17:15–18:15',n:'返回明洞',tags:[['uber','Uber・聖水→明洞 約 35–50 分鐘（下班尖峰）']],go:'baekje'},
    {t:'18:15–19:15',n:'晚餐：百濟人參雞湯',tags:[['walk','步行'],['wait','現場候位']],
     more:['百濟蔘雞湯 <span class="ko">백제삼계탕</span>','중구 명동8길 8-10（明洞）','推薦：經典人參雞湯、鮑魚粥','建議現場候位，CatchTable 未確認','排太久就改簡單晚餐，20:00 搓澡優先'],map:'백제삼계탕 명동'},
    {t:'19:40',n:'抵達 ONA、準備報到',tags:[['walk','步行約 5 分鐘']]},
@@ -538,21 +558,21 @@ const DAYS = [
   title:'COEX 聖誕拍照・RERA 醫美・DDP 燈光秀',
   tip:'醫美之後全部是彈性行程，看療程結束時間和術後狀況決定；不適合吃太燙太辣就依醫師指示調整。',
   items:[
-   {t:'09:30–10:30',n:'從飯店出發，前往江南 COEX',tags:[['uber','Uber']],go:'coex',more:['車程約 30～40 分鐘，早上可能塞車']},
+   {t:'09:30–10:30',n:'從飯店出發，前往江南 COEX',tags:[['uber','Uber・飯店→COEX 約 35–50 分鐘（早上尖峰）']],go:'coex',more:['早上上班時間容易塞車，可以提早 10 分鐘叫車']},
    {t:'10:30–11:45',n:'COEX 星空圖書館聖誕拍照',must:true,
     more:['<span class="ko">별마당도서관</span>・513 Yeongdong-daero, Gangnam-gu，免費','今年主題：Dokkaebi Santa and Christmas（韓國鬼怪聖誕老人）','拍照角度：一樓中央拍聖誕樹與書牆／上層俯拍全景／書牆側邊拍人物／暖色燈飾當背景'],map:'별마당도서관'},
    {t:'11:45–12:15',n:'COEX Mall 購物',tags:[['walk','步行']],
     more:['品牌服飾、美妝、文創、伴手禮','下午有醫美，簡單逛就好']},
    {t:'12:15–12:50',n:'COEX 商場午餐',
     more:['韓式豬排飯：炸豬排、白飯、沙拉，快又方便','韓式海鮮鍋飯：鮭魚、菇類、海鮮，點餐前確認湯底']},
-   {t:'12:50–13:40',n:'前往清潭 RERA 皮膚科',tags:[['uber','Uber']],go:'rera',
+   {t:'12:50–13:40',n:'前往清潭 RERA 皮膚科',tags:[['uber','Uber・COEX→清潭 約 10–15 分鐘']],go:'rera',
     more:['預留交通與報到 30～40 分鐘']},
    {t:'14:00',n:'RERA 醫美諮詢及療程',must:true,
     more:['RERA Dermatology <span class="ko">리라피부과의원</span>','강남구 선릉로 806, 7층','<a href="https://reraskin.com/" target="_blank" rel="noopener">官方網站</a>・療程與時間依現場安排'],map:'리라피부과의원'},
    {t:'16:30–18:00',n:'療程結束、休息或晚餐',flex:true},
-   {t:'18:30–19:30',n:'東大門 DDP 冬季燈光秀',flex:true,tags:[['uber','Uber']],go:'ddp',
+   {t:'18:30–19:30',n:'東大門 DDP 冬季燈光秀',flex:true,tags:[['uber','Uber・清潭→東大門 約 35–50 分鐘（下班尖峰）']],go:'ddp',
     more:['Seoul Light DDP Winter 2026（12/17～12/31），戶外免費','<span class="ko">동대문디자인플라자</span>・281 Eulji-ro, Jung-gu','主秀時間以官方當日公告為準'],map:'동대문디자인플라자'},
-   {t:'20:00–21:30',n:'明洞購物街',flex:true,tags:[['uber','Uber']],go:'oymd',
+   {t:'20:00–21:30',n:'明洞購物街',flex:true,tags:[['uber','Uber・東大門→明洞 約 15–20 分鐘']],go:'oymd',
     more:['Olive Young：面膜、保養、彩妝、美妝套組','SPAO：毛衣、外套、睡衣','小店：包包、帽子、髮飾、耳環、伴手禮','街頭小吃：糖餅、魚板串、辣炒年糕、雞肉串、鯛魚燒','明洞餃子 <span class="ko">명동교자</span>：刀削麵、蒸餃，約 21:00 打烊，高湯先確認']},
    {t:'21:30 後',n:'回 G3 飯店休息',tags:[['walk','步行約 10 分鐘']]}
   ]},
@@ -562,7 +582,7 @@ const DAYS = [
   items:[
    {t:'07:30–08:30',n:'早餐、整理行李'},
    {t:'08:30–09:00',n:'G3 飯店退房'},
-   {t:'09:00 左右',n:'前往仁川機場',tags:[['uber','Uber']],go:'icn1',more:['車程約 60～80 分鐘','德威航空在第 1 航廈']},
+   {t:'09:00 左右',n:'前往仁川機場',tags:[['uber','Uber・飯店→機場 約 60–80 分鐘']],go:'icn1',more:['週六早上車況通常還好，保守抓 80 分鐘','德威航空在第 1 航廈']},
    {t:'11:00–11:25',n:'抵達仁川機場第 1 航廈'},
    {t:'11:25–13:30',n:'登機、托運、退稅、出境、免稅店',more:['退稅要帶護照和收據']},
    {t:'14:25',n:'德威航空 TW669 起飛，返回台中',tags:[['air','飛機']]}
