@@ -422,7 +422,7 @@ footer{text-align:center;font-size:13px;color:var(--ink2);margin-top:10px}
       <dt>退房</dt><dd>12/19 08:30–09:00</dd>
     </dl>
     <div class="btns">
-      <a class="btn" target="_blank" rel="noopener" href="https://map.naver.com/p/entry/place/1106076459">NAVER Map 開啟</a>
+      <a class="btn" target="_blank" rel="noopener" href="https://m.place.naver.com/place/1106076459/home">NAVER Map 開啟</a>
       <button class="btn y" type="button" data-copy="서울 중구 충무로 7">複製韓文地址</button>
       <a class="btn y" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=G3+Hotel+Chungmuro+Seoul">Google 地圖</a>
     </div>
@@ -494,7 +494,8 @@ footer{text-align:center;font-size:13px;color:var(--ink2);margin-top:10px}
 
 <script>
 /* ---------- 每日行程資料 ---------- */
-const nv = q => 'https://map.naver.com/p/search/' + encodeURIComponent(q);
+// 手機開 map.naver.com 會被導去「開 App」頁，沒裝 App 就一片空白；改連 m.place（網頁直接顯示地址，有 App 也能從頁面跳過去）
+const nv = q => q.startsWith('#') ? 'https://m.place.naver.com/place/'+q.slice(1)+'/home' : 'https://m.map.naver.com/search?query=' + encodeURIComponent(q);
 const T = {metro:'地鐵',bus:'巴士',taxi:'計程車',walk:'步行',air:'飛機'};
 
 const DAYS = [
@@ -517,18 +518,18 @@ const DAYS = [
   items:[
    {t:'10:30',n:'從 G3 飯店出發，前往鐘路三街',tags:[['uber','Uber・飯店→鐘路三街 約 10–15 分鐘']],go:'yeijak'},
    {t:'11:00–11:45',n:'YEIJAK 挑選天然玉戒指',tags:[['walk','步行']],
-    more:['YEIJAK Jewelry <span class="ko">예작쥬얼리</span>','종로구 돈화문로 32, 1층（鐘路三街）','推薦：天然玉戒指、玉手環、玉項鍊、飾品'],map:'예작쥬얼리 돈화문로 32'},
+    more:['YEIJAK Jewelry <span class="ko">예작쥬얼리</span>','종로구 돈화문로 32, 1층（鐘路三街）','推薦：天然玉戒指、玉手環、玉項鍊、飾品'],map:'#1990540445'},
    {t:'11:45–12:30',n:'前往弘大',tags:[['uber','Uber・鐘路→弘大 約 30–40 分鐘']],go:'sinmi',more:['直接在午餐店門口下車，吃完就從這裡開逛']},
    {t:'12:30–13:30',n:'午餐：新美京辣炒雞排',tags:[['walk','步行'],['wait','現場候位']],
-    more:['<span class="ko">신미경 홍대닭갈비</span>','推薦：起司辣炒雞排、炒飯','2 人建議現場候位；CatchTable 未確認'],map:'신미경 홍대닭갈비'},
+    more:['<span class="ko">신미경 홍대닭갈비</span>','推薦：起司辣炒雞排、炒飯','2 人建議現場候位；CatchTable 未確認'],map:'#32572240'},
    {t:'13:30–17:00',n:'弘大購物街、延南洞逛街',tags:[['walk','步行']],
     more:['弘大購物街：針織毛衣、外套、裙子、靴子、包包、飾品，單件約 NT$300～800','AK PLAZA Hongdae：潮流服飾、角色商品、K-pop 周邊、快閃店','MUSINSA 弘大門市：街頭穿搭、運動鞋、帽子、設計品牌','延南洞：小眾服飾、選物店、文創雜貨（這天停留時間較短）','<b>怎麼逛</b>：午餐店出來 → 弘大購物街 → 往北走到 AK PLAZA 홍대 → 旁邊的延南洞（京義線林道）→ 晚餐 MGM 就在 AK PLAZA 附近，全程步行']},
    {t:'17:00–18:30',n:'晚餐：MGM 목구멍 韓式烤肉',tags:[['walk','步行'],['wait','訂位未確認']],
-    more:['<span class="ko">목구멍 홍대입구역점</span>・마포구 월드컵북로4길 8','推薦：厚切豬五花、豬頸肉、水芹菜烤肉','有其他預約管道；CatchTable 未確認','備選：Myth Jokbal <span class="ko">미쓰족발</span> 蒜香豬腳；橋村炸雞 <span class="ko">교촌치킨</span>（都建議現場候位）'],map:'목구멍 홍대입구역점'},
+    more:['<span class="ko">목구멍 홍대입구역점</span>・마포구 월드컵북로4길 8','推薦：厚切豬五花、豬頸肉、水芹菜烤肉','有其他預約管道；CatchTable 未確認','備選：Myth Jokbal <span class="ko">미쓰족발</span> 蒜香豬腳；橋村炸雞 <span class="ko">교촌치킨</span>（都建議現場候位）'],map:'#1242845156'},
    {t:'18:30–19:15',n:'補逛弘大、前往劇場',tags:[['walk','步行約 15 分鐘']]},
    {t:'19:15',n:'TOUCH FIVE 報到',must:true,more:['報到時間依票券規定']},
    {t:'20:00',n:'TOUCH FIVE 猛男秀',must:true,
-    more:['弘大劇場・76-1 Wausan-ro, Mapo-gu, Seoul，B2','實際時間以訂票資訊為準'],map:'76-1 Wausan-ro Mapo-gu Seoul'},
+    more:['弘大劇場・76-1 Wausan-ro, Mapo-gu, Seoul，B2','實際時間以訂票資訊為準'],map:'#1975490470'},
    {t:'表演結束後',n:'返回 G3 飯店',tags:[['uber','Uber・弘大→飯店 約 30–40 分鐘']],go:'g3'}
   ]},
  {d:'12/17',w:'四',key:'2026-12-17',area:'聖水洞・明洞',color:'#E4F1DC',
@@ -539,19 +540,19 @@ const DAYS = [
    {t:'11:30–12:00',n:'首爾林或聖水洞周邊散步',flex:true,tags:[['walk','步行']],
     more:['太冷就直接取消，不影響購物']},
    {t:'12:00–13:00',n:'午餐：聖水馬鈴薯豬骨湯',tags:[['walk','步行'],['wait','現場排隊']],
-    more:['<span class="ko">소문난성수감자탕</span>','推薦：馬鈴薯豬骨湯、炒飯','現場排隊為主，CatchTable 未確認可訂','排太久就彈性調整，別壓到下午購物'],map:'소문난성수감자탕'},
+    more:['<span class="ko">소문난성수감자탕</span>','推薦：馬鈴薯豬骨湯、炒飯','現場排隊為主，CatchTable 未確認可訂','排太久就彈性調整，別壓到下午購物'],map:'#11721256'},
    {t:'13:00–15:30',n:'聖水洞購物：MUSINSA、Olive Young',tags:[['walk','步行']],
     more:['MUSINSA Megastore Seongsu：潮流服飾、鞋款、美妝','Olive Young N Seongsu：保養、彩妝、面膜，適合試色','emis 帽包、Matin Kim、MARITHÉ FRANÇOIS GIRBAUD','Gentle Monster 眼鏡、Tamburins 香水與護手霜','<b>怎麼逛</b>：午餐店 → Olive Young N（走 1 分鐘）→ 往西南走 MUSINSA 성수（성수이로 74）→ 沿성수이로往北到 Tournesol，全程步行']},
    {t:'15:30–16:30',n:'Tournesol 咖啡廳',must:true,tags:[['walk','步行'],['wait','現場候位']],
-    more:['<span class="ko">뚜흐느솔</span>・성동구 성수이로 123','推薦：法式吐司、咖啡、甜點','建議現場候位，CatchTable 未確認','客滿就改 Cafe Onion Seongsu（Pandoro 糖粉麵包，同樣現場候位）'],map:'뚜흐느솔 성수'},
+    more:['<span class="ko">뚜흐느솔</span>・성동구 성수이로 123','推薦：法式吐司、咖啡、甜點','建議現場候位，CatchTable 未確認','客滿就改 Cafe Onion Seongsu（Pandoro 糖粉麵包，同樣現場候位）'],map:'#2047554607'},
    {t:'16:30–17:15',n:'聖水洞繼續購物',tags:[['walk','步行']],
     more:['LCDC Seoul：設計服飾、生活雜貨、香氛、文創、快閃空間','從 Tournesol 步行約 10 分鐘']},
    {t:'17:15–18:15',n:'返回明洞',tags:[['uber','Uber・聖水→明洞 約 35–50 分鐘（下班尖峰）']],go:'baekje'},
    {t:'18:15–19:15',n:'晚餐：百濟人參雞湯',tags:[['walk','步行'],['wait','現場候位']],
-    more:['百濟蔘雞湯 <span class="ko">백제삼계탕</span>','중구 명동8길 8-10（明洞）','推薦：經典人參雞湯、鮑魚粥','建議現場候位，CatchTable 未確認','排太久就改簡單晚餐，20:00 搓澡優先'],map:'백제삼계탕 명동'},
+    more:['百濟蔘雞湯 <span class="ko">백제삼계탕</span>','중구 명동8길 8-10（明洞）','推薦：經典人參雞湯、鮑魚粥','建議現場候位，CatchTable 未確認','排太久就改簡單晚餐，20:00 搓澡優先'],map:'#11657952'},
    {t:'19:40',n:'抵達 ONA、準備報到',tags:[['walk','步行約 5 分鐘']]},
    {t:'20:00',n:'ONA 明洞韓式搓澡',must:true,booked:'已預約・2 位',
-    more:['ONA Women Spa 明洞店，<b>12/17（四）20:00・2 位，已預約</b>','1 號店 <span class="ko">1인세신샵 온아</span>・명동4길 31 지층','韓式搓澡、身體按摩，預留 60～90 分鐘','<a href="https://www.ona-spa.com/" target="_blank" rel="noopener">官方網站</a>'],map:'ONA Women Spa Myeongdong'},
+    more:['ONA Women Spa 明洞店，<b>12/17（四）20:00・2 位，已預約</b>','1 號店 <span class="ko">1인세신샵 온아</span>・명동4길 31 지층','韓式搓澡、身體按摩，預留 60～90 分鐘','<a href="https://www.ona-spa.com/" target="_blank" rel="noopener">官方網站</a>'],map:'#2019681697'},
    {t:'療程結束後',n:'回 G3 飯店休息',tags:[['walk','步行約 10 分鐘']]}
   ]},
  {d:'12/18',w:'五',key:'2026-12-18',area:'江南・東大門・明洞',color:'#FCEFC8',
@@ -560,7 +561,7 @@ const DAYS = [
   items:[
    {t:'09:30–10:30',n:'從飯店出發，前往江南 COEX',tags:[['uber','Uber・飯店→COEX 約 35–50 分鐘（早上尖峰）']],go:'coex',more:['早上上班時間容易塞車，可以提早 10 分鐘叫車']},
    {t:'10:30–11:45',n:'COEX 星空圖書館聖誕拍照',must:true,
-    more:['<span class="ko">별마당도서관</span>・513 Yeongdong-daero, Gangnam-gu，免費','今年主題：Dokkaebi Santa and Christmas（韓國鬼怪聖誕老人）','拍照角度：一樓中央拍聖誕樹與書牆／上層俯拍全景／書牆側邊拍人物／暖色燈飾當背景'],map:'별마당도서관'},
+    more:['<span class="ko">별마당도서관</span>・513 Yeongdong-daero, Gangnam-gu，免費','今年主題：Dokkaebi Santa and Christmas（韓國鬼怪聖誕老人）','拍照角度：一樓中央拍聖誕樹與書牆／上層俯拍全景／書牆側邊拍人物／暖色燈飾當背景'],map:'#214665616'},
    {t:'11:45–12:15',n:'COEX Mall 購物',tags:[['walk','步行']],
     more:['品牌服飾、美妝、文創、伴手禮','下午有醫美，簡單逛就好']},
    {t:'12:15–12:50',n:'COEX 商場午餐',
@@ -568,10 +569,10 @@ const DAYS = [
    {t:'12:50–13:40',n:'前往清潭 RERA 皮膚科',tags:[['uber','Uber・COEX→清潭 約 10–15 分鐘']],go:'rera',
     more:['預留交通與報到 30～40 分鐘']},
    {t:'14:00',n:'RERA 醫美諮詢及療程',must:true,
-    more:['RERA Dermatology <span class="ko">리라피부과의원</span>','강남구 선릉로 806, 7층','<a href="https://reraskin.com/" target="_blank" rel="noopener">官方網站</a>・療程與時間依現場安排'],map:'리라피부과의원'},
+    more:['RERA Dermatology <span class="ko">리라피부과의원</span>','강남구 선릉로 806, 7층','<a href="https://reraskin.com/" target="_blank" rel="noopener">官方網站</a>・療程與時間依現場安排'],map:'#37336315'},
    {t:'16:30–18:00',n:'療程結束、休息或晚餐',flex:true},
    {t:'18:30–19:30',n:'東大門 DDP 冬季燈光秀',flex:true,tags:[['uber','Uber・清潭→東大門 約 35–50 分鐘（下班尖峰）']],go:'ddp',
-    more:['Seoul Light DDP Winter 2026（12/17～12/31），戶外免費','<span class="ko">동대문디자인플라자</span>・281 Eulji-ro, Jung-gu','主秀時間以官方當日公告為準'],map:'동대문디자인플라자'},
+    more:['Seoul Light DDP Winter 2026（12/17～12/31），戶外免費','<span class="ko">동대문디자인플라자</span>・281 Eulji-ro, Jung-gu','主秀時間以官方當日公告為準'],map:'#18063223'},
    {t:'20:00–21:30',n:'明洞購物街',flex:true,tags:[['uber','Uber・東大門→明洞 約 15–20 分鐘']],go:'oymd',
     more:['Olive Young：面膜、保養、彩妝、美妝套組','SPAO：毛衣、外套、睡衣','小店：包包、帽子、髮飾、耳環、伴手禮','街頭小吃：糖餅、魚板串、辣炒年糕、雞肉串、鯛魚燒','明洞餃子 <span class="ko">명동교자</span>：刀削麵、蒸餃，約 21:00 打烊，高湯先確認']},
    {t:'21:30 後',n:'回 G3 飯店休息',tags:[['walk','步行約 10 分鐘']]}
@@ -593,7 +594,7 @@ const DAYS = [
 /* ---------- Uber 叫車地址（名稱與地址照 NAVER Map，2026-12-08 查） ---------- */
 const PLACES = {
  g3:     {zh:'G3 飯店',ko:'G3 호텔',ad:'서울 중구 충무로 7',id:'1106076459'},
- icn1:   {zh:'仁川機場 第 1 航廈',ko:'인천국제공항 제1여객터미널',ad:'인천 중구 공항로 272'},
+ icn1:   {zh:'仁川機場 第 1 航廈',ko:'인천국제공항 제1여객터미널',ad:'인천 영종구 공항로 271',id:'11577227'},
  yeijak: {zh:'YEIJAK 玉飾',ko:'예작쥬얼리',ad:'서울 종로구 돈화문로 32 1층',id:'1990540445'},
  sinmi:  {zh:'新美京辣炒雞排',ko:'신미경홍대닭갈비',ad:'서울 마포구 와우산로21길 31-10 1층',id:'32572240'},
  akhd:   {zh:'AK PLAZA 弘大',ko:'AK PLAZA 홍대',ad:'서울 마포구 양화로 188',id:'1982416889'},
@@ -613,7 +614,7 @@ const PLACES = {
  oymd:   {zh:'Olive Young 明洞',ko:'올리브영 명동 타운',ad:'서울 중구 명동길 53',id:'31454090'},
  kyoja:  {zh:'明洞餃子 本店',ko:'명동교자 본점',ad:'서울 중구 퇴계로 129',id:'11592650'}
 };
-const nvLink = P => P.id ? 'https://map.naver.com/p/entry/place/'+P.id : nv(P.ko);
+const nvLink = P => P.id ? nv('#'+P.id) : nv(P.ko);
 function rideCard(key, label){
   const keys = [key];
   return keys.map(k=>{const P=PLACES[k]; return `<div class="ride">
