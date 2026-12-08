@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#FFFCF6">
+<title>首爾變美散心之旅 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFCF6; --ink:#3E3A39; --ink2:#7A7372;
+  --coral:#F2A497; --yellow:#F6D27A; --water:#A8D3E6; --green:#B9DAA5;
+  --coral-l:#FBE1DB; --yellow-l:#FCEFC8; --water-l:#DDEFF6; --green-l:#E4F1DC;
+  --line:3px solid var(--ink); --r:22px; --r-s:14px;
+  --shadow:4px 4px 0 var(--ink);
+  --nav-h:58px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + 12px)}
+body{font-family:"Huninn",system-ui,-apple-system,"PingFang TC",sans-serif;background:var(--paper);color:var(--ink);
+  line-height:1.6;font-size:16px;-webkit-font-smoothing:antialiased;padding-bottom:40px}
+a{color:inherit}
+button{font-family:inherit;color:inherit;cursor:pointer}
+
+/* ---------- 頂端選單 ---------- */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;background:var(--paper);border-bottom:var(--line);
+  height:var(--nav-h);padding-top:env(safe-area-inset-top)}
+.nav-in{max-width:720px;margin:0 auto;height:100%;display:flex;align-items:center;gap:6px;
+  overflow-x:auto;padding:0 12px;scrollbar-width:none}
+.nav-in::-webkit-scrollbar{display:none}
+.nav a{flex:none;text-decoration:none;font-size:15px;padding:6px 12px;border-radius:999px;border:2px solid transparent;white-space:nowrap}
+.nav a.on{background:var(--yellow);border-color:var(--ink)}
+.nav .logo{font-size:17px;padding-left:0;margin-right:4px}
+
+main{max-width:720px;margin:0 auto;padding:calc(var(--nav-h) + 16px) 16px 0}
+section{margin-bottom:34px}
+.sec-h{display:flex;align-items:center;gap:10px;font-size:22px;margin:0 0 14px}
+.sec-h svg{width:42px;height:42px;flex:none}
+.card{background:#fff;border:var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+.muted{color:var(--ink2);font-size:14px}
+
+/* ---------- 首頁 ---------- */
+.hero{background:var(--water-l);border:var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.hero svg{display:block;width:100%;height:auto}
+.hero-txt{padding:4px 18px 20px;text-align:center;background:var(--paper);border-top:var(--line)}
+.hero-txt .tag{display:inline-block;margin-top:14px;font-size:13px;padding:2px 12px;border:2px solid var(--ink);border-radius:999px;background:var(--coral-l)}
+.hero h1{font-size:28px;line-height:1.3;margin-top:8px;letter-spacing:1px}
+.hero .date{font-size:15px;color:var(--ink2);margin-top:2px}
+.count{display:flex;justify-content:center;gap:10px;margin-top:16px}
+.count .box{min-width:70px;padding:8px 6px;border:var(--line);border-radius:var(--r-s);background:var(--yellow)}
+.count .box:nth-child(2){background:var(--coral)}
+.count .box:nth-child(3){background:var(--green)}
+.count b{display:block;font-size:30px;line-height:1.1;font-weight:400}
+.count span{font-size:13px}
+.count-msg{margin-top:12px;font-size:15px}
+.focus{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:14px}
+.focus span{font-size:13px;padding:2px 10px;border-radius:999px;border:2px solid var(--ink);background:#fff}
+
+/* ---------- 航班 ---------- */
+.flights{display:grid;gap:14px}
+.flight{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;position:relative}
+.flight .lbl{position:absolute;top:-14px;left:14px;font-size:13px;padding:0 10px;border:2px solid var(--ink);border-radius:999px;background:var(--coral)}
+.flight.back .lbl{background:var(--water)}
+.ap{text-align:center}
+.ap b{display:block;font-size:26px;font-weight:400;letter-spacing:1px}
+.ap span{font-size:13px;color:var(--ink2)}
+.ap .time{font-size:18px;color:var(--ink);display:block}
+.fly{width:84px}
+.f-note{grid-column:1/-1;border-top:2px dashed var(--ink);margin-top:8px;padding-top:10px;font-size:14px}
+
+/* ---------- 每日行程 ---------- */
+.days{position:sticky;top:var(--nav-h);z-index:20;background:var(--paper);padding:10px 0 12px;margin:0 -16px 6px;
+  display:flex;gap:8px;overflow-x:auto;padding-left:16px;padding-right:16px;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.day-btn{flex:none;border:var(--line);border-radius:var(--r-s);background:#fff;padding:6px 12px;text-align:center;min-width:72px;line-height:1.25}
+.day-btn b{display:block;font-size:13px;font-weight:400;color:var(--ink2)}
+.day-btn span{font-size:17px}
+.day-btn.on{background:var(--yellow);box-shadow:3px 3px 0 var(--ink);transform:translate(-1px,-1px)}
+.day-head{padding:16px 18px;margin-bottom:18px}
+.day-head h3{font-size:20px;font-weight:400;line-height:1.35}
+.day-head .area{display:inline-block;font-size:13px;padding:1px 10px;border-radius:999px;border:2px solid var(--ink);margin-bottom:6px}
+.day-head p{font-size:14px;margin-top:6px;color:var(--ink2)}
+.day-pane.bounce{animation:bounce .55s cubic-bezier(.3,1.5,.5,1)}
+@keyframes bounce{0%{opacity:0;transform:translateY(18px) scale(.97)}60%{opacity:1;transform:translateY(-6px) scale(1.01)}100%{transform:none}}
+
+.tl{list-style:none;position:relative;padding-left:26px}
+.tl::before{content:"";position:absolute;left:8px;top:8px;bottom:8px;border-left:3px dashed var(--ink)}
+.tl li{position:relative;margin-bottom:14px}
+.tl li::before{content:"";position:absolute;left:-26px;top:16px;width:14px;height:14px;border:3px solid var(--ink);border-radius:50%;background:var(--paper)}
+.tl li.must::before{background:var(--coral)}
+.item{background:#fff;border:var(--line);border-radius:var(--r-s);padding:12px 14px}
+.must .item{background:var(--coral-l)}
+.item .t{font-size:14px;color:var(--ink2)}
+.item .n{font-size:17px;line-height:1.4;margin-top:2px}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.tg{font-size:12px;padding:1px 9px;border-radius:999px;border:2px solid var(--ink);white-space:nowrap}
+.tg.metro{background:var(--water)} .tg.bus{background:var(--coral)} .tg.taxi{background:var(--yellow)}
+.tg.walk{background:var(--green)} .tg.air{background:#fff}
+.tg.mustg{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tg.flex{background:#fff;border-style:dashed}
+.more{margin-top:8px;border-top:2px dashed #d8d2cc;padding-top:8px;font-size:14px}
+.more summary{cursor:pointer;list-style:none;color:var(--ink2)}
+.more summary::-webkit-details-marker{display:none}
+.more summary::before{content:"＋ "}
+.more[open] summary::before{content:"－ "}
+.more ul{padding-left:18px;margin-top:6px}
+.more li{margin:2px 0}
+.more li::before{display:none}
+.more .ko{color:var(--ink2)}
+.map{display:inline-block;margin-top:6px;font-size:13px;text-decoration:none;border-bottom:2px solid var(--green)}
+.tip{margin-top:6px;padding:12px 14px;border:var(--line);border-radius:var(--r-s);background:var(--yellow-l);font-size:14px}
+
+/* ---------- 待辦／清單 ---------- */
+.chk{list-style:none}
+.chk li{border-bottom:2px dashed #e3ddd6}
+.chk li:last-child{border-bottom:0}
+.chk label{display:flex;gap:12px;align-items:flex-start;padding:10px 2px;cursor:pointer}
+.chk input{appearance:none;-webkit-appearance:none;flex:none;width:24px;height:24px;border:3px solid var(--ink);border-radius:8px;background:#fff;margin-top:1px;display:grid;place-items:center;transition:background .2s}
+.chk input:checked{background:var(--green)}
+.chk input:checked::after{content:"";width:6px;height:11px;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.chk input:checked + span{text-decoration:line-through;color:var(--ink2)}
+.chk small{display:block;font-size:13px;color:var(--ink2);text-decoration:none}
+.prog{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:14px}
+.bar{flex:1;height:14px;border:2px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);border-right:2px solid var(--ink);transition:width .35s}
+.bar i[style="width:0%"]{border-right:0}
+.grp{font-size:15px;margin:14px 0 2px;padding:0 10px;display:inline-block;border:2px solid var(--ink);border-radius:999px}
+.grp:first-of-type{margin-top:4px}
+
+/* ---------- 住宿 ---------- */
+.hotel{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center}
+.hotel svg{width:96px;height:auto}
+.hotel h3{font-size:19px;font-weight:400;line-height:1.35}
+.kv{margin-top:12px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+.kv dt{color:var(--ink2)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn{font-size:14px;text-decoration:none;padding:6px 14px;border:var(--line);border-radius:999px;background:var(--green)}
+.btn.y{background:var(--yellow)}
+
+/* ---------- 小卡 ---------- */
+.grid2{display:grid;gap:14px}
+@media(min-width:560px){.grid2{grid-template-columns:1fr 1fr}}
+.mini h4{font-size:17px;font-weight:400;margin-bottom:6px}
+.mini ul{padding-left:18px;font-size:14px}
+.ko-card{background:var(--water-l)}
+.ko-card .big{font-size:20px;line-height:1.5;margin:4px 0}
+.ko-card .zh{font-size:14px;color:var(--ink2)}
+table.food{width:100%;border-collapse:collapse;font-size:14px}
+table.food th,table.food td{text-align:left;padding:7px 6px;border-bottom:2px dashed #e3ddd6;vertical-align:top}
+table.food th{font-weight:400;color:var(--ink2);font-size:13px}
+table.food tr:last-child td{border-bottom:0}
+.d{white-space:nowrap}
+
+footer{text-align:center;font-size:13px;color:var(--ink2);margin-top:10px}
+
+/* ---------- 插圖動畫 ---------- */
+.float{animation:float 4s ease-in-out infinite}
+.float2{animation:float 5s ease-in-out infinite .8s}
+.drift{animation:drift 9s ease-in-out infinite}
+.plane{animation:plane 6s ease-in-out infinite}
+.snow{animation:snow 6s linear infinite}
+.twinkle{animation:twinkle 2.2s ease-in-out infinite}
+.sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 3.5s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes drift{0%,100%{transform:translateX(0)}50%{transform:translateX(14px)}}
+@keyframes plane{0%,100%{transform:translate(0,0) rotate(-4deg)}50%{transform:translate(10px,-8px) rotate(2deg)}}
+@keyframes snow{0%{transform:translateY(-20px);opacity:0}15%{opacity:1}100%{transform:translateY(240px);opacity:0}}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none !important;transition:none !important}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav"><div class="nav-in">
+  <a href="#home" class="logo">🇰🇷 首爾</a>
+  <a href="#home">首頁</a>
+  <a href="#flight">航班</a>
+  <a href="#plan">行程</a>
+  <a href="#todo">待辦</a>
+  <a href="#hotel">住宿</a>
+  <a href="#food">美食購物</a>
+  <a href="#before">出發前</a>
+  <a href="#bag">行李</a>
+</div></nav>
+
+<main>
+
+<!-- ===== 首頁 ===== -->
+<section id="home">
+  <div class="hero">
+    <svg viewBox="0 0 360 230" aria-hidden="true">
+      <!-- 雲 -->
+      <g class="drift"><path d="M40 52c0-10 8-17 18-17 4-9 18-12 26-4 10-2 18 5 18 13 7 0 12 5 12 11H40z" fill="#fff" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/></g>
+      <g class="drift" style="animation-delay:-4s"><path d="M250 40c0-8 7-14 15-14 4-7 15-9 21-3 8-1 14 4 14 10 6 0 10 4 10 9h-60z" fill="#fff" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/></g>
+      <!-- 飛機 -->
+      <g class="plane"><g transform="translate(150 52)">
+        <path d="M0 10 L46 6 Q56 6 56 11 Q56 16 46 16 L0 14 Z" fill="#fff" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M22 9 L14 -4 L22 -4 L34 8 Z" fill="#F2A497" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M22 15 L16 26 L24 26 L34 15 Z" fill="#F2A497" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M2 10 L-4 2 L4 2 L10 10" fill="#A8D3E6" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/>
+        <circle cx="44" cy="11" r="2" fill="#3E3A39"/><circle cx="37" cy="11" r="2" fill="#3E3A39"/>
+      </g></g>
+      <!-- 南山 -->
+      <path d="M150 200 Q215 108 290 200 Z" fill="#B9DAA5" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/>
+      <!-- 南山塔 -->
+      <g class="float">
+        <rect x="214" y="96" width="10" height="44" fill="#fff" stroke="#3E3A39" stroke-width="3"/>
+        <path d="M204 96 h30 l-4 -14 h-22 z" fill="#F6D27A" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/>
+        <rect x="210" y="72" width="18" height="10" rx="3" fill="#fff" stroke="#3E3A39" stroke-width="3"/>
+        <line x1="219" y1="72" x2="219" y2="50" stroke="#3E3A39" stroke-width="3" stroke-linecap="round"/>
+        <circle class="twinkle" cx="219" cy="48" r="3.5" fill="#F2A497" stroke="#3E3A39" stroke-width="2"/>
+      </g>
+      <!-- 韓屋屋頂 -->
+      <g>
+        <path d="M18 150 Q60 128 112 150 L104 158 Q60 142 26 158 Z" fill="#A8D3E6" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/>
+        <rect x="32" y="158" width="66" height="42" fill="#fff" stroke="#3E3A39" stroke-width="3"/>
+        <rect x="56" y="172" width="18" height="28" fill="#F2A497" stroke="#3E3A39" stroke-width="3"/>
+        <rect x="38" y="166" width="12" height="12" fill="#F6D27A" stroke="#3E3A39" stroke-width="2.5"/>
+        <rect x="80" y="166" width="12" height="12" fill="#F6D27A" stroke="#3E3A39" stroke-width="2.5"/>
+      </g>
+      <!-- 聖誕樹 -->
+      <g class="sway">
+        <path d="M318 140 l20 30 h-10 l14 22 h-48 l14 -22 h-10 z" fill="#B9DAA5" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/>
+        <rect x="313" y="192" width="10" height="8" fill="#F6D27A" stroke="#3E3A39" stroke-width="2.5"/>
+        <circle class="twinkle" cx="318" cy="136" r="5" fill="#F6D27A" stroke="#3E3A39" stroke-width="2.5"/>
+        <circle cx="312" cy="170" r="3" fill="#F2A497"/><circle cx="324" cy="182" r="3" fill="#A8D3E6"/><circle cx="326" cy="164" r="3" fill="#F2A497"/>
+      </g>
+      <!-- 地鐵 -->
+      <g class="float2">
+        <rect x="112" y="178" width="86" height="22" rx="9" fill="#fff" stroke="#3E3A39" stroke-width="3"/>
+        <rect x="112" y="186" width="86" height="5" fill="#A8D3E6"/>
+        <rect x="122" y="181" width="12" height="7" rx="2" fill="#F6D27A" stroke="#3E3A39" stroke-width="2"/>
+        <rect x="142" y="181" width="12" height="7" rx="2" fill="#F6D27A" stroke="#3E3A39" stroke-width="2"/>
+        <rect x="162" y="181" width="12" height="7" rx="2" fill="#F6D27A" stroke="#3E3A39" stroke-width="2"/>
+      </g>
+      <!-- 地面 -->
+      <line x1="0" y1="200" x2="360" y2="200" stroke="#3E3A39" stroke-width="3"/>
+      <rect x="0" y="201" width="360" height="29" fill="#FFFCF6"/>
+      <!-- 雪 -->
+      <g fill="#fff" stroke="#3E3A39" stroke-width="1.5">
+        <circle class="snow" cx="30" cy="0" r="3"/>
+        <circle class="snow" cx="100" cy="0" r="2.5" style="animation-delay:-2s"/>
+        <circle class="snow" cx="180" cy="0" r="3" style="animation-delay:-4s"/>
+        <circle class="snow" cx="270" cy="0" r="2.5" style="animation-delay:-1s"/>
+        <circle class="snow" cx="340" cy="0" r="3" style="animation-delay:-3s"/>
+        <circle class="snow" cx="140" cy="0" r="2" style="animation-delay:-5s"/>
+      </g>
+      <!-- 小花 -->
+      <g stroke="#3E3A39" stroke-width="2"><circle cx="135" cy="215" r="4" fill="#F2A497"/><circle cx="250" cy="216" r="4" fill="#F6D27A"/><circle cx="60" cy="217" r="4" fill="#A8D3E6"/></g>
+    </svg>
+    <div class="hero-txt">
+      <span class="tag">2 位女生・五天四夜自由行</span>
+      <h1>首爾變美散心之旅</h1>
+      <div class="date">2026/12/15（二）～ 12/19（六）</div>
+      <div class="count" id="count">
+        <div class="box"><b id="cd-d">-</b><span>天</span></div>
+        <div class="box"><b id="cd-h">-</b><span>小時</span></div>
+        <div class="box"><b id="cd-m">-</b><span>分</span></div>
+      </div>
+      <div class="count-msg" id="count-msg">距離抵達仁川還有</div>
+      <div class="focus">
+        <span>購物</span><span>美食</span><span>咖啡廳</span><span>TOUCH FIVE</span><span>韓式搓澡</span><span>醫美</span><span>聖誕拍照</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 航班 ===== -->
+<section id="flight">
+  <h2 class="sec-h">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#A8D3E6" stroke="#3E3A39" stroke-width="3"/><g class="float"><path d="M10 26 L34 22 Q40 22 40 25 Q40 28 34 28 L10 28 Z" fill="#fff" stroke="#3E3A39" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 23 L16 15 L21 15 L28 23Z M20 28 L17 34 L22 34 L28 28Z" fill="#F2A497" stroke="#3E3A39" stroke-width="2.5" stroke-linejoin="round"/></g></svg>
+    航班
+  </h2>
+  <div class="flights">
+    <div class="card flight">
+      <span class="lbl">去程 12/15（二）</span>
+      <div class="ap"><b>TPE</b><span>台灣</span></div>
+      <svg class="fly" viewBox="0 0 84 24" aria-hidden="true"><line x1="4" y1="12" x2="70" y2="12" stroke="#3E3A39" stroke-width="3" stroke-dasharray="5 5" stroke-linecap="round"/><path d="M66 5 L80 12 L66 19" fill="none" stroke="#3E3A39" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="ap"><b>ICN</b><span class="time">21:00 抵達</span><span>仁川國際機場</span></div>
+      <div class="f-note">入境、領行李約 75 分鐘，22:15 搭車往飯店。機場巴士 6001／6015 要先查末班車，趕不上就改 AREX、夜間巴士或計程車。</div>
+    </div>
+    <div class="card flight back">
+      <span class="lbl">回程 12/19（六）</span>
+      <div class="ap"><b>ICN</b><span class="time">14:25 起飛</span><span>仁川國際機場</span></div>
+      <svg class="fly" viewBox="0 0 84 24" aria-hidden="true"><line x1="4" y1="12" x2="70" y2="12" stroke="#3E3A39" stroke-width="3" stroke-dasharray="5 5" stroke-linecap="round"/><path d="M66 5 L80 12 L66 19" fill="none" stroke="#3E3A39" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="ap"><b>TPE</b><span>台灣</span></div>
+      <div class="f-note">09:00 從飯店出發，11:00–11:25 到機場，留 3 小時辦登機、托運、退稅、逛免稅店。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 每日行程 ===== -->
+<section id="plan">
+  <h2 class="sec-h">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="9" width="38" height="34" rx="7" fill="#fff" stroke="#3E3A39" stroke-width="3"/><path d="M5 18 h38" stroke="#3E3A39" stroke-width="3"/><rect x="5" y="9" width="38" height="9" rx="4" fill="#F2A497" stroke="#3E3A39" stroke-width="3"/><line x1="15" y1="5" x2="15" y2="13" stroke="#3E3A39" stroke-width="3" stroke-linecap="round"/><line x1="33" y1="5" x2="33" y2="13" stroke="#3E3A39" stroke-width="3" stroke-linecap="round"/><g class="twinkle"><path d="M24 24 l2.4 5 5.4.6-4 3.7 1.1 5.3-4.9-2.7-4.9 2.7 1.1-5.3-4-3.7 5.4-.6z" fill="#F6D27A" stroke="#3E3A39" stroke-width="2" stroke-linejoin="round"/></g></svg>
+    每日行程
+  </h2>
+  <div class="days" id="days" role="tablist"></div>
+  <div id="day-pane" class="day-pane"></div>
+</section>
+
+<!-- ===== 待辦 ===== -->
+<section id="todo">
+  <h2 class="sec-h">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="6" width="32" height="38" rx="6" fill="#FCEFC8" stroke="#3E3A39" stroke-width="3"/><rect x="17" y="3" width="14" height="8" rx="3" fill="#F2A497" stroke="#3E3A39" stroke-width="3"/><path d="M15 22 l4 4 7-8" fill="none" stroke="#3E3A39" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line x1="15" y1="35" x2="33" y2="35" stroke="#3E3A39" stroke-width="3" stroke-linecap="round"/></svg>
+    預約待辦
+  </h2>
+  <div class="card"><div class="prog"><div class="bar"><i></i></div><span class="pct"></span></div><ul class="chk" data-list="todo"></ul></div>
+</section>
+
+<!-- ===== 住宿 ===== -->
+<section id="hotel">
+  <h2 class="sec-h">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5 L42 17 V43 H6 V17 Z" fill="#A8D3E6" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/><rect x="19" y="30" width="10" height="13" fill="#F2A497" stroke="#3E3A39" stroke-width="3"/><rect x="12" y="20" width="8" height="7" fill="#F6D27A" stroke="#3E3A39" stroke-width="2.5"/><rect x="28" y="20" width="8" height="7" fill="#F6D27A" stroke="#3E3A39" stroke-width="2.5"/></svg>
+    住宿
+  </h2>
+  <div class="card">
+    <div class="hotel">
+      <svg viewBox="0 0 96 96" aria-hidden="true">
+        <g class="float">
+        <rect x="18" y="20" width="60" height="68" rx="6" fill="#fff" stroke="#3E3A39" stroke-width="3"/>
+        <rect x="18" y="20" width="60" height="14" rx="6" fill="#F2A497" stroke="#3E3A39" stroke-width="3"/>
+        <text x="48" y="31" text-anchor="middle" font-size="10" font-family="Huninn,sans-serif" fill="#3E3A39">G3</text>
+        <g fill="#F6D27A" stroke="#3E3A39" stroke-width="2.5"><rect x="27" y="42" width="12" height="10"/><rect x="57" y="42" width="12" height="10"/><rect x="27" y="58" width="12" height="10"/><rect x="57" y="58" width="12" height="10"/></g>
+        <rect x="41" y="70" width="14" height="18" fill="#A8D3E6" stroke="#3E3A39" stroke-width="3"/>
+        </g>
+        <line x1="6" y1="88" x2="90" y2="88" stroke="#3E3A39" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <h3>G3 Hotel Chungmuro</h3>
+        <div class="muted">G3 호텔 충무로・12/15 入住，12/19 退房（4 晚）</div>
+      </div>
+    </div>
+    <dl class="kv">
+      <dt>地址</dt><dd>7 Chungmu-ro, Jung-gu, Seoul</dd>
+      <dt>地鐵</dt><dd>忠武路站（3 號線、4 號線）</dd>
+      <dt>明洞</dt><dd>步行約 10～15 分鐘</dd>
+      <dt>入住</dt><dd>12/15 約 23:45 抵達，記得先告知飯店會晚到</dd>
+      <dt>退房</dt><dd>12/19 08:30–09:00</dd>
+    </dl>
+    <div class="btns">
+      <a class="btn" target="_blank" rel="noopener" href="https://map.naver.com/p/search/G3%20%ED%98%B8%ED%85%94%20%EC%B6%A9%EB%AC%B4%EB%A1%9C">NAVER Map 開啟</a>
+      <a class="btn y" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=G3+Hotel+Chungmuro+Seoul">Google 地圖</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 美食與購物 ===== -->
+<section id="food">
+  <h2 class="sec-h">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 24 h36 a18 18 0 0 1 -36 0z" fill="#F6D27A" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/><g class="float"><path d="M16 18 q-3 -5 0 -10 M24 18 q-3 -5 0 -10 M32 18 q-3 -5 0 -10" fill="none" stroke="#3E3A39" stroke-width="2.5" stroke-linecap="round"/></g><line x1="30" y1="6" x2="44" y2="22" stroke="#3E3A39" stroke-width="3" stroke-linecap="round"/></svg>
+    美食與購物
+  </h2>
+  <div class="card" style="margin-bottom:14px">
+    <div class="muted" style="margin-bottom:6px">同行友人不吃牛肉，以豬肉、雞肉、海鮮為主</div>
+    <table class="food">
+      <thead><tr><th>日期</th><th>餐廳</th><th>推薦</th></tr></thead>
+      <tbody>
+        <tr><td class="d">12/15 候補</td><td>元堂馬鈴薯排骨湯</td><td>豬骨湯、白飯</td></tr>
+        <tr><td class="d">12/16 午餐</td><td>新美京辣炒雞排</td><td>起司辣炒雞排、炒飯</td></tr>
+        <tr><td class="d">12/16 晚餐</td><td>MGM 목구멍</td><td>豬五花、水芹菜烤肉</td></tr>
+        <tr><td class="d">12/16 備選</td><td>Myth Jokbal／橋村炸雞</td><td>蒜香豬腳／醬油蒜香炸雞</td></tr>
+        <tr><td class="d">12/17 午餐</td><td>聖水馬鈴薯豬骨湯</td><td>豬骨湯、炒飯</td></tr>
+        <tr><td class="d">12/17 下午茶</td><td>Tournesol</td><td>法式吐司、咖啡</td></tr>
+        <tr><td class="d">12/17 備選</td><td>Cafe Onion／聖水豬腳</td><td>Pandoro 麵包／韓式豬腳</td></tr>
+        <tr><td class="d">12/18 午餐</td><td>COEX 商場美食</td><td>豬排飯、海鮮鍋飯</td></tr>
+        <tr><td class="d">12/18 晚上</td><td>明洞街頭小吃／明洞餃子</td><td>糖餅、魚板、辣炒年糕／刀削麵</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="grid2">
+    <div class="card mini"><h4>弘大・延南洞</h4><ul><li>平價韓系服飾：毛衣、針織衫、裙子</li><li>包包、飾品、靴子</li><li>延南洞小眾選物、文創雜貨</li></ul></div>
+    <div class="card mini"><h4>聖水洞</h4><ul><li>MUSINSA、Olive Young N</li><li>emis、Matin Kim、Gentle Monster</li><li>Tamburins 香氛、LCDC Seoul</li></ul></div>
+    <div class="card mini"><h4>江南 COEX</h4><ul><li>品牌服飾、美妝</li><li>韓國文創、特色伴手禮</li></ul></div>
+    <div class="card mini"><h4>明洞（最後補貨）</h4><ul><li>Olive Young 面膜、保養、彩妝</li><li>SPAO 毛衣、睡衣</li><li>韓國零食、伴手禮</li></ul></div>
+  </div>
+  <div class="tip" style="margin-top:14px">弘大先買平價衣服，聖水洞挑設計品牌，明洞留到最後補彩妝保養和伴手禮。</div>
+</section>
+
+<!-- ===== 出發前清單 ===== -->
+<section id="before">
+  <h2 class="sec-h">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="6" fill="#B9DAA5" stroke="#3E3A39" stroke-width="3"/><rect x="12" y="16" width="12" height="15" rx="2" fill="#fff" stroke="#3E3A39" stroke-width="2.5"/><circle cx="18" cy="22" r="3" fill="#F2A497"/><line x1="28" y1="19" x2="37" y2="19" stroke="#3E3A39" stroke-width="2.5" stroke-linecap="round"/><line x1="28" y1="25" x2="37" y2="25" stroke="#3E3A39" stroke-width="2.5" stroke-linecap="round"/></svg>
+    出發前清單
+  </h2>
+  <div class="card" style="margin-bottom:14px"><div class="prog"><div class="bar"><i></i></div><span class="pct"></span></div><ul class="chk" data-list="before"></ul></div>
+  <div class="card ko-card">
+    <div class="muted">點餐時給店員看（不吃牛肉）</div>
+    <div class="big">소고기 못 먹어요.<br>소고기 육수도 안 돼요.</div>
+    <div class="zh">我不吃牛肉，牛骨高湯也不行。</div>
+  </div>
+</section>
+
+<!-- ===== 行李清單 ===== -->
+<section id="bag">
+  <h2 class="sec-h">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><g class="float"><rect x="9" y="14" width="30" height="28" rx="6" fill="#F2A497" stroke="#3E3A39" stroke-width="3"/><path d="M18 14 v-6 h12 v6" fill="none" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/><line x1="9" y1="26" x2="39" y2="26" stroke="#3E3A39" stroke-width="3"/><rect x="20" y="23" width="8" height="6" rx="2" fill="#F6D27A" stroke="#3E3A39" stroke-width="2.5"/></g></svg>
+    行李清單
+  </h2>
+  <div class="card"><div class="prog"><div class="bar"><i></i></div><span class="pct"></span></div><div data-list="bag"></div></div>
+  <div class="tip" style="margin-top:14px">12 月首爾晚上常在零度以下，DDP 燈光秀和逛街都在戶外，保暖要做足。行動電源只能放隨身行李。</div>
+</section>
+
+<footer>打勾的項目會存在這支手機上・祝玩得開心、變美回家</footer>
+</main>
+
+<script>
+/* ---------- 每日行程資料 ---------- */
+const nv = q => 'https://map.naver.com/p/search/' + encodeURIComponent(q);
+const T = {metro:'地鐵',bus:'巴士',taxi:'計程車',walk:'步行',air:'飛機'};
+
+const DAYS = [
+ {d:'12/15',w:'二',key:'2026-12-15',area:'仁川・明洞',color:'#DDEFF6',
+  title:'抵達韓國・明洞入住・宵夜',
+  tip:'當天不排逛街，免得航班、入境或交通延誤影響休息。',
+  items:[
+   {t:'21:00',n:'抵達仁川國際機場',tags:[['air','飛機']]},
+   {t:'21:00–22:15',n:'入境、領行李、準備交通'},
+   {t:'22:15–23:45',n:'前往 G3 Hotel Chungmuro',tags:[['bus','機場巴士 6001／6015']],
+    more:['優先搭機場巴士 6001 或 6015，出發前先查末班車','趕不上末班車：改搭 AREX、夜間機場巴士或計程車']},
+   {t:'23:45 後',n:'辦理入住、宵夜或便利商店採買',tags:[['walk','步行']],
+    more:['元堂馬鈴薯排骨湯 <span class="ko">원당감자탕</span>：豬骨湯、韓式辣湯、白飯（深夜備選，先確認營業時間）','便利商店：飯糰、泡麵、熱食、香蕉牛奶'],map:'원당감자탕 명동'},
+   {t:'凌晨',n:'回飯店休息'}
+  ]},
+ {d:'12/16',w:'三',key:'2026-12-16',area:'弘大・延南洞',color:'#FBE1DB',
+  title:'弘大・延南洞・韓系購物・TOUCH FIVE',
+  tip:'晚上有固定表演時間，MGM 候位太久就改去 Myth Jokbal（蒜香豬腳）或橋村炸雞。',
+  items:[
+   {t:'10:00–11:00',n:'從飯店出發，前往弘大入口站',tags:[['metro','地鐵']]},
+   {t:'11:00–12:30',n:'延南洞逛街、小店、咖啡廳',tags:[['walk','步行']],
+    more:['韓系小眾服飾、質感選物店','文創雜貨、街景拍照']},
+   {t:'12:30–13:30',n:'午餐：新美京辣炒雞排',tags:[['walk','步行']],
+    more:['<span class="ko">신미경 홍대닭갈비</span>','推薦：起司辣炒雞排、炒飯'],map:'신미경 홍대닭갈비'},
+   {t:'13:30–17:00',n:'弘大購物街、韓系服飾、鞋包、飾品',tags:[['walk','步行']],
+    more:['弘大購物街：針織毛衣、外套、裙子、靴子、包包、飾品，單件約 NT$300～800','AK PLAZA Hongdae：潮流服飾、角色商品、K-pop 周邊、快閃店','MUSINSA 弘大門市：街頭穿搭、運動鞋、帽子、設計品牌']},
+   {t:'17:00–18:30',n:'晚餐：MGM 목구멍 韓式烤肉',tags:[['walk','步行']],
+    more:['<span class="ko">목구멍 홍대입구역점</span>・마포구 월드컵북로4길 8','推薦：厚切豬五花、豬頸肉、水芹菜烤肉','備選：Myth Jokbal <span class="ko">미쓰족발</span> 蒜香豬腳；橋村炸雞 <span class="ko">교촌치킨</span>'],map:'목구멍 홍대입구역점'},
+   {t:'18:30–19:15',n:'補逛弘大、前往劇場',tags:[['walk','步行']]},
+   {t:'19:15',n:'TOUCH FIVE 報到',must:true,more:['報到時間依票券規定']},
+   {t:'20:00',n:'TOUCH FIVE 猛男秀',must:true,
+    more:['弘大劇場・76-1 Wausan-ro, Mapo-gu, Seoul，B2','實際時間以訂票資訊為準'],map:'76-1 Wausan-ro Mapo-gu Seoul'},
+   {t:'表演結束後',n:'返回 G3 飯店',tags:[['metro','地鐵']]}
+  ]},
+ {d:'12/17',w:'四',key:'2026-12-17',area:'聖水洞・明洞',color:'#E4F1DC',
+  title:'聖水洞逛街日・Tournesol・ONA 搓澡',
+  tip:'也可以直接回明洞吃晚餐，晚上去搓澡比較順。想買 YEIJAK 玉飾品（鐘路三街）可以換掉部分聖水洞時間。',
+  items:[
+   {t:'10:00–11:00',n:'早餐、從飯店出發',tags:[['metro','地鐵']]},
+   {t:'11:00–12:00',n:'首爾林散步拍照',flex:true,tags:[['walk','步行']],
+    more:['首爾林站周邊，停留 30～60 分鐘','太冷就直接取消，不影響購物']},
+   {t:'12:00–13:00',n:'午餐：聖水馬鈴薯豬骨湯',tags:[['walk','步行']],
+    more:['<span class="ko">소문난성수감자탕</span>','推薦：馬鈴薯豬骨湯、炒飯，熱門時段要排隊'],map:'소문난성수감자탕'},
+   {t:'13:00–15:30',n:'聖水洞購物：MUSINSA、Olive Young',tags:[['walk','步行']],
+    more:['MUSINSA Megastore Seongsu：潮流服飾、鞋款、美妝','Olive Young N Seongsu：保養、彩妝、面膜，適合試色','emis 帽包、Matin Kim、MARITHÉ FRANÇOIS GIRBAUD','Gentle Monster 眼鏡、Tamburins 香水與護手霜']},
+   {t:'15:30–16:30',n:'Tournesol 咖啡廳',must:true,tags:[['walk','步行']],
+    more:['<span class="ko">뚜흐느솔</span>・성동구 성수이로 123','推薦：法式吐司、咖啡、甜點','客滿就改 Cafe Onion Seongsu（Pandoro 糖粉麵包）'],map:'뚜흐느솔 성수'},
+   {t:'16:30–18:00',n:'LCDC Seoul、韓系品牌、選物店',tags:[['walk','步行']],
+    more:['設計服飾、生活雜貨、香氛、文創、快閃空間']},
+   {t:'18:00–19:00',n:'晚餐',
+    more:['聖水豬腳 <span class="ko">성수족발</span>：韓式豬腳，兩人分享剛好','或直接回明洞吃']},
+   {t:'19:00–20:15',n:'返回明洞、前往 ONA',tags:[['metro','地鐵']]},
+   {t:'20:30',n:'ONA 明洞韓式搓澡',must:true,tags:[['walk','步行']],
+    more:['ONA Women Spa Myeongdong・31 Myeongdong 4-gil, Jung-gu','韓式搓澡、身體按摩，預留 60～90 分鐘','<a href="https://www.ona-spa.com/" target="_blank" rel="noopener">官方網站</a>（建議先預約）'],map:'ONA Women Spa Myeongdong'},
+   {t:'療程結束後',n:'回 G3 飯店休息',tags:[['walk','步行']]}
+  ]},
+ {d:'12/18',w:'五',key:'2026-12-18',area:'江南・東大門・明洞',color:'#FCEFC8',
+  title:'COEX 聖誕拍照・RERA 醫美・DDP 燈光秀',
+  tip:'醫美之後全部是彈性行程，看療程結束時間和術後狀況決定；不適合吃太燙太辣就依醫師指示調整。',
+  items:[
+   {t:'09:30–10:30',n:'從飯店出發，前往江南 COEX',tags:[['metro','地鐵 2 號線・三成站']]},
+   {t:'10:30–11:45',n:'COEX 星空圖書館聖誕拍照',must:true,
+    more:['<span class="ko">별마당도서관</span>・513 Yeongdong-daero, Gangnam-gu，免費','今年主題：Dokkaebi Santa and Christmas（韓國鬼怪聖誕老人）','拍照角度：一樓中央拍聖誕樹與書牆／上層俯拍全景／書牆側邊拍人物／暖色燈飾當背景'],map:'별마당도서관'},
+   {t:'11:45–12:15',n:'COEX Mall 購物',tags:[['walk','步行']],
+    more:['品牌服飾、美妝、文創、伴手禮','下午有醫美，簡單逛就好']},
+   {t:'12:15–12:50',n:'COEX 商場午餐',
+    more:['韓式豬排飯：炸豬排、白飯、沙拉，快又方便','韓式海鮮鍋飯：鮭魚、菇類、海鮮，點餐前確認湯底']},
+   {t:'12:50–13:40',n:'前往清潭 RERA 皮膚科',tags:[['taxi','計程車']],
+    more:['預留交通與報到 30～40 分鐘']},
+   {t:'14:00',n:'RERA 醫美諮詢及療程',must:true,
+    more:['RERA Dermatology <span class="ko">리라피부과의원</span>','강남구 선릉로 806, 7층','<a href="https://reraskin.com/" target="_blank" rel="noopener">官方網站</a>・療程與時間依現場安排'],map:'리라피부과의원'},
+   {t:'16:30–18:00',n:'療程結束、休息或晚餐',flex:true},
+   {t:'18:30–19:30',n:'東大門 DDP 冬季燈光秀',flex:true,tags:[['metro','地鐵']],
+    more:['Seoul Light DDP Winter 2026（12/17～12/31），戶外免費','<span class="ko">동대문디자인플라자</span>・281 Eulji-ro, Jung-gu','主秀時間以官方當日公告為準'],map:'동대문디자인플라자'},
+   {t:'20:00–21:30',n:'明洞購物街',flex:true,tags:[['metro','地鐵 4 號線・東大門歷史文化公園→明洞']],
+    more:['Olive Young：面膜、保養、彩妝、美妝套組','SPAO：毛衣、外套、睡衣','小店：包包、帽子、髮飾、耳環、伴手禮','街頭小吃：糖餅、魚板串、辣炒年糕、雞肉串、鯛魚燒','明洞餃子 <span class="ko">명동교자</span>：刀削麵、蒸餃，約 21:00 打烊，高湯先確認']},
+   {t:'21:30 後',n:'回 G3 飯店休息',tags:[['walk','步行']]}
+  ]},
+ {d:'12/19',w:'六',key:'2026-12-19',area:'明洞・仁川',color:'#DDEFF6',
+  title:'退房・仁川機場・返回台灣',
+  tip:'機場巴士站牌與航廈出發前再確認一次。',
+  items:[
+   {t:'07:30–08:30',n:'早餐、整理行李'},
+   {t:'08:30–09:00',n:'G3 飯店退房'},
+   {t:'09:00 左右',n:'前往仁川機場',tags:[['bus','機場巴士 6001／6015']]},
+   {t:'11:00–11:25',n:'抵達機場'},
+   {t:'11:25–13:30',n:'登機、托運、退稅、出境、免稅店',more:['退稅要帶護照和收據']},
+   {t:'14:25',n:'班機起飛，返回台灣',tags:[['air','飛機']]}
+  ]}
+];
+
+const LISTS = {
+ todo:[
+  ['TOUCH FIVE 票券','確認 12/16 20:00 場次與報到時間'],
+  ['ONA 明洞搓澡預約','12/17 20:30，預留 60～90 分鐘'],
+  ['RERA 醫美療程','確認 12/18 14:00 的項目與所需時間'],
+  ['12/15 機場巴士末班車','6001／6015，查不到就準備 AREX 或計程車'],
+  ['飯店告知晚到','預計 23:45 才入住'],
+  ['餐廳營業時間','元堂排骨湯深夜、MGM、Tournesol、明洞餃子'],
+  ['DDP 燈光秀主秀時間','看官方公告']
+ ],
+ before:[
+  ['安裝 NAVER Map','收藏 G3、餐廳、TOUCH FIVE、Tournesol、ONA、RERA、COEX、DDP'],
+  ['確認入境規定','護照效期、入境卡／K-ETA 最新規定'],
+  ['網路','eSIM 或網卡'],
+  ['T-money 交通卡','搭地鐵、巴士、便利商店都能用'],
+  ['換韓元、帶可海外刷卡的卡',''],
+  ['旅遊平安險',''],
+  ['問清楚醫美術後注意事項','能不能曬太陽、吃辣、搓澡、化妝'],
+  ['截圖存好','訂房、票券、預約確認信']
+ ],
+ bag:{
+  '證件與 3C':['護照','手機、充電線','行動電源（隨身）','轉接頭（韓國 220V 圓孔）','耳機'],
+  '保暖穿搭':['羽絨外套','發熱衣','圍巾、手套、毛帽','保暖好走的鞋','暖暖包','聖誕拍照穿搭'],
+  '保養與日用':['溫和保養品（醫美後用）','防曬、口罩、帽子','卸妝、盥洗用品','護唇膏、乳液','常備藥、生理用品'],
+  '購物':['折疊購物袋','可擴充行李箱或備用袋','收據收納袋（退稅用）']
+ }
+};
+
+/* ---------- 打勾存檔 ---------- */
+const KEY='seoul2026_checks';
+const state = JSON.parse(localStorage.getItem(KEY)||'{}');
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const esc = s => s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function li(id, name, sub){
+  return `<li><label><input type="checkbox" data-id="${id}" ${state[id]?'checked':''}><span>${esc(name)}${sub?`<small>${esc(sub)}</small>`:''}</span></label></li>`;
+}
+function renderLists(){
+  ['todo','before'].forEach(k=>{
+    document.querySelector(`[data-list="${k}"]`).innerHTML = LISTS[k].map((x,i)=>li(`${k}-${i}`,x[0],x[1])).join('');
+  });
+  document.querySelector('[data-list="bag"]').innerHTML = Object.entries(LISTS.bag).map(([g,arr],gi)=>
+    `<div class="grp">${g}</div><ul class="chk">${arr.map((x,i)=>li(`bag-${gi}-${i}`,x)).join('')}</ul>`).join('');
+  document.querySelectorAll('.card').forEach(updateProg);
+}
+function updateProg(card){
+  const p = card.querySelector('.prog'); if(!p) return;
+  const all = card.querySelectorAll('input[type=checkbox]'), done = card.querySelectorAll('input:checked');
+  const pct = all.length ? Math.round(done.length/all.length*100) : 0;
+  p.querySelector('i').style.width = pct+'%';
+  p.querySelector('.pct').textContent = `${done.length} / ${all.length}`;
+}
+document.addEventListener('change',e=>{
+  const c = e.target; if(!c.matches('.chk input')) return;
+  state[c.dataset.id] = c.checked; save(); updateProg(c.closest('.card'));
+});
+
+/* ---------- 每日行程 ---------- */
+const daysEl = document.getElementById('days'), pane = document.getElementById('day-pane');
+function renderDay(i, animate){
+  const D = DAYS[i];
+  daysEl.querySelectorAll('.day-btn').forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-selected',j===i)});
+  pane.innerHTML = `
+    <div class="card day-head" style="background:${D.color}">
+      <span class="area" style="background:#fff">DAY ${i+1}・${D.area}</span>
+      <h3>${D.title}</h3>
+    </div>
+    <ul class="tl">${D.items.map(it=>`
+      <li class="${it.must?'must':''}"><div class="item">
+        <div class="t">${it.t}</div>
+        <div class="n">${it.n}</div>
+        ${(it.tags||it.must||it.flex)?`<div class="tags">
+          ${it.must?'<span class="tg mustg">必去</span>':''}
+          ${it.flex?'<span class="tg flex">彈性</span>':''}
+          ${(it.tags||[]).map(([k,txt])=>`<span class="tg ${k}">${txt}</span>`).join('')}
+        </div>`:''}
+        ${it.more?`<details class="more"><summary>看細節</summary><ul>${it.more.map(m=>`<li>${m}</li>`).join('')}</ul>
+          ${it.map?`<a class="map" target="_blank" rel="noopener" href="${nv(it.map)}">在 NAVER Map 開啟</a>`:''}</details>`:''}
+      </div></li>`).join('')}
+    </ul>
+    <div class="tip">${D.tip}</div>`;
+  if(animate){pane.classList.remove('bounce');void pane.offsetWidth;pane.classList.add('bounce')}
+}
+daysEl.innerHTML = DAYS.map((D,i)=>`<button class="day-btn" role="tab" data-i="${i}"><b>DAY ${i+1}・${D.w}</b><span>${D.d}</span></button>`).join('');
+daysEl.addEventListener('click',e=>{
+  const b = e.target.closest('.day-btn'); if(!b) return;
+  renderDay(+b.dataset.i, true);
+  b.scrollIntoView({inline:'center',block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+});
+// 旅途中自動打開當天
+const tw = new Date(Date.now() + (new Date().getTimezoneOffset()+540)*60000); // 首爾時間
+const todayKey = `${tw.getFullYear()}-${String(tw.getMonth()+1).padStart(2,'0')}-${String(tw.getDate()).padStart(2,'0')}`;
+const startIdx = Math.max(0, DAYS.findIndex(D=>D.key===todayKey));
+renderDay(startIdx, false);
+
+/* ---------- 倒數（以首爾時間 12/15 21:00 抵達為準） ---------- */
+const ARRIVE = Date.parse('2026-12-15T21:00:00+09:00'), END = Date.parse('2026-12-19T14:25:00+09:00');
+function tick(){
+  const now = Date.now(), msg = document.getElementById('count-msg'), box = document.getElementById('count');
+  if(now < ARRIVE){
+    const s = Math.floor((ARRIVE-now)/1000);
+    document.getElementById('cd-d').textContent = Math.floor(s/86400);
+    document.getElementById('cd-h').textContent = Math.floor(s%86400/3600);
+    document.getElementById('cd-m').textContent = Math.floor(s%3600/60);
+    msg.textContent = '距離抵達仁川還有';
+  } else if(now < END){
+    box.style.display='none';
+    const day = Math.min(5, Math.floor((now-Date.parse('2026-12-15T00:00:00+09:00'))/86400000)+1);
+    msg.textContent = `旅途中・今天是 DAY ${day}，玩得開心！`;
+  } else {
+    box.style.display='none'; msg.textContent = '旅程結束，歡迎回家～';
+  }
+}
+tick(); setInterval(tick, 30000);
+
+/* ---------- 選單目前位置 ---------- */
+const navLinks = [...document.querySelectorAll('.nav a:not(.logo)')];
+const io = new IntersectionObserver(es=>{
+  es.forEach(e=>{ if(e.isIntersecting){
+    navLinks.forEach(a=>a.classList.toggle('on', a.getAttribute('href')==='#'+e.target.id));
+    const on = navLinks.find(a=>a.classList.contains('on'));
+    if(on){const box=on.parentElement; box.scrollLeft = on.offsetLeft - (box.clientWidth-on.offsetWidth)/2;}
+  }});
+},{rootMargin:'-40% 0px -55% 0px'});
+document.querySelectorAll('main section').forEach(s=>io.observe(s));
+
+renderLists();
+</script>
+</body>
+</html>
