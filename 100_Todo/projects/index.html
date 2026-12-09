@@ -632,6 +632,21 @@ nav.tabs .tb.dragging{position:fixed;z-index:60;pointer-events:none;opacity:.95;
 .runrow .runx:hover{background:var(--pink-xl);color:var(--pink)}
 .runrow.now input{border-color:var(--pink)}
 .runnow{font-size:11px;color:var(--pink);font-weight:700;margin:-2px 0 6px 2px}
+/* 每一期底下的執行規劃：收起時一行預覽，點開是一大格自由寫 */
+.runwrap{margin-bottom:10px}
+.runwrap .runrow{margin-bottom:4px}
+.rplan-h{display:flex;align-items:center;gap:6px;width:100%;text-align:left;border:1.5px dashed var(--line);
+  background:#fff;border-radius:11px;padding:7px 10px;font-size:12px;cursor:pointer;color:var(--ink2)}
+.rplan-h b{flex:none;font-weight:700}
+.rplan-h .pv{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--ink3)}
+.rplan-h .pv.none{font-style:italic;color:#D3C7CB}
+.rplan-h .ar{flex:none;color:var(--ink3);transition:transform .15s}
+.runwrap.open .rplan-h{border-style:solid;border-color:var(--pink-l);border-radius:11px 11px 0 0}
+.runwrap.open .rplan-h .ar{transform:rotate(90deg)}
+.runwrap.open .rplan-h .pv{display:none}
+.runwrap .rpl{display:none;border-radius:0 0 11px 11px !important;border-top:none !important;
+  min-height:120px;font-size:13px;line-height:1.6;resize:vertical}
+.runwrap.open .rpl{display:block}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button{flex:1;min-width:70px;padding:9px 6px;border-radius:12px;background:#fff;
   border:1.5px solid var(--line);font-size:13px;font-weight:600;color:var(--ink2)}
@@ -3028,6 +3043,7 @@ const wkOf = c => {
    舊資料只有一個字串 `run`，開啟時轉成第一期，不用另外搬移。
    週報要的是「含今天的那一期」，抓不到就用最後一期（走期剛結束還沒排下一期時） */
 let cmRuns = [];
+let cmOpen = new Set();   // 規劃展開中的那幾期（只在視窗裡用，不存）
 
 const todayKey = () => new Date().toLocaleDateString('sv-SE');   // sv-SE 剛好是 YYYY-MM-DD
 
@@ -3055,25 +3071,54 @@ function renderRuns(){
     return;
   }
   const now = currentRun(cmRuns);
-  box.innerHTML = cmRuns.map((r, i) => `
-    <div class="runrow${r === now ? ' now' : ''}" data-i="${i}">
-      <input class="rno" value="${esc(r.no || '')}" placeholder="期數" inputmode="numeric">
-      <input class="rst" type="date" value="${esc(r.start || '')}">
-      <span class="rsep">～</span>
-      <input class="ren" type="date" value="${esc(r.end || '')}">
-      <button type="button" class="runx" title="刪掉這一期">×</button>
-    </div>`).join('')
+  box.innerHTML = cmRuns.map((r, i) => {
+    const plan = r.plan || '';
+    const pv = plan.trim().replace(/\s+/g, ' ');
+    return `
+    <div class="runwrap${cmOpen.has(r) ? ' open' : ''}" data-i="${i}">
+      <div class="runrow${r === now ? ' now' : ''}">
+        <input class="rno" value="${esc(r.no || '')}" placeholder="期數" inputmode="numeric">
+        <input class="rst" type="date" value="${esc(r.start || '')}">
+        <span class="rsep">～</span>
+        <input class="ren" type="date" value="${esc(r.end || '')}">
+        <button type="button" class="runx" title="刪掉這一期">×</button>
+      </div>
+      <button type="button" class="rplan-h"><span class="ar">▸</span><b>第 ${esc(r.no || '?')} 期執行規劃</b>
+        <span class="pv${pv ? '' : ' none'}">${pv ? esc(pv) : '點一下寫這期規劃'}</span></button>
+      <textarea class="rpl" placeholder="這期要執行什麼、怎麼規劃，例：&#10;・主打商品／檔期&#10;・素材方向&#10;・預算分配&#10;・要交付的東西">${esc(plan)}</textarea>
+    </div>`;
+  }).join('')
     + (now ? `<div class="runnow">週報會用第 ${esc(now.no || '?')} 期（${esc(now.start || '?')} ～ ${esc(now.end || '?')}）</div>` : '');
+  $$('#cmRuns .runwrap.open .rpl').forEach(fitPlan);
 }
 
-/* 從畫面上讀回來，使用者可能剛打完還沒觸發任何事件 */
-function readRuns(){
-  return [...$$('#cmRuns .runrow')].map(row => ({
-    no:    row.querySelector('.rno').value.trim(),
-    start: row.querySelector('.rst').value,
-    end:   row.querySelector('.ren').value,
-  })).filter(r => r.no || r.start || r.end);
+/* 規劃框跟著內容長高，不用一直捲小框框 */
+function fitPlan(ta){
+  ta.style.height = 'auto';
+  ta.style.height = Math.max(120, ta.scrollHeight + 4) + 'px';
 }
+
+/* 從畫面上讀回來，使用者可能剛打完還沒觸發任何事件。
+   先攤開原本那一期的資料再覆蓋，舊資料的 note 等介面上沒有的欄位才不會掉；
+   哪幾期是展開的另外記在 cmOpen（不存進雲端） */
+function readRuns(){
+  const open = new Set();
+  const list = [...$$('#cmRuns .runwrap')].map(w => {
+    const r = {
+      ...(cmRuns[+w.dataset.i] || {}),
+      no:    w.querySelector('.rno').value.trim(),
+      start: w.querySelector('.rst').value,
+      end:   w.querySelector('.ren').value,
+      plan:  w.querySelector('.rpl').value.replace(/\s+$/, ''),
+    };
+    if (w.classList.contains('open')) open.add(r);
+    return r;
+  });
+  cmOpen = open;
+  return list;
+}
+/* 存檔用：整列都空的不存 */
+const runsToSave = () => readRuns().filter(r => r.no || r.start || r.end || r.plan);
 
 $('#cmRunAdd').onclick = () => {
   cmRuns = readRuns();
@@ -3086,20 +3131,33 @@ $('#cmRunAdd').onclick = () => {
     d.setDate(d.getDate() + 1);
     start = d.toLocaleDateString('sv-SE');
   }
-  cmRuns.push({ no: nextNo, start, end: '' });
+  // 規劃帶入上一期當草稿，而且直接展開，提醒看一眼哪裡要改
+  const r = { no: nextNo, start, end: '', plan: last?.plan || '' };
+  cmRuns.push(r); cmOpen.add(r);
   renderRuns();
-  $$('#cmRuns .runrow').at(-1)?.querySelector('.rst')?.focus();
+  $$('#cmRuns .runwrap').at(-1)?.querySelector('.rst')?.focus();
 };
 
 $('#cmRuns').onclick = e => {
+  const h = e.target.closest('.rplan-h');
+  if (h){
+    const w = h.closest('.runwrap');
+    w.classList.toggle('open');
+    if (w.classList.contains('open')){ const ta = w.querySelector('.rpl'); fitPlan(ta); ta.focus(); }
+    else { cmRuns = readRuns(); renderRuns(); }   // 收起來時更新預覽那一行
+    return;
+  }
   const x = e.target.closest('.runx'); if (!x) return;
-  const i = +x.closest('.runrow').dataset.i;
-  cmRuns = readRuns(); cmRuns.splice(i, 1); renderRuns();
+  const i = +x.closest('.runwrap').dataset.i;
+  cmRuns = readRuns();
+  if (cmRuns[i]?.plan?.trim() && !confirm(`第 ${cmRuns[i].no || '?'} 期有寫執行規劃，確定連規劃一起刪掉？`)) return;
+  cmRuns.splice(i, 1); renderRuns();
 };
+$('#cmRuns').oninput = e => { if (e.target.matches('.rpl')) fitPlan(e.target); };
 
-/* 改日期就重畫，讓「週報會用第 N 期」跟著更新 */
+/* 改日期或期數就重畫，讓「週報會用第 N 期」、規劃標題跟著更新 */
 $('#cmRuns').onchange = e => {
-  if (e.target.matches('.rst, .ren')){ cmRuns = readRuns(); renderRuns(); }
+  if (e.target.matches('.rst, .ren, .rno')){ cmRuns = readRuns(); renderRuns(); }
 };
 
 function openClient(id){
@@ -3110,7 +3168,9 @@ function openClient(id){
   $('#cmName').value = c?.name || ''; $('#cmShort').value = c?.short || '';
   $('#cmKw').value = c?.kw || ''; $('#cmDuty').value = c?.duty || '';
   /* 廣告專案資訊：週報會讀這幾格當背景（走期、格式、素材、預算） */
-  cmRuns = normRuns(c); renderRuns();
+  cmRuns = normRuns(c);
+  const cur = currentRun(cmRuns); cmOpen = new Set(cur ? [cur] : []);   // 目前這期預設展開
+  renderRuns();
   $('#cmFmt').value = c?.fmt || '';
   $('#cmMat').value = c?.mat || ''; $('#cmBudget').value = c?.budget || '';
   $('#cmDrive').value = c?.drive || ''; $('#cmNote').value = c?.note || '';
@@ -3137,7 +3197,7 @@ $('#cmSave').onclick = () => {
     kw: $('#cmKw').value.trim(),
     group: segGet('cmGroup') || 'ad', logo: cmLogo || '',
     duty: $('#cmDuty').value.trim(),
-    runs: readRuns(), run: editingClient?.run || '', fmt: $('#cmFmt').value.trim(),
+    runs: runsToSave(), run: editingClient?.run || '', fmt: $('#cmFmt').value.trim(),
     mat: $('#cmMat').value.trim(), budget: $('#cmBudget').value.trim(),
     wk: segGet('cmWk'),          // '' 不用／'3' 週三／'4' 週四
     active: segGet('cmActive') === '1', note: $('#cmNote').value.trim(),
