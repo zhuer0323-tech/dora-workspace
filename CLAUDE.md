@@ -770,6 +770,22 @@ Graph API Explorer 與 App 後台都進不去，所以 `dora-meta-token-setup.sh
 
 ---
 
+## 首爾變美散心之旅網站（2026-12-08 上線）
+
+12/15–12/19 首爾五天四夜（兩位女生）的行程網站，照她貼的 Claude 指令做（日系繪本風、SVG 插圖、日期切換彈跳、支援減少動態效果）。
+
+- **網址**：<https://zhuer0323-tech.github.io/dora-workspace/seoul-trip/>（公開網址，她選的；訂房編號、護照、同行者姓名不放）
+- **原始檔**：`100_Todo/projects/seoul-trip/index.html`（單一檔案）＋ `icon.svg`／`icon-512.png`／`apple-touch-icon.png`（粉色行李箱）
+- **資料都寫死在 `DAYS`／`LISTS`／`PLACES`**，改行程直接改這三段；打勾只存 localStorage（`seoul2026_checks`），不同手機不同步
+- **配色**：她先要粉色，全換粉後又說「大致色系改粉色就好，其他維持原設定」→ 只有底色 `#FFF3F6`、首頁天空、選中狀態（`--pink`）是粉色，墨灰線框、四色、插圖原色都保留。**別再整套換粉**
+- **交通一律 Uber**：只有跨區移動才附叫車卡（韓文名稱＋地址、一鍵複製）與預估車程；同一區走得到的店不放 Uber 資訊（她要求）。各區另有「在哪下車開逛」建議
+- **NAVER 連結一律用 `m.place.naver.com/place/{id}/home`**：`map.naver.com/p/entry/place/` 在手機會導去開 App 的空白頁（她手機實測看不到地址）。地點名稱、地址、place_id 是 2026-12-08 用 firecrawl 的 naver-com place_search 查的
+- **航班**：去程德威 TW670 台中 18:30 → 仁川 T1 21:40；回程 TW669 仁川 T1 14:25 → 台中 16:30（表定）
+- **首頁入境卡提醒**：抵達前 72 小時開放（12/12 21:40 首爾時間），倒數、官方網站 e-arrivalcard.go.kr、英文住址可複製
+- 測試：Playwright 開 file:// 截圖（390 與 360 寬都要看，360 寬表格曾超出，已用 media query 修）
+
+---
+
 ## 代購許願池（2026-11-16 上線）
 
 朋友許願、跟團、對帳的代購小網站，12 月首爾、1 月沖繩先用，之後去別的國家新開一趟就能重用。
@@ -1382,7 +1398,7 @@ HTML 覆蓋到 `100_Todo/projects/heyen-cards/index.html` → push → 等 Pages
 - **程式**：`100_Todo/drafts/client-reports/2026-11-19_工研院無人機彰化班結案_agg.py`（加總）＋ `_build.py`（套樣板），`uv run --with python-pptx --with pillow`
 - **她定的**：花費照她指定的總額與分配（**金額要有零頭**，可再指定個別素材金額）、結論不寫名單成本、不提 SurveyCake；細節與金額規則寫在客戶檔「結案規格」（私人倉庫）
 - ⚠️ **示意圖要放到下載資料夾**再 `open`，scratchpad 路徑她那邊打不開
-- 下一班：臺南班 11/25 結束後照同一套
+- 臺南班 2026-12-07 做了示意版（三支素材，改用 4–6 月三列樣板；程式 `2026-12-07_工研院無人機臺南班結案_build.py`）
 
 ---
 
