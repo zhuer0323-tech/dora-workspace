@@ -43,6 +43,17 @@ section{margin-bottom:34px}
 body.v-plan main > section:not(#plan){display:none}
 body:not(.v-plan) #plan{display:none}
 .ride-day{margin-top:18px}
+.pmode{display:flex;gap:8px;margin:-6px 0 14px;flex-wrap:wrap;align-items:center}
+.pmode button{font:inherit;font-size:15px;padding:6px 14px;border:var(--line);border-radius:999px;background:#fff;cursor:pointer}
+.pmode button.on{background:var(--water);box-shadow:3px 3px 0 var(--ink)}
+.pmode button.sun.on{background:var(--yellow)}
+.pmode .hint{font-size:13px;color:#2F6E8E;flex-basis:100%}
+.rain-note{background:var(--water-l);border:var(--line);border-radius:var(--r-s);padding:10px 14px;margin-bottom:16px;font-size:14px}
+.mlist{padding-left:18px;font-size:14px}
+.mlist li{margin:4px 0}
+.spot{font-size:14px} .spot h4{font-size:16px;font-weight:400} .spot .ko{color:var(--ink2)} .spot p{margin:6px 0}
+.spot .rb{display:flex;gap:6px;flex-wrap:wrap}
+.spot .rb a,.spot .rb button{font:inherit;font-size:13px;padding:3px 11px;border:2px solid var(--ink);border-radius:999px;background:#fff;text-decoration:none;cursor:pointer}
 .wx-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .wx-d{text-align:center;border:2px solid var(--ink);border-radius:14px;padding:6px 2px 8px;background:var(--water-l)}
 .wx-d.rain{background:var(--water)} .wx-d.cold{background:#EEF4FA}
@@ -252,6 +263,7 @@ footer{text-align:center;font-size:13px;color:var(--ink2);margin-top:10px}
   <a href="#plan">每日行程</a>
   <a href="#flight">航班</a>
   <a href="#weather">天氣</a>
+  <a href="#money">換錢</a>
   <a href="#todo">待辦</a>
   <a href="#hotel">住宿</a>
   <a href="#food">美食購物</a>
@@ -401,6 +413,52 @@ footer{text-align:center;font-size:13px;color:var(--ink2);margin-top:10px}
     <div id="wx-tip" class="tip" style="margin-top:12px"></div>
     <div id="wx-src" class="muted" style="margin-top:8px;font-size:12px"></div>
   </div>
+  <div class="card" style="margin-top:14px">
+    <h3 class="cf-h">下雨怎麼調整</h3>
+    <div class="muted" style="margin-bottom:6px">12/16、12/17、12/18 在「每日行程」可以切換「☂ 雨天 Plan B」</div>
+    <table class="food"><thead><tr><th>天氣</th><th>怎麼安排</th></tr></thead><tbody>
+      <tr><td class="d">陰天、零星小雨</td><td>維持原本逛街行程</td></tr>
+      <tr><td class="d">持續下雨</td><td>改逛同一區的大型室內店</td></tr>
+      <tr><td class="d">大雨、下雪</td><td>改逛百貨公司、室內購物中心</td></tr>
+      <tr><td class="d">低溫寒流</td><td>少待戶外，多排咖啡廳和室內休息</td></tr>
+      <tr><td class="d">醫美後不舒服</td><td>取消晚上景點，直接回飯店</td></tr>
+    </tbody></table>
+    <div class="muted" style="margin-top:8px">固定不動：12/16 20:00 TOUCH FIVE、12/17 20:00 ONA、12/18 14:00 RERA。其他逛街、咖啡廳都可以看天氣、人潮、身體狀況調整。</div>
+  </div>
+</section>
+
+<!-- ===== 換韓幣 ===== -->
+<section id="money">
+  <h2 class="sec-h">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><g class="float"><rect x="6" y="14" width="36" height="22" rx="5" fill="#B9DAA5" stroke="#3E3A39" stroke-width="3"/><circle cx="24" cy="25" r="6" fill="#F6D27A" stroke="#3E3A39" stroke-width="3"/></g></svg>
+    換韓幣
+  </h2>
+  <div class="card" style="margin-bottom:14px">
+    <div class="muted" style="margin-bottom:6px">明洞換錢所多、競爭大，匯率通常比較好，但每天都在變，<b>先比 2～3 間再換</b>。</div>
+    <table class="food"><thead><tr><th>換錢所</th><th>區域</th><th>適合</th></tr></thead><tbody>
+      <tr><td>Money Box 忠武路店</td><td class="d">忠武路</td><td>G3 出門前就近換</td></tr>
+      <tr><td>大使館前換錢所</td><td class="d">明洞</td><td>想比較好的匯率</td></tr>
+      <tr><td>Money Box 明洞本店</td><td class="d">明洞</td><td>先上網查匯率、可換台幣</td></tr>
+      <tr><td>MONEYPLANET</td><td class="d">明洞</td><td>逛街順路換</td></tr>
+    </tbody></table>
+  </div>
+  <div class="grid2" id="money-list"></div>
+  <div class="card" style="margin-top:14px">
+    <h3 class="cf-h">什麼時候換</h3>
+    <ul class="mlist">
+      <li><b>12/15 抵達</b>：到飯店接近半夜，不用特地去換。先準備少量韓元，Uber 和多數餐廳可以刷卡</li>
+      <li><b>12/16 早上</b>：09:30 左右到 G3 附近的 Money Box 忠武路店看匯率，合理就先換，再去 YEIJAK。想比明洞的就找其他空檔，不用壓縮弘大逛街時間</li>
+      <li><b>12/18 晚上</b>：現金不夠可以逛明洞時補換，注意換錢所營業時間</li>
+    </ul>
+    <h3 class="cf-h" style="margin-top:12px">注意事項</h3>
+    <ul class="mlist">
+      <li>部分明洞換錢所可以直接用台幣換韓元，不一定要先換美金；收哪些面額看各家規定</li>
+      <li>不要只看「零手續費」，直接問<b>同樣的台幣能拿到多少韓元</b>再比</li>
+      <li>記得帶護照，換錢可能要出示</li>
+      <li>不用一次換完：百貨、連鎖店、多數餐廳都能刷卡，現金留給小吃、小店、市場</li>
+      <li>留一點現金備用，以免遇到不能刷卡的店</li>
+    </ul>
+  </div>
 </section>
 
 <!-- ===== 待辦 ===== -->
@@ -545,6 +603,7 @@ const DAYS = [
   title:'YEIJAK 玉戒・草莓蛋糕・似顏繪・烤肉・TOUCH FIVE',
   tip:'這天活動最多，遇到排隊就縮短下午茶或小店停留。깃뜰 沒訂到或客滿改 MGM 목구멍；晚上有固定表演時間。YEIJAK 營業時間出發前再確認一次。',
   items:[
+   {t:'09:30–10:00',n:'G3 附近換韓幣（依需要）',flex:true,tags:[['walk','步行約 5 分鐘']],more:['Money Box 忠武路店 <span class="ko">머니박스 충무로지점</span>・중구 마른내로 42 1층','約 09:00 開，先看匯率合理再換；換錢攻略在首頁「換錢」'],map:'#1186087590'},
    {t:'10:15',n:'從 G3 飯店出發，前往鐘路三街',tags:[['uber','Uber・飯店→鐘路三街 約 10–15 分鐘']],go:'yeijak'},
    {t:'11:00–11:45',n:'YEIJAK 挑選天然玉戒指',tags:[['walk','步行']],
     more:['YEIJAK Jewelry <span class="ko">예작쥬얼리</span>','종로구 돈화문로 32, 1층（鐘路三街）','推薦：天然玉戒指、玉手環、項鍊、耳環','營業：平日約 11:00～19:00'],map:'#1990540445'},
@@ -578,7 +637,7 @@ const DAYS = [
    {t:'12:00–13:00',n:'午餐：聖水馬鈴薯豬骨湯',tags:[['walk','步行'],['wait','現場排隊']],
     more:['<span class="ko">소문난성수감자탕</span>','推薦：馬鈴薯豬骨湯、炒飯','現場排隊為主，CatchTable 未確認可訂','排太久就彈性調整，別壓到下午購物'],map:'#11721256'},
    {t:'13:00–15:30',n:'聖水洞購物：MUSINSA、Olive Young',tags:[['walk','步行']],
-    more:['MUSINSA Megastore Seongsu：潮流服飾、鞋款、美妝','Olive Young N Seongsu：保養、彩妝、面膜，適合試色','emis 帽包、Matin Kim、MARITHÉ FRANÇOIS GIRBAUD','Gentle Monster 眼鏡、Tamburins 香水與護手霜','<b>怎麼逛</b>：午餐店 → Olive Young N（走 1 分鐘）→ 往西南走 MUSINSA 성수（성수이로 74）→ 沿성수이로往北到 Tournesol，全程步行']},
+    more:['MUSINSA Megastore Seongsu：潮流服飾、鞋款、美妝','Olive Young N Seongsu：保養、彩妝、面膜，適合試色','emis 帽包、Matin Kim、MARITHÉ FRANÇOIS GIRBAUD','Gentle Monster 眼鏡、Tamburins 香水與護手霜','<b>怎麼逛</b>：午餐店 → Olive Young N（走 1 分鐘）→ 往西南走 MUSINSA 메가스토어（성수이로 62）→ 沿성수이로往北到 Tournesol，全程步行']},
    {t:'15:30–16:30',n:'Tournesol 咖啡廳',must:true,tags:[['walk','步行'],['wait','現場候位']],
     more:['<span class="ko">뚜흐느솔</span>・성동구 성수이로 123','推薦：法式吐司、咖啡、甜點','建議現場候位，CatchTable 未確認','客滿就改 Cafe Onion Seongsu（Pandoro 糖粉麵包，同樣現場候位）'],map:'#2047554607'},
    {t:'16:30–17:15',n:'聖水洞繼續購物',tags:[['walk','步行']],
@@ -630,6 +689,65 @@ const DAYS = [
   ]}
 ];
 
+/* ---------- 雨天 Plan B（2026-12-11 她給的；固定行程 TOUCH FIVE、ONA、RERA 不動） ---------- */
+const RAIN = {
+ '12/16':{
+  note:'只有小雨就照原本行程，或保留 Turtlehip 草莓蛋糕和 Acorn 似顏繪、少逛一點街。17:00 깃뜰 和 20:00 TOUCH FIVE 不因下雨更換。',
+  items:[
+   {t:'09:30–10:00',n:'G3 附近換韓幣（依需要）',flex:true,tags:[['walk','步行約 5 分鐘']],more:['Money Box 忠武路店 <span class="ko">머니박스 충무로지점</span>・중구 마른내로 42 1층'],map:'#1186087590'},
+   {t:'10:00',n:'叫車前往鐘路三街',tags:[['uber','Uber・飯店→鐘路三街 約 10–15 分鐘']],go:'yeijak'},
+   {t:'10:15–11:00',n:'YEIJAK 天然玉戒',tags:[['walk','步行']],map:'#1990540445'},
+   {t:'11:00–12:30',n:'前往弘大、午餐新美京辣炒雞排',tags:[['uber','Uber・鐘路→弘大 約 30–40 分鐘'],['wait','現場候位']],go:'sinmi',map:'#32572240'},
+   {t:'12:30–14:00',n:'AK PLAZA 弘大店',tags:[['walk','室內']],more:['<span class="ko">AK플라자 홍대</span>・마포구 양화로 188，弘大入口站旁','韓國流行服飾、K-pop 周邊、角色商品、生活選物、快閃店'],map:'#1982416889'},
+   {t:'14:00–15:30',n:'MUSINSA STANDARD 弘大',tags:[['walk','室內']],more:['<span class="ko">무신사 스탠다드 홍대점</span>・마포구 양화로 144 B1–2F','韓系針織、毛衣、外套、設計師服飾、鞋帽包'],map:'#1130856933'},
+   {t:'15:30–16:30',n:'Olive Young 弘大、室內服飾店',tags:[['walk','室內']],more:['<span class="ko">올리브영 홍대 타운</span>・마포구 홍익로6길 57','保養、面膜、底妝、唇彩、限定組合'],map:'#1258538552'},
+   {t:'16:30–17:00',n:'走去 깃뜰 烤肉店',tags:[['walk','步行約 15 分鐘']]},
+   {t:'17:00–18:30',n:'晚餐：깃뜰 韓式烤肉',must:true,conf:{k:'gitteul',pend:'待訂位',done:'已訂位'},tags:[['walk','步行']],map:'#1793807845'},
+   {t:'19:15',n:'TOUCH FIVE 劇場報到',must:true},
+   {t:'20:00',n:'TOUCH FIVE 猛男秀',must:true,conf:{k:'touch',pend:'票券待確認',done:'票券已確認'},map:'#1975490470'},
+   {t:'表演結束後',n:'返回 G3 飯店',tags:[['uber','Uber・弘大→飯店 約 30–40 分鐘']],go:'g3'}
+  ],
+  spots:[['akhd','弘大站旁的室內商場，下雨逛街、休息都方便。停留 60～90 分鐘'],['mstd','韓系簡約日常、休閒穿搭。停留 60～90 分鐘'],['oyhd','美妝保養補貨。停留 30～60 分鐘'],['mece','合井站複合商場（部分半開放）。大雨時的候補，不必特地離開弘大主商圈']],
+  rides:[['10:00','G3 飯店 → 鐘路三街 YEIJAK','10–15 分'],['11:00','YEIJAK → 弘大午餐','30–40 分'],['夜','弘大 TOUCH FIVE → G3 飯店','30–40 分']]
+ },
+ '12/17':{
+  note:'零星小雨就維持原本行程。持續下大雨就取消首爾林，改以 MUSINSA Megastore、Olive Young N 這些大型室內店為主。聖水洞各店之間還是要走一小段戶外路。20:00 ONA 不更換。',
+  items:[
+   {t:'10:30–11:30',n:'G3 飯店前往聖水洞',tags:[['uber','Uber・飯店→聖水 約 25–35 分鐘']],go:'gamja'},
+   {t:'11:30–12:30',n:'午餐：聖水馬鈴薯豬骨湯',tags:[['walk','步行'],['wait','現場排隊']],map:'#11721256'},
+   {t:'12:30–14:30',n:'MUSINSA Megastore Seongsu',tags:[['walk','室內']],more:['<span class="ko">무신사 메가스토어 성수</span>・성동구 성수이로 62，約 11:00～22:00','多樓層：女裝、毛衣針織、休閒運動、鞋包飾品、設計師品牌'],map:'#2073901136'},
+   {t:'14:30–15:30',n:'Olive Young N Seongsu',tags:[['walk','室內']],more:['<span class="ko">올리브영N 성수</span>・성동구 연무장7길 13','多樓層美妝旗艦店，適合試色、比價'],map:'#1156126668'},
+   {t:'15:30–16:30',n:'Tournesol 咖啡廳',must:true,tags:[['walk','步行'],['wait','現場候位']],map:'#2047554607'},
+   {t:'16:30–17:15',n:'LCDC Seoul 或其他室內品牌店',tags:[['walk','室內']],more:['LCDC Seoul：生活選物、香氛、飾品、文創','或 MUSINSA EMPTY <span class="ko">무신사 엠프티 성수</span>（성수이로 97）設計師潮流選物'],map:'#1450511980'},
+   {t:'17:15–18:15',n:'返回明洞',tags:[['uber','Uber・聖水→明洞 約 35–50 分鐘（下班尖峰）']],go:'baekje'},
+   {t:'18:15–19:15',n:'晚餐：百濟人參雞湯',tags:[['walk','步行'],['wait','現場候位']],map:'#11657952'},
+   {t:'19:40',n:'抵達 ONA、準備報到',tags:[['walk','步行約 5 分鐘']]},
+   {t:'20:00',n:'ONA 明洞韓式搓澡',must:true,conf:{k:'ona',pend:'待確認',done:'已預約・2 位',def:true},map:'#2019681697'},
+   {t:'療程結束後',n:'回 G3 飯店休息',tags:[['walk','步行約 10 分鐘']]}
+  ],
+  spots:[['musinsa','大型多樓層時尚空間，安排 1.5～2 小時'],['oyn','多樓層美妝旗艦店，停留 60～90 分鐘'],['empty','偏設計感、小眾品牌的潮流選物'],['lcdc','質感選物空間，室內購物也好拍照'],['lkd','建大入口站的大型百貨（女裝、鞋包、美妝、餐廳）。整天大雨時的替代，從聖水 Uber 約 10 分鐘']],
+  rides:[['10:30','G3 飯店 → 聖水午餐','25–35 分'],['17:15','聖水 → 明洞人參雞湯','35–50 分']]
+ },
+ '12/18':{
+  note:'上午照常：COEX 星空圖書館和 COEX Mall 本來就在室內。醫美後如果不適合在戶外久待，就取消 DDP，改回明洞逛百貨和 NOVA 藥局；需要休息就直接回 G3。14:00 RERA 不更換。',
+  items:[
+   {t:'09:30–10:30',n:'從飯店出發，前往江南 COEX',tags:[['uber','Uber・飯店→COEX 約 35–50 分鐘（早上尖峰）']],go:'coex'},
+   {t:'10:30–11:45',n:'COEX 星空圖書館聖誕拍照',must:true,tags:[['walk','室內']],map:'#214665616'},
+   {t:'11:45–12:50',n:'COEX Mall 購物、午餐',tags:[['walk','室內']]},
+   {t:'12:50–13:40',n:'前往清潭 RERA 皮膚科',tags:[['uber','Uber・COEX→清潭 約 10–15 分鐘']],go:'rera'},
+   {t:'14:00',n:'RERA 醫美諮詢及療程',must:true,conf:{k:'rera',pend:'預約待確認',done:'已預約'},map:'#37336315'},
+   {t:'療程結束',n:'回明洞（取消 DDP）',tags:[['uber','Uber・清潭→明洞 約 35–50 分鐘']],go:'lotte',more:['需要休息就改成直接回 G3 飯店']},
+   {t:'晚上',n:'樂天百貨本店或新世界百貨本店',flex:true,tags:[['walk','室內']],more:['樂天百貨本店 <span class="ko">롯데백화점 본점</span>・남대문로 81','新世界百貨本店 <span class="ko">신세계백화점 본점</span>・소공로 63','百貨大約 20:00～20:30 打烊，時間以官方為準']},
+   {t:'20:30–21:00',n:'NOVA 韓國藥師少女藥局',flex:true,tags:[['walk','步行']],map:'#2076770624'},
+   {t:'21:00 後',n:'回 G3 飯店休息',tags:[['walk','步行約 5–10 分鐘']]}
+  ],
+  spots:[['lotte','明洞旁的大型百貨，品牌服飾、美妝、伴手禮'],['ssg','老字號百貨，離明洞、G3 都近'],['nova','明洞站 5 號出口附近，藥局保養品']],
+  rides:[['09:30','G3 飯店 → COEX','35–50 分'],['12:50','COEX → 清潭 RERA','10–15 分'],['療程後','清潭 → 明洞（樂天百貨）','35–50 分']]
+ }
+};
+const PLAN_KEY='seoul2026_plan';
+const planMode = JSON.parse(localStorage.getItem(PLAN_KEY)||'{}');
+
 
 /* ---------- Uber 叫車地址（名稱與地址照 NAVER Map，2026-12-08 查） ---------- */
 const PLACES = {
@@ -646,7 +764,7 @@ const PLACES = {
  forest: {zh:'首爾林',ko:'서울숲',ad:'서울 성동구 뚝섬로 273',id:'11636039'},
  gamja:  {zh:'聖水馬鈴薯豬骨湯',ko:'소문난성수감자탕',ad:'서울 성동구 연무장길 45',id:'11721256'},
  oyn:    {zh:'Olive Young N 聖水',ko:'올리브영N 성수',ad:'서울 성동구 연무장7길 13',id:'1156126668'},
- musinsa:{zh:'MUSINSA 聖水',ko:'무신사 스토어 성수',ad:'서울 성동구 성수이로 74',id:'1107729911'},
+ musinsa:{zh:'MUSINSA Megastore 聖水',ko:'무신사 메가스토어 성수',ad:'서울 성동구 성수이로 62',id:'2073901136'},
  tourn:  {zh:'Tournesol 咖啡廳',ko:'뚜흐느솔',ad:'서울 성동구 성수이로 123',id:'2047554607'},
  lcdc:   {zh:'LCDC Seoul',ko:'LCDC SEOUL',ad:'서울 성동구 연무장17길 10',id:'1450511980'},
  baekje: {zh:'百濟人參雞湯',ko:'백제삼계탕',ad:'서울 중구 명동8길 8-10',id:'11657952'},
@@ -656,6 +774,17 @@ const PLACES = {
  ddp:    {zh:'DDP 東大門設計廣場',ko:'동대문디자인플라자',ad:'서울 중구 을지로 281',id:'18063223'},
  oymd:   {zh:'Olive Young 明洞',ko:'올리브영 명동 타운',ad:'서울 중구 명동길 53',id:'31454090'},
  nova:   {zh:'NOVA 藥局',ko:'노바약국',ad:'서울 중구 명동2길 53 1층 103호',id:'2076770624'},
+ mstd:   {zh:'MUSINSA STANDARD 弘大',ko:'무신사 스탠다드 홍대점',ad:'서울 마포구 양화로 144',id:'1130856933'},
+ oyhd:   {zh:'Olive Young 弘大 TOWN',ko:'올리브영 홍대 타운',ad:'서울 마포구 홍익로6길 57',id:'1258538552'},
+ mece:   {zh:'Mecenatpolis Mall',ko:'메세나폴리스',ad:'서울 마포구 양화로 45',id:'21828244'},
+ empty:  {zh:'MUSINSA EMPTY 聖水',ko:'무신사 엠프티 성수',ad:'서울 성동구 성수이로 97',id:'1745323187'},
+ lkd:    {zh:'樂天百貨 建大 Star City',ko:'롯데백화점 건대스타시티점',ad:'서울 광진구 능동로 92',id:'12988116'},
+ lotte:  {zh:'樂天百貨 本店',ko:'롯데백화점 본점',ad:'서울 중구 남대문로 81',id:'12124838'},
+ ssg:    {zh:'新世界百貨 本店',ko:'신세계백화점 본점',ad:'서울 중구 소공로 63',id:'12134149'},
+ ex1:    {zh:'大使館前換錢所',ko:'대사관앞환전',ad:'서울 중구 명동2길 26',id:'1250343306'},
+ mbox:   {zh:'Money Box 明洞本店',ko:'머니박스 명동본점',ad:'서울 중구 명동',id:''},
+ mplanet:{zh:'MONEYPLANET 明洞',ko:'머니플래닛',ad:'서울 중구 퇴계로 103',id:'1247237747'},
+ mboxc:  {zh:'Money Box 忠武路店',ko:'머니박스 충무로지점',ad:'서울 중구 마른내로 42 1층',id:'1186087590'},
  kyoja:  {zh:'明洞餃子 本店',ko:'명동교자 본점',ad:'서울 중구 퇴계로 129',id:'11592650'}
 };
 const nvLink = P => P.id ? nv('#'+P.id) : nv(P.ko);
@@ -927,12 +1056,12 @@ const RIDES = {
 };
 const DROPS = {
  '12/16':[['弘大・延南洞','신미경홍대닭갈비（午餐店）',['吃完往北逛延南洞小店','Turtlehip 吃草莓蛋糕（연남로1길）','旁邊的 Acorn 畫似顏繪（동교로38길）','往南回弘大購物街、AK PLAZA','走去合井方向的 깃뜰 吃烤肉','TOUCH FIVE 走約 5 分鐘']]],
- '12/17':[['聖水洞','소문난성수감자탕（午餐店）',['午餐後走 1 分鐘到 Olive Young N','往西南逛到 MUSINSA 성수（성수이로 74）','沿성수이로往北到 Tournesol','再走約 10 分鐘到 LCDC Seoul','想先去首爾林就在「서울숲」下車']]],
+ '12/17':[['聖水洞','소문난성수감자탕（午餐店）',['午餐後走 1 分鐘到 Olive Young N','往西南逛到 MUSINSA 메가스토어（성수이로 62）','沿성수이로往北到 Tournesol','再走約 10 分鐘到 LCDC Seoul','想先去首爾林就在「서울숲」下車']]],
  '12/18':[['江南 COEX','별마당 도서관',['星空圖書館在 COEX Mall 地下一樓中央','拍完就近逛 COEX Mall、吃午餐','12:50 從 COEX 叫車去 RERA']],
           ['明洞','올리브영 명동 타운',['從明洞大街逛 SPAO、小店、街頭小吃','20:30 往明洞站 5 號出口去 NOVA 藥局','最後 Olive Young 補貨','NOVA 離 G3 很近，逛完走回飯店（約 5–10 分鐘）']]]
 };
-function dayRides(D){
-  const R = RIDES[D.d]||[], P = DROPS[D.d]||[];
+function dayRides(D, rr){
+  const R = rr || RIDES[D.d]||[], P = rr ? [] : (DROPS[D.d]||[]);
   if(!R.length && !P.length) return '';
   return `<div class="ride-day">
     ${R.length?`<div class="card" style="margin-bottom:14px"><h4 class="rd-h">這天的 Uber 車程</h4>
@@ -1020,6 +1149,18 @@ async function loadWx(){
   renderWx(); renderDay(curDay,false);
 }
 
+function spotCard(k, desc){
+  const P = PLACES[k];
+  return `<div class="card mini spot"><h4>${P.zh}</h4><div class="ko">${P.ko}</div><div class="muted">${P.ad}</div>${desc?`<p>${desc}</p>`:''}
+    <div class="rb"><a target="_blank" rel="noopener" href="${nvLink(P)}">NAVER Map</a><button type="button" data-copy="${P.ko}">複製名稱</button>${P.id?`<button type="button" data-copy="${P.ad}">複製地址</button>`:''}</div></div>`;
+}
+const spotList = RB => `<div class="ride-day"><h4 class="rd-h" style="font-size:17px;font-weight:400;margin-bottom:8px">雨天好逛的室內地點</h4><div class="grid2">${RB.spots.map(([k,d])=>spotCard(k,d)).join('')}</div></div>`;
+document.addEventListener('click',e=>{
+  const b = e.target.closest('[data-pm]'); if(!b) return;
+  const d = DAYS[curDay].d; planMode[d] = b.dataset.pm; localStorage.setItem(PLAN_KEY, JSON.stringify(planMode));
+  renderDay(curDay, true); toast(b.dataset.pm==='rain'?'已切換成雨天 Plan B':'已切回原本行程');
+});
+
 /* ---------- 首頁／每日行程 兩個畫面 ---------- */
 function route(hash, smooth){
   const plan = hash==='#plan';
@@ -1041,7 +1182,8 @@ window.addEventListener('popstate',()=>route(location.hash,false));
 const daysEl = document.getElementById('days'), pane = document.getElementById('day-pane');
 function renderDay(i, animate){
   curDay = i;
-  const D = DAYS[i];
+  const D0 = DAYS[i], RB = RAIN[D0.d], rainy = RB && planMode[D0.d]==='rain';
+  const D = rainy ? {...D0, items:RB.items, tip:RB.note} : D0;
   daysEl.querySelectorAll('.day-btn').forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-selected',j===i)});
   pane.innerHTML = `
     <div class="card day-head" style="background:${D.color}">
@@ -1049,6 +1191,9 @@ function renderDay(i, animate){
       <h3>${D.title}</h3>
       ${wxLine(D.key)}
     </div>
+    ${RB?`<div class="pmode"><button type="button" class="sun ${rainy?'':'on'}" data-pm="sun">☀ 原本行程</button><button type="button" class="${rainy?'on':''}" data-pm="rain">☂ 雨天 Plan B</button>
+      ${(()=>{const w=wxDay(D.key);return w&&w.rain>=60&&!rainy?`<span class="hint">預報降雨 ${w.rain}%，可以看看雨天方案</span>`:''})()}</div>`:''}
+    ${rainy?`<div class="rain-note"><b>雨天 Plan B</b>：${RB.note}</div>`:''}
     <ul class="tl">${D.items.map(it=>`
       <li class="${it.must?'must':''}"><div class="item">
         <div class="t">${it.t}</div>
@@ -1066,8 +1211,9 @@ function renderDay(i, animate){
           ${it.map?`<a class="map" target="_blank" rel="noopener" href="${nv(it.map)}">在 NAVER Map 開啟</a>`:''}</details>`:''}
       </div></li>`).join('')}
     </ul>
-    <div class="tip">${D.tip}</div>
-    ${dayRides(D)}`;
+    ${rainy?'':`<div class="tip">${D.tip}</div>`}
+    ${rainy?spotList(RB):''}
+    ${dayRides(D, rainy?RB.rides:null)}`;
   if(animate){pane.classList.remove('bounce');void pane.offsetWidth;pane.classList.add('bounce')}
 }
 daysEl.innerHTML = DAYS.map((D,i)=>`<button class="day-btn" role="tab" data-i="${i}"><b>DAY ${i+1}・${D.w}</b><span>${D.d}</span></button>`).join('');
@@ -1129,7 +1275,13 @@ const io = new IntersectionObserver(es=>{
 },{rootMargin:'-40% 0px -55% 0px'});
 document.querySelectorAll('main section').forEach(s=>io.observe(s));
 renderWx(); loadWx();
-if(location.hash==='#plan' || /^#(flight|weather|todo|hotel|food|before|bag)$/.test(location.hash)) route(location.hash,false);
+document.getElementById('money-list').innerHTML = [
+ ['mboxc','G3 附近最方便，隔天早上出門前換。約 09:00～19:00'],
+ ['ex1','明洞知名換錢所，可換台幣，附近好比價。約 09:00～21:30'],
+ ['mbox','可換台幣、官網先查匯率。約 09:00～21:00・<a href="https://global.m-box.com/zh-hant" target="_blank" rel="noopener">官方網站</a>'],
+ ['mplanet','明洞站旁，購物前後順路換。約 09:00～20:30，週日可能提早關'],
+].map(([k,d])=>spotCard(k,d)).join('');
+if(location.hash==='#plan' || /^#(flight|weather|money|todo|hotel|food|before|bag)$/.test(location.hash)) route(location.hash,false);
 
 renderLists();
 </script>
