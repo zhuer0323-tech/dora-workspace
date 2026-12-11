@@ -112,6 +112,27 @@ section{margin-bottom:34px}
 .ride .rb{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .ride button,.ride a{font-size:13px;padding:3px 11px;border:2px solid var(--ink);border-radius:999px;background:#fff;text-decoration:none}
 .ride .warn{margin-top:6px;color:#9a4a3d}
+.tg.pend{background:var(--yellow)}
+.conf{margin-top:8px;padding:9px 11px;border:2px solid var(--ink);border-radius:12px;background:var(--water-l);font-size:14px}
+.cbtn{font:inherit;font-size:14px;padding:4px 12px;border:2px solid var(--ink);border-radius:999px;background:#fff;cursor:pointer;display:inline-block}
+.cbtn.ok{background:var(--green)}
+.cdet{margin-top:8px}
+.cdet summary{cursor:pointer;list-style:none;color:var(--ink2)}
+.cdet summary::-webkit-details-marker{display:none}
+.cdet summary::before{content:"＋ "} .cdet[open] summary::before{content:"－ "}
+.cnote{display:block;width:100%;min-height:64px;margin-top:6px;border:2px solid var(--ink);border-radius:10px;padding:6px 8px;font:inherit;font-size:16px;background:#fff;resize:vertical}
+.cimgs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.cimg{position:relative}
+.cimg img{width:76px;height:76px;object-fit:cover;border:2px solid var(--ink);border-radius:10px;display:block;cursor:zoom-in}
+.cimg button{position:absolute;top:-7px;right:-7px;min-width:24px;height:24px;padding:0 5px;border-radius:999px;border:2px solid var(--ink);background:#fff;font-size:12px;line-height:1;cursor:pointer}
+.cimg button.armed{background:var(--coral)}
+.cf-h{font-size:18px;font-weight:400;margin-bottom:4px}
+.cf-row{margin-top:12px;padding-top:12px;border-top:2px dashed #d8d2cc}
+.cf-row .cf-t{font-size:13px;color:var(--ink2)}
+.cf-row .cf-n{font-size:16px}
+.lbx{position:fixed;inset:0;background:rgba(62,58,57,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:100;padding:12px}
+.lbx img{max-width:96vw;max-height:84vh;border-radius:10px;background:#fff}
+.lbx span{color:#fff;font-size:13px}
 .toast{white-space:nowrap;position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:99}
 .toast.on{opacity:1}
 .drop h4{font-size:17px;font-weight:400}
@@ -392,6 +413,11 @@ footer{text-align:center;font-size:13px;color:var(--ink2);margin-top:10px}
     <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="6" width="32" height="38" rx="6" fill="#FCEFC8" stroke="#3E3A39" stroke-width="3"/><rect x="17" y="3" width="14" height="8" rx="3" fill="#F2A497" stroke="#3E3A39" stroke-width="3"/><path d="M15 22 l4 4 7-8" fill="none" stroke="#3E3A39" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line x1="15" y1="35" x2="33" y2="35" stroke="#3E3A39" stroke-width="3" stroke-linecap="round"/></svg>
     預約待辦
   </h2>
+  <div class="card" style="margin-bottom:14px">
+    <h3 class="cf-h">票券與預約確認</h3>
+    <div class="muted">確認好就點一下標記「已確認」，訂位截圖、確認信、取票方式也可以存在這裡。<b>資料只存在這支手機</b>，不會上傳到網路。</div>
+    <div id="conf-list"></div>
+  </div>
   <div class="card"><div class="prog"><div class="bar"><i></i></div><span class="pct"></span></div><ul class="chk" data-list="todo"></ul></div>
 </section>
 
@@ -537,11 +563,11 @@ const DAYS = [
    {t:'15:20–16:40',n:'弘大服飾、鞋包、飾品購物',tags:[['walk','步行']],
     more:['弘大購物街：針織毛衣、外套、裙子、包包、鞋子、飾品，單件約 NT$300～800','AK PLAZA Hongdae：韓國流行品牌、角色周邊、生活選物、快閃店','MUSINSA 弘大周邊：街頭服飾、設計師品牌、鞋款、帽子']},
    {t:'16:40–17:00',n:'走去 깃뜰 烤肉店',tags:[['walk','步行約 15 分鐘']]},
-   {t:'17:00–18:30',n:'晚餐：깃뜰 韓式烤肉',must:true,tags:[['walk','步行'],['wait','待訂位']],
+   {t:'17:00–18:30',n:'晚餐：깃뜰 韓式烤肉',must:true,conf:{k:'gitteul',pend:'待訂位',done:'已訂位'},tags:[['walk','步行']],
     more:['<span class="ko">깃뜰 홍대본점</span>・마포구 잔다리로3안길 27','推薦：利川豬五花、豬頸肉、豬肉拼盤、利川米飯','店員桌邊代烤，配韓式小菜','可查 CatchTable 或店家預約管道，12/16 兩位還沒訂','備選：MGM <span class="ko">목구멍 홍대입구역점</span> 厚切豬五花、水芹菜烤肉'],map:'#1793807845'},
    {t:'18:30–19:15',n:'弘大自由逛街、前往劇場',tags:[['walk','깃뜰→劇場 步行約 5 分鐘']]},
    {t:'19:15',n:'TOUCH FIVE 劇場報到',must:true,more:['報到時間依票券規定']},
-   {t:'20:00',n:'TOUCH FIVE 猛男秀',must:true,tags:[['wait','票券待確認']],
+   {t:'20:00',n:'TOUCH FIVE 猛男秀',must:true,conf:{k:'touch',pend:'票券待確認',done:'票券已確認'},
     more:['弘大劇場・76-1 Wausan-ro, Mapo-gu, Seoul，B2','實際時間以訂票資訊為準'],map:'#1975490470'},
    {t:'表演結束後',n:'返回 G3 飯店',tags:[['uber','Uber・弘大→飯店 約 30–40 分鐘']],go:'g3'}
   ]},
@@ -564,7 +590,7 @@ const DAYS = [
    {t:'18:15–19:15',n:'晚餐：百濟人參雞湯',tags:[['walk','步行'],['wait','現場候位']],
     more:['百濟蔘雞湯 <span class="ko">백제삼계탕</span>','중구 명동8길 8-10（明洞）','推薦：經典人參雞湯、鮑魚粥','建議現場候位，CatchTable 未確認','排太久就改簡單晚餐，20:00 搓澡優先'],map:'#11657952'},
    {t:'19:40',n:'抵達 ONA、準備報到',tags:[['walk','步行約 5 分鐘']]},
-   {t:'20:00',n:'ONA 明洞韓式搓澡',must:true,booked:'已預約・2 位',
+   {t:'20:00',n:'ONA 明洞韓式搓澡',must:true,conf:{k:'ona',pend:'待確認',done:'已預約・2 位',def:true},
     more:['ONA Women Spa 明洞店，<b>12/17（四）20:00・2 位，已預約</b>','1 號店 <span class="ko">1인세신샵 온아</span>・명동4길 31 지층','韓式搓澡、身體按摩，預留 60～90 分鐘','<a href="https://www.ona-spa.com/" target="_blank" rel="noopener">官方網站</a>'],map:'#2019681697'},
    {t:'療程結束後',n:'回 G3 飯店休息',tags:[['walk','步行約 10 分鐘']]}
   ]},
@@ -581,7 +607,7 @@ const DAYS = [
     more:['韓式豬排飯：炸豬排、白飯、沙拉，快又方便','韓式海鮮鍋飯：鮭魚、菇類、海鮮，點餐前確認湯底']},
    {t:'12:50–13:40',n:'前往清潭 RERA 皮膚科',tags:[['uber','Uber・COEX→清潭 約 10–15 分鐘']],go:'rera',
     more:['預留交通與報到 30～40 分鐘']},
-   {t:'14:00',n:'RERA 醫美諮詢及療程',must:true,tags:[['wait','預約狀態待確認']],
+   {t:'14:00',n:'RERA 醫美諮詢及療程',must:true,conf:{k:'rera',pend:'預約待確認',done:'已預約'},
     more:['RERA Dermatology <span class="ko">리라피부과의원</span>','강남구 선릉로 806, 7층','<a href="https://reraskin.com/" target="_blank" rel="noopener">官方網站</a>・療程與時間依現場安排'],map:'#37336315'},
    {t:'16:30–18:00',n:'療程結束、休息或晚餐',flex:true},
    {t:'18:30–19:30',n:'東大門 DDP 冬季燈光秀',flex:true,tags:[['uber','Uber・清潭→東大門 約 35–50 分鐘（下班尖峰）']],go:'ddp',
@@ -656,11 +682,7 @@ document.addEventListener('click',async e=>{
 
 const LISTS = {
  todo:[
-  ['TOUCH FIVE 票券','確認 12/16 20:00 場次與報到時間'],
-  ['ONA 預約確認單存好','已預約 12/17 20:00・2 位，地址照確認單'],
   ['YEIJAK 營業時間','12/16 11:00 要去鐘路三街挑玉戒'],
-  ['깃뜰 烤肉訂位','12/16 17:00・2 位，查 CatchTable 或店家預約管道'],
-  ['RERA 醫美預約','確認 12/18 14:00 預約狀態、項目與所需時間'],
   ['Uber 綁好可海外刷的信用卡','出發前在台灣先登入、確認能叫車'],
   ['飯店告知晚到','預計 12/16 凌晨 00:30 才入住'],
   ['營業時間','Turtlehip、Tournesol、百濟人參雞湯、NOVA 藥局'],
@@ -688,6 +710,12 @@ const LISTS = {
 const KEY='seoul2026_checks';
 const state = JSON.parse(localStorage.getItem(KEY)||'{}');
 const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+if(!state._todoV2){ // 待辦改用名稱當 id，舊的勾選照 12/11 前的順序搬過來
+  const OLD={2:'YEIJAK 營業時間',4:'Uber 綁好可海外刷的信用卡',5:'飯店告知晚到',6:'營業時間',7:'DDP 燈光秀主秀時間'};
+  for(const [i,n] of Object.entries(OLD)) if(state['todo-'+i]) state['todo:'+n]=true;
+  for(const k of Object.keys(state)) if(/^todo-\d+$/.test(k)) delete state[k];
+  state._todoV2=1; localStorage.setItem(KEY, JSON.stringify(state));
+}
 const esc = s => s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 function li(id, name, sub){
@@ -695,7 +723,7 @@ function li(id, name, sub){
 }
 function renderLists(){
   ['todo','before'].forEach(k=>{
-    document.querySelector(`[data-list="${k}"]`).innerHTML = LISTS[k].map((x,i)=>li(`${k}-${i}`,x[0],x[1])).join('');
+    document.querySelector(`[data-list="${k}"]`).innerHTML = LISTS[k].map((x,i)=>li(k==='todo'?`todo:${x[0]}`:`${k}-${i}`,x[0],x[1])).join('');
   });
   document.querySelector('[data-list="bag"]').innerHTML = Object.entries(LISTS.bag).map(([g,arr],gi)=>
     `<div class="grp">${g}</div><ul class="chk">${arr.map((x,i)=>li(`bag-${gi}-${i}`,x)).join('')}</ul>`).join('');
@@ -714,9 +742,99 @@ document.addEventListener('change',e=>{
   state[c.dataset.id] = c.checked; save(); updateProg(c.closest('.card'));
 });
 
+/* ---------- 票券與預約確認（存在這支手機的 IndexedDB，不上傳） ---------- */
+let curDay = 0;
+const CONF = {}, OPEN = new Set();
+const confOk = c => (CONF[c.k] && 'ok' in CONF[c.k]) ? CONF[c.k].ok : !!c.def;
+const confTag = c => confOk(c) ? `<span class="tg booked">✓ ${c.done}</span>` : `<span class="tg pend">${c.pend}</span>`;
+function confBox(c){
+  const S = CONF[c.k]||{}, ok = confOk(c), imgs = S.imgs||[];
+  return `<div class="conf" data-k="${c.k}">
+    <button type="button" class="cbtn ${ok?'ok':''}" data-cf="tog">${ok?`✓ ${c.done}`:`點我標記「${c.done}」`}</button>
+    <details class="cdet" ${OPEN.has(c.k)?'open':''}><summary>預約資訊與截圖${imgs.length?`（${imgs.length} 張）`:''}${S.note?'・有備註':''}</summary>
+      <textarea class="cnote" placeholder="例如：訂位時間、人數、取票方式、確認信重點">${esc(S.note||'')}</textarea>
+      ${imgs.length?`<div class="cimgs">${imgs.map((u,i)=>`<div class="cimg"><img src="${u}" alt="截圖 ${i+1}" data-cf="view"><button type="button" data-cf="del" data-i="${i}" aria-label="刪除">✕</button></div>`).join('')}</div>`:''}
+      <label class="cbtn" style="margin-top:6px">＋ 上傳截圖<input type="file" accept="image/*" multiple hidden></label>
+    </details></div>`;
+}
+const CONF_ITEMS = DAYS.flatMap(D=>D.items.filter(it=>it.conf).map(it=>({D,it})));
+function renderConfList(){
+  document.getElementById('conf-list').innerHTML = CONF_ITEMS.map(({D,it})=>`<div class="cf-row">
+    <div class="cf-t">${D.d}（${D.w}）${it.t}</div><div class="cf-n">${it.n.replace(/^晚餐：/,'')} ${confTag(it.conf)}</div>${confBox(it.conf)}</div>`).join('');
+}
+function refreshConf(){ renderDay(curDay,false); renderConfList(); }
+const confDB = new Promise(res=>{
+  try{ const r = indexedDB.open('seoul2026',1);
+    r.onupgradeneeded = ()=>r.result.createObjectStore('conf');
+    r.onsuccess = ()=>res(r.result); r.onerror = ()=>res(null);
+  }catch{ res(null) }
+});
+async function putConf(k){
+  const db = await confDB; if(!db){ toast('這個瀏覽器存不了資料'); return false; }
+  return new Promise(res=>{ const tx = db.transaction('conf','readwrite'); tx.objectStore('conf').put(CONF[k],k);
+    tx.oncomplete = ()=>res(true); tx.onerror = tx.onabort = ()=>{ toast('存檔失敗，手機空間可能不夠'); res(false); }; });
+}
+(async()=>{
+  const db = await confDB; if(!db) return;
+  const tx = db.transaction('conf'), st = tx.objectStore('conf'), cur = st.openCursor();
+  cur.onsuccess = ()=>{ const c = cur.result; if(c){ CONF[c.key] = c.value; c.continue(); } };
+  tx.oncomplete = ()=>refreshConf();
+  if(navigator.storage && navigator.storage.persist) navigator.storage.persist();
+})();
+function shrink(file){
+  return new Promise((res,rej)=>{
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = ()=>{ const sc = Math.min(1, 1600/Math.max(im.width,im.height)), cv = document.createElement('canvas');
+      cv.width = Math.round(im.width*sc); cv.height = Math.round(im.height*sc);
+      const g = cv.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,cv.width,cv.height); g.drawImage(im,0,0,cv.width,cv.height);
+      URL.revokeObjectURL(u); res(cv.toDataURL('image/jpeg',.82)); };
+    im.onerror = ()=>{ URL.revokeObjectURL(u); rej(); };
+    im.src = u;
+  });
+}
+const confOf = k => CONF_ITEMS.find(x=>x.it.conf.k===k).it.conf;
+document.addEventListener('click',async e=>{
+  const el = e.target.closest('[data-cf]'); if(!el) return;
+  const box = el.closest('.conf'), k = box.dataset.k, S = CONF[k] = CONF[k]||{};
+  if(el.dataset.cf==='tog'){
+    const c = confOf(k); S.ok = !confOk(c);
+    await putConf(k); refreshConf(); toast(S.ok?`已標記：${c.done}`:`已改回：${c.pend}`);
+  } else if(el.dataset.cf==='del'){
+    if(!el.classList.contains('armed')){ el.classList.add('armed'); el.textContent='刪除？'; toast('再按一次就刪掉這張');
+      setTimeout(()=>{ if(el.isConnected){ el.classList.remove('armed'); el.textContent='✕'; } },3000); return; }
+    S.imgs.splice(+el.dataset.i,1); await putConf(k); refreshConf(); toast('已刪除');
+  } else if(el.dataset.cf==='view'){
+    const ov = document.createElement('div'); ov.className='lbx';
+    ov.innerHTML = `<img src="${el.src}" alt=""><span>點一下關閉・長按圖片可存到手機</span>`;
+    ov.addEventListener('click',ev=>{ if(ev.target.tagName!=='IMG') ov.remove(); });
+    ov.querySelector('img').addEventListener('click',()=>ov.remove());
+    document.body.appendChild(ov);
+  }
+});
+document.addEventListener('change',async e=>{
+  const f = e.target; if(!f.matches('.conf input[type=file]')) return;
+  const k = f.closest('.conf').dataset.k, S = CONF[k] = CONF[k]||{}; S.imgs = S.imgs||[];
+  const files = [...f.files]; if(!files.length) return;
+  toast('處理中…'); let n = 0;
+  for(const file of files){ try{ S.imgs.push(await shrink(file)); n++; }catch{ toast('有一張圖片讀不到'); } }
+  OPEN.add(k); if(await putConf(k)) toast(`已存 ${n} 張`); refreshConf();
+});
+let noteT;
+document.addEventListener('input',e=>{
+  const t = e.target; if(!t.matches('.cnote')) return;
+  const k = t.closest('.conf').dataset.k, S = CONF[k] = CONF[k]||{}; S.note = t.value;
+  document.querySelectorAll(`.conf[data-k="${k}"] .cnote`).forEach(o=>{ if(o!==t) o.value = t.value; });
+  clearTimeout(noteT); noteT = setTimeout(()=>putConf(k),500);
+});
+document.addEventListener('toggle',e=>{
+  const d = e.target; if(!d.classList || !d.classList.contains('cdet')) return;
+  const k = d.closest('.conf').dataset.k; d.open ? OPEN.add(k) : OPEN.delete(k);
+},true);
+
 /* ---------- 每日行程 ---------- */
 const daysEl = document.getElementById('days'), pane = document.getElementById('day-pane');
 function renderDay(i, animate){
+  curDay = i;
   const D = DAYS[i];
   daysEl.querySelectorAll('.day-btn').forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-selected',j===i)});
   pane.innerHTML = `
@@ -728,13 +846,15 @@ function renderDay(i, animate){
       <li class="${it.must?'must':''}"><div class="item">
         <div class="t">${it.t}</div>
         <div class="n">${it.n}</div>
-        ${(it.tags||it.must||it.flex||it.booked)?`<div class="tags">
+        ${(it.tags||it.must||it.flex||it.booked||it.conf)?`<div class="tags">
           ${it.must?'<span class="tg mustg">必去</span>':''}
           ${it.flex?'<span class="tg flex">彈性</span>':''}
           ${it.booked?`<span class="tg booked">✓ ${it.booked}</span>`:''}
+          ${it.conf?confTag(it.conf):''}
           ${(it.tags||[]).map(([k,txt])=>`<span class="tg ${k}">${txt}</span>`).join('')}
         </div>`:''}
         ${it.go?rideCard(it.go):''}
+        ${it.conf?confBox(it.conf):''}
         ${it.more?`<details class="more"><summary>看細節</summary><ul>${it.more.map(m=>`<li>${m}</li>`).join('')}</ul>
           ${it.map?`<a class="map" target="_blank" rel="noopener" href="${nv(it.map)}">在 NAVER Map 開啟</a>`:''}</details>`:''}
       </div></li>`).join('')}
@@ -753,6 +873,7 @@ const tw = new Date(Date.now() + (new Date().getTimezoneOffset()+540)*60000); //
 const todayKey = `${tw.getFullYear()}-${String(tw.getMonth()+1).padStart(2,'0')}-${String(tw.getDate()).padStart(2,'0')}`;
 const startIdx = Math.max(0, DAYS.findIndex(D=>D.key===todayKey));
 renderDay(startIdx, false);
+renderConfList();
 
 /* ---------- 倒數（台中 12/15 18:30 起飛；入境卡看首爾 21:40 抵達） ---------- */
 const DEPART = Date.parse('2026-12-15T18:30:00+08:00'), ARRIVE = Date.parse('2026-12-15T21:40:00+09:00'), END = Date.parse('2026-12-19T14:25:00+09:00');
