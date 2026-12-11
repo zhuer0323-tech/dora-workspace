@@ -251,6 +251,9 @@ Node.js 透過 nvm 安裝，路徑：`/Users/angela/.nvm/versions/node/v24.15.0/
   - Mac 蓋著仍可能漏送（她選 B 時接受的代價）；下一期記得在工作台補走期，不然 10/31 後就不會出現
   - 想改走穩的路：請阿飛國際把「Feebees 2023」用合作夥伴分享給 Hayen Ads → 指派給系統工作人員，雲端就看得到，
     但雲端是靠活動名稱認客戶，要另外改成也認 `adAcc`
+- **照行銷活動分開列（`byCamp`，2026-12-11 議蘆會館起）**：工作台客戶有 `byCamp:true` 的，卡片改成一個活動一段
+  （標題是活動名稱拿掉客戶名與 `_YYMMDD-YYMMDD`），預算條仍是整檔總預算。網頁沒有欄位，用服務帳號直接寫；
+  雲端 `campLabel()` 與 Mac 版 `camp_label()` 同一套（Worker 版本 `a5e1eab9`，Mac 舊版 `.bak-20261211`）
 - **工作台客戶存檔原本會清掉介面上沒有的欄位**（`rpt` 回報規格、`adAcc`），2026-10-07 改成先攤開既有資料再覆蓋
   （修正上線前 Feebees 的 `adAcc` 真的被清掉過一次，已補回）
 - **Feebees 廣告回報**：客戶檔 `200_Reference/clients/Feebees.md`；`sync-report-spec.py` 的 Feebees 帳戶寫成 `'adAcc'`，

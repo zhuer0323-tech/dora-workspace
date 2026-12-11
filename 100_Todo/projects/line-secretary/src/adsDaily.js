@@ -255,6 +255,13 @@ function spendBlock(total, passed){
   return { type: 'box', layout: 'vertical', margin: 'lg', backgroundColor: '#FFFFFF', cornerRadius: '8px', paddingAll: '12px', contents: [head, foot] };
 }
 
+// 活動名稱拿掉開頭的客戶名與結尾的 _YYMMDD-YYMMDD，例如「議蘆會館_訊息_拍片折消費年輕人篇_261210-261219」→「訊息_拍片折消費年輕人篇」
+function campLabel(name, c){
+  let s = String(name || '').replace(/_\d{6}-\d{6}$/, '');
+  for (const p of [c.name, c.short].filter(Boolean)) if (s.startsWith(p)) { s = s.slice(p.length).replace(/^[_\s-]+/, ''); break; }
+  return s || name;
+}
+
 function clientCard(label, emoji, spendTotal, runLine, budget, groups, alwaysChip = false){
   const contents = [{ type: 'box', layout: 'horizontal', contents: [
     { type: 'text', text: `${emoji} ${label}`, weight: 'bold', size: 'md', color: '#3D3357', wrap: true, flex: 4 },
@@ -447,7 +454,8 @@ export async function runAdsDaily(env, { slot, lastTry = false, dry = false, now
     const d = byClient[cid] ||= { c, kinds: {}, n: 0 };
     d.n++;
     const kind = kindOf(r.result_indicator);
-    const a = d.kinds[kind] ||= { spend: 0, result: 0, reach: 0, imp: 0, click: 0, eng: 0, roas: 0, n: 0 };
+    // byCamp：照行銷活動一個一個列（2026-12-11 議蘆會館要求，兩支訊息廣告要分開看）
+    const a = d.kinds[c.byCamp ? `${kind}|${r.name}` : kind] ||= { spend: 0, result: 0, reach: 0, imp: 0, click: 0, eng: 0, roas: 0, n: 0 };
     a.n++;
     a.spend += r.spend; a.result += r.result_value; a.reach += r.reach;
     a.imp += r.impressions; a.click += r.link_click; a.eng += r.post_engagement;
@@ -463,7 +471,7 @@ export async function runAdsDaily(env, { slot, lastTry = false, dry = false, now
     if (!run) continue;
     const label = c.short || c.name || '（未命名客戶）';
     const kinds = Object.entries(d.kinds).sort((x, y) => y[1].spend - x[1].spend);
-    const mainKind = kinds[0][0];
+    const mainKind = kinds[0][0].split('|')[0];
     const emoji = BRAND_EMOJI[label] || KIND_EMOJI[mainKind] || '📌';
 
     let runLine = '', budgetUi = null;
@@ -491,8 +499,10 @@ export async function runAdsDaily(env, { slot, lastTry = false, dry = false, now
       }
     }
 
-    const groups = kinds.map(([k, a]) => [KIND_NAME[k] || k, metricTiles(k, a)]);
-    boxes.push(clientCard(label, emoji, compact(sumSpend(d.kinds), true), runLine, budgetUi, groups));
+    const groups = c.byCamp
+      ? kinds.map(([k, a]) => { const [kd, nm] = k.split(/\|(.*)/s); return [campLabel(nm, c), metricTiles(kd, a)]; })
+      : kinds.map(([k, a]) => [KIND_NAME[k] || k, metricTiles(k, a)]);
+    boxes.push(clientCard(label, emoji, compact(sumSpend(d.kinds), true), runLine, budgetUi, groups, !!c.byCamp));
     listed.add(cid);
   }
 

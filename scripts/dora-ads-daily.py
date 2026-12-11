@@ -596,6 +596,16 @@ def chip(text):
         {"type": "filler"}]}
 
 
+def camp_label(name, c):
+    """活動名稱拿掉開頭的客戶名與結尾的 _YYMMDD-YYMMDD（雲端 campLabel 同一套）"""
+    s = re.sub(r'_\d{6}-\d{6}$', '', str(name or ''))
+    for p in [x for x in (c.get('name'), c.get('short')) if x]:
+        if s.startswith(p):
+            s = re.sub(r'^[_\s-]+', '', s[len(p):])
+            break
+    return s or name
+
+
 def client_card(label, emoji, spend_total, run_line, budget, groups, always_chip=False):
     head = {"type": "box", "layout": "horizontal", "contents": [
         {"type": "text", "text": f"{emoji} {label}", "weight": "bold", "size": "md",
@@ -949,7 +959,9 @@ def _main():
         d = by_client.setdefault(cid, {'c': c, 'kinds': {}, 'n': 0})
         d['n'] += 1
         kind = kind_of(r.get('result_indicator'))
-        a = d['kinds'].setdefault(kind, {'spend': 0.0, 'result': 0.0, 'reach': 0.0, 'imp': 0.0,
+        # byCamp：照行銷活動一個一個列（2026-12-11 議蘆會館要求，兩支訊息廣告要分開看）
+        gkey = f"{kind}|{r.get('name') or ''}" if c.get('byCamp') else kind
+        a = d['kinds'].setdefault(gkey, {'spend': 0.0, 'result': 0.0, 'reach': 0.0, 'imp': 0.0,
                                          'click': 0.0, 'eng': 0.0, 'roas': 0.0, 'n': 0})
         a['n'] += 1
         for k, f in (('spend', 'spend'), ('result', 'result_value'), ('reach', 'reach'),
@@ -967,7 +979,7 @@ def _main():
         label = c.get('short') or c.get('name') or '（未命名客戶）'
         kinds = d['kinds']
         day_spend = sum(k['spend'] for k in kinds.values())
-        main_kind = max(kinds.items(), key=lambda x: x[1]['spend'])[0]
+        main_kind = max(kinds.items(), key=lambda x: x[1]['spend'])[0].split('|')[0]
         emoji = BRAND_EMOJI.get(label, KIND_EMOJI.get(main_kind, '📌'))
 
         run_line, budget_ui = "", None
@@ -1003,9 +1015,13 @@ def _main():
             except Exception:
                 run_line, budget_ui = "", None
 
-        groups = [(KIND_NAME.get(k, k), metric_tiles(k, a))
-                  for k, a in sorted(kinds.items(), key=lambda x: -x[1]['spend'])]
-        boxes.append(client_card(label, emoji, compact(day_spend, money=True), run_line, budget_ui, groups))
+        ordered = sorted(kinds.items(), key=lambda x: -x[1]['spend'])
+        if c.get('byCamp'):
+            groups = [(camp_label(k.split('|', 1)[1], c), metric_tiles(k.split('|', 1)[0], a)) for k, a in ordered]
+        else:
+            groups = [(KIND_NAME.get(k, k), metric_tiles(k, a)) for k, a in ordered]
+        boxes.append(client_card(label, emoji, compact(day_spend, money=True), run_line, budget_ui, groups,
+                                 always_chip=bool(c.get('byCamp'))))
         listed.add(cid)
 
     # 走期內、之前有跑量、今天卻沒花費 → 底部提醒一行（北元、高賀那種永遠抓不到的不會出現）
