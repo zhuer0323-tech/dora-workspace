@@ -40,6 +40,10 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 
 main{max-width:720px;margin:0 auto;padding:calc(var(--nav-h) + 16px) 16px 0}
 section{margin-bottom:34px}
+body.v-plan main > section:not(#plan){display:none}
+body:not(.v-plan) #plan{display:none}
+.ride-day{margin-top:18px}
+.ride-day h4.rd-h{font-size:17px;font-weight:400;margin-bottom:6px}
 .sec-h{display:flex;align-items:center;gap:10px;font-size:22px;margin:0 0 14px}
 .sec-h svg{width:42px;height:42px;flex:none}
 .card{background:#fff;border:var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
@@ -236,9 +240,8 @@ footer{text-align:center;font-size:13px;color:var(--ink2);margin-top:10px}
 <nav class="nav"><div class="nav-in">
   <a href="#home" class="logo">🇰🇷 首爾</a>
   <a href="#home">首頁</a>
+  <a href="#plan">每日行程</a>
   <a href="#flight">航班</a>
-  <a href="#plan">行程</a>
-  <a href="#ride">叫車</a>
   <a href="#todo">待辦</a>
   <a href="#hotel">住宿</a>
   <a href="#food">美食購物</a>
@@ -376,41 +379,6 @@ footer{text-align:center;font-size:13px;color:var(--ink2);margin-top:10px}
   <div id="day-pane" class="day-pane"></div>
 </section>
 
-<!-- ===== 叫車與下車點 ===== -->
-<section id="ride">
-  <h2 class="sec-h">
-    <svg viewBox="0 0 48 48" aria-hidden="true"><g class="float"><path d="M8 28 l4 -10 q1 -3 4 -3 h16 q3 0 4 3 l4 10 v8 h-36z" fill="#F6D27A" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/><path d="M14 26 l3 -7 h14 l3 7z" fill="#A8D3E6" stroke="#3E3A39" stroke-width="2.5" stroke-linejoin="round"/><circle cx="15" cy="37" r="4" fill="#fff" stroke="#3E3A39" stroke-width="3"/><circle cx="33" cy="37" r="4" fill="#fff" stroke="#3E3A39" stroke-width="3"/></g></svg>
-    Uber 叫車與下車點
-  </h2>
-  <div class="tip" style="margin:0 0 14px">只列要跨區移動的地方，同一區的店走路就到。在 Uber 輸入目的地時，先貼<b>韓文名稱</b>；搜不到就改貼<b>地址</b>。上車後也可以直接把韓文那行給司機看。</div>
-  <div class="card" style="margin-bottom:14px">
-    <div class="muted" style="margin-bottom:6px">跨區車程（Uber 預估，尖峰時段抓長一點）</div>
-    <table class="food">
-      <thead><tr><th>日期</th><th>從 → 到</th><th>車程</th></tr></thead>
-      <tbody>
-        <tr><td class="d">12/15 22:55</td><td>仁川機場 T1 → G3 飯店</td><td class="d">60–70 分</td></tr>
-        <tr><td class="d">12/16 10:15</td><td>G3 飯店 → 鐘路三街 YEIJAK</td><td class="d">10–15 分</td></tr>
-        <tr><td class="d">12/16 11:45</td><td>YEIJAK → 弘大午餐</td><td class="d">30–40 分</td></tr>
-        <tr><td class="d">12/16 夜</td><td>弘大 TOUCH FIVE → G3 飯店</td><td class="d">30–40 分</td></tr>
-        <tr><td class="d">12/17 10:30</td><td>G3 飯店 → 聖水午餐</td><td class="d">25–35 分</td></tr>
-        <tr><td class="d">12/17 17:15</td><td>聖水 → 明洞人參雞湯</td><td class="d">35–50 分</td></tr>
-        <tr><td class="d">12/18 09:30</td><td>G3 飯店 → COEX</td><td class="d">35–50 分</td></tr>
-        <tr><td class="d">12/18 12:50</td><td>COEX → 清潭 RERA</td><td class="d">10–15 分</td></tr>
-        <tr><td class="d">12/18 18:00</td><td>清潭 → 東大門 DDP</td><td class="d">35–50 分</td></tr>
-        <tr><td class="d">12/18 19:30</td><td>DDP → 明洞</td><td class="d">15–20 分</td></tr>
-        <tr><td class="d">12/19 09:00</td><td>G3 飯店 → 仁川機場 T1</td><td class="d">60–80 分</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <div class="grid2" style="margin-bottom:14px">
-    <div class="card drop"><h4>12/16 弘大・延南洞</h4><div class="muted">下車：신미경홍대닭갈비（午餐店）</div><ol><li>吃完往北逛延南洞小店</li><li>Turtlehip 吃草莓蛋糕（연남로1길）</li><li>旁邊的 Acorn 畫似顏繪（동교로38길）</li><li>往南回弘大購物街、AK PLAZA</li><li>走去合井方向的 깃뜰 吃烤肉</li><li>TOUCH FIVE 走約 5 分鐘</li></ol></div>
-    <div class="card drop"><h4>12/17 聖水洞</h4><div class="muted">下車：소문난성수감자탕（午餐店）</div><ol><li>午餐後走 1 分鐘到 Olive Young N</li><li>往西南逛到 MUSINSA 성수（성수이로 74）</li><li>沿성수이로往北到 Tournesol</li><li>再走約 10 分鐘到 LCDC Seoul</li><li>想先去首爾林就在「서울숲」下車</li></ol></div>
-    <div class="card drop"><h4>12/18 江南 COEX</h4><div class="muted">下車：별마당 도서관</div><ol><li>星空圖書館在 COEX Mall 地下一樓中央</li><li>拍完就近逛 COEX Mall、吃午餐</li><li>12:50 從 COEX 叫車去 RERA</li></ol></div>
-    <div class="card drop"><h4>12/18 明洞</h4><div class="muted">下車：올리브영 명동 타운</div><ol><li>從明洞大街逛 SPAO、小店、街頭小吃</li><li>20:30 往明洞站 5 號出口去 NOVA 藥局</li><li>最後 Olive Young 補貨</li><li>NOVA 離 G3 很近，逛完走回飯店（約 5–10 分鐘）</li></ol></div>
-  </div>
-  <div class="card" id="ride-list"></div>
-</section>
-
 <!-- ===== 待辦 ===== -->
 <section id="todo">
   <h2 class="sec-h">
@@ -526,7 +494,7 @@ footer{text-align:center;font-size:13px;color:var(--ink2);margin-top:10px}
   <div class="tip" style="margin-top:14px">12 月首爾晚上常在零度以下，DDP 燈光秀和逛街都在戶外，保暖要做足。行動電源只能放隨身行李。</div>
 </section>
 
-<footer>打勾的項目會存在這支手機上・祝玩得開心、變美回家</footer>
+<footer>開同步後兩支手機共用，行李清單各自打勾・祝玩得開心、變美回家</footer>
 </main>
 
 <script>
@@ -925,6 +893,49 @@ document.addEventListener('toggle',e=>{
   const k = d.closest('.conf').dataset.k; d.open ? OPEN.add(k) : OPEN.delete(k);
 },true);
 
+/* ---------- 每天的 Uber 車程與下車點（只顯示選到的那天） ---------- */
+const RIDES = {
+ '12/15':[['22:55','仁川機場 T1 → G3 飯店','60–70 分']],
+ '12/16':[['10:15','G3 飯店 → 鐘路三街 YEIJAK','10–15 分'],['11:45','YEIJAK → 弘大午餐','30–40 分'],['夜','弘大 TOUCH FIVE → G3 飯店','30–40 分']],
+ '12/17':[['10:30','G3 飯店 → 聖水午餐','25–35 分'],['17:15','聖水 → 明洞人參雞湯','35–50 分']],
+ '12/18':[['09:30','G3 飯店 → COEX','35–50 分'],['12:50','COEX → 清潭 RERA','10–15 分'],['18:00','清潭 → 東大門 DDP','35–50 分'],['19:30','DDP → 明洞','15–20 分']],
+ '12/19':[['09:00','G3 飯店 → 仁川機場 T1','60–80 分']]
+};
+const DROPS = {
+ '12/16':[['弘大・延南洞','신미경홍대닭갈비（午餐店）',['吃完往北逛延南洞小店','Turtlehip 吃草莓蛋糕（연남로1길）','旁邊的 Acorn 畫似顏繪（동교로38길）','往南回弘大購物街、AK PLAZA','走去合井方向的 깃뜰 吃烤肉','TOUCH FIVE 走約 5 分鐘']]],
+ '12/17':[['聖水洞','소문난성수감자탕（午餐店）',['午餐後走 1 分鐘到 Olive Young N','往西南逛到 MUSINSA 성수（성수이로 74）','沿성수이로往北到 Tournesol','再走約 10 分鐘到 LCDC Seoul','想先去首爾林就在「서울숲」下車']]],
+ '12/18':[['江南 COEX','별마당 도서관',['星空圖書館在 COEX Mall 地下一樓中央','拍完就近逛 COEX Mall、吃午餐','12:50 從 COEX 叫車去 RERA']],
+          ['明洞','올리브영 명동 타운',['從明洞大街逛 SPAO、小店、街頭小吃','20:30 往明洞站 5 號出口去 NOVA 藥局','最後 Olive Young 補貨','NOVA 離 G3 很近，逛完走回飯店（約 5–10 分鐘）']]]
+};
+function dayRides(D){
+  const R = RIDES[D.d]||[], P = DROPS[D.d]||[];
+  if(!R.length && !P.length) return '';
+  return `<div class="ride-day">
+    ${R.length?`<div class="card" style="margin-bottom:14px"><h4 class="rd-h">這天的 Uber 車程</h4>
+      <div class="muted" style="margin-bottom:6px">預估時間，尖峰時段抓長一點。叫車時先貼韓文名稱，搜不到再貼地址（上面行程裡的黃色卡片）。</div>
+      <table class="food"><thead><tr><th>出發</th><th>從 → 到</th><th>車程</th></tr></thead><tbody>
+      ${R.map(([t,r,m])=>`<tr><td class="d">${t}</td><td>${r}</td><td class="d">${m}</td></tr>`).join('')}</tbody></table></div>`:''}
+    ${P.length?`<div class="grid2">${P.map(([h,dn,steps])=>`<div class="card drop"><h4>${h}怎麼逛</h4><div class="muted">下車：${dn}</div><ol>${steps.map(x=>`<li>${x}</li>`).join('')}</ol></div>`).join('')}</div>`:''}
+  </div>`;
+}
+
+/* ---------- 首頁／每日行程 兩個畫面 ---------- */
+function route(hash, smooth){
+  const plan = hash==='#plan';
+  document.body.classList.toggle('v-plan', plan);
+  navLinks.forEach(a=>a.classList.toggle('on', plan ? a.getAttribute('href')==='#plan' : a.getAttribute('href')===(hash||'#home')));
+  if(plan){ window.scrollTo(0,0); return; }
+  const t = hash && document.querySelector(hash);
+  if(t && hash!=='#home') t.scrollIntoView({behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth':'auto'});
+  else window.scrollTo(0,0);
+}
+document.querySelector('.nav').addEventListener('click',e=>{
+  const a = e.target.closest('a[href^="#"]'); if(!a) return;
+  e.preventDefault(); const h = a.getAttribute('href');
+  history.pushState(null,'',h==='#home'?location.pathname:h); route(h, true);
+});
+window.addEventListener('popstate',()=>route(location.hash,false));
+
 /* ---------- 每日行程 ---------- */
 const daysEl = document.getElementById('days'), pane = document.getElementById('day-pane');
 function renderDay(i, animate){
@@ -953,7 +964,8 @@ function renderDay(i, animate){
           ${it.map?`<a class="map" target="_blank" rel="noopener" href="${nv(it.map)}">在 NAVER Map 開啟</a>`:''}</details>`:''}
       </div></li>`).join('')}
     </ul>
-    <div class="tip">${D.tip}</div>`;
+    <div class="tip">${D.tip}</div>
+    ${dayRides(D)}`;
   if(animate){pane.classList.remove('bounce');void pane.offsetWidth;pane.classList.add('bounce')}
 }
 daysEl.innerHTML = DAYS.map((D,i)=>`<button class="day-btn" role="tab" data-i="${i}"><b>DAY ${i+1}・${D.w}</b><span>${D.d}</span></button>`).join('');
@@ -1007,17 +1019,16 @@ arrTick(); setInterval(arrTick, 30000);
 /* ---------- 選單目前位置 ---------- */
 const navLinks = [...document.querySelectorAll('.nav a:not(.logo)')];
 const io = new IntersectionObserver(es=>{
-  es.forEach(e=>{ if(e.isIntersecting){
+  es.forEach(e=>{ if(e.isIntersecting && !document.body.classList.contains('v-plan')){
     navLinks.forEach(a=>a.classList.toggle('on', a.getAttribute('href')==='#'+e.target.id));
     const on = navLinks.find(a=>a.classList.contains('on'));
     if(on){const box=on.parentElement; box.scrollLeft = on.offsetLeft - (box.clientWidth-on.offsetWidth)/2;}
   }});
 },{rootMargin:'-40% 0px -55% 0px'});
 document.querySelectorAll('main section').forEach(s=>io.observe(s));
+if(location.hash==='#plan' || /^#(flight|todo|hotel|food|before|bag)$/.test(location.hash)) route(location.hash,false);
 
 renderLists();
-const RIDE_ORDER=[['12/15・12/19 機場與飯店',['icn1','g3']],['12/16 鐘路・弘大',['yeijak','sinmi']],['12/17 聖水・明洞',['forest','gamja','baekje']],['12/18 江南・東大門・明洞',['coex','rera','ddp','oymd']]];
-document.getElementById('ride-list').innerHTML = RIDE_ORDER.map(([g,ks])=>`<div class="grp">${g}</div>${ks.map(k=>rideCard(k,'')).join('')}`).join('');
 </script>
 </body>
 </html>
