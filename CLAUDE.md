@@ -798,7 +798,8 @@ Graph API Explorer 與 App 後台都進不去，所以 `dora-meta-token-setup.sh
 - **NAVER 連結一律用 `m.place.naver.com/place/{id}/home`**：`map.naver.com/p/entry/place/` 在手機會導去開 App 的空白頁（她手機實測看不到地址）。地點名稱、地址、place_id 是 2026-12-08 用 firecrawl 的 naver-com place_search 查的
 - **航班**：去程德威 TW670 台中 18:30 → 仁川 T1 21:40；回程 TW669 仁川 T1 14:25 → 台中 16:30（表定）
 - **首頁入境卡提醒**：抵達前 72 小時開放（12/12 21:40 首爾時間），倒數、官方網站 e-arrivalcard.go.kr、英文住址可複製
-- **票券與預約確認**（2026-12-11 加）：行程項目帶 `conf:{k,pend,done,def}` 就會出現「點我標記已確認」＋備註＋上傳截圖，待辦頁最上面另有總表。資料存**那支手機的 IndexedDB**（`seoul2026`／`conf`，截圖縮成長邊 1600 JPEG），刻意不上雲端：公開網站、裡面會有訂位資訊。待辦勾選改用名稱當 id（`todo:名稱`）
+- **票券與預約確認**（2026-12-11 加）：行程項目帶 `conf:{k,pend,done,def}` 就會出現「點我標記已確認」＋備註＋上傳截圖，待辦頁最上面另有總表。待辦勾選改用名稱當 id（`todo:名稱`）
+- **兩支手機同步**（2026-12-11，她要跟釜山一樣同步）：Firebase 同專案，節點 `sr26_{同步碼}`，**同步碼不寫在網頁或 repo**（網頁原始碼公開、裡面有訂位截圖），存在 `~/Library/Scripts/seoul-sync-code.txt`；規則只開這一個確切節點，上層讀不到所以猜不到。網頁第一次輸入同步碼或開 `網址#k=同步碼` 會記在 localStorage。同步：確認狀態、備註、截圖、預約待辦、出發前清單；**行李清單與入境卡各自打勾不同步**（她要求）。IndexedDB 留著當離線快取，沒同步碼時照舊只存本機。規則備份 `~/Library/Scripts/firebase-rules-backup-20261211-seoul.json`
 - 測試：Playwright 開 file:// 截圖（390 與 360 寬都要看，360 寬表格曾超出，已用 media query 修）
 
 ---

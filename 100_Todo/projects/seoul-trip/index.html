@@ -126,6 +126,10 @@ section{margin-bottom:34px}
 .cimg img{width:76px;height:76px;object-fit:cover;border:2px solid var(--ink);border-radius:10px;display:block;cursor:zoom-in}
 .cimg button{position:absolute;top:-7px;right:-7px;min-width:24px;height:24px;padding:0 5px;border-radius:999px;border:2px solid var(--ink);background:#fff;font-size:12px;line-height:1;cursor:pointer}
 .cimg button.armed{background:var(--coral)}
+.sync{margin-top:10px;padding:8px 10px;border:2px dashed var(--ink);border-radius:12px;background:#fff;font-size:14px}
+.sync.on{border-style:solid;background:var(--green-l)}
+.sync input{font:inherit;font-size:16px;width:9em;padding:3px 8px;border:2px solid var(--ink);border-radius:10px;margin:6px 6px 0 0}
+.sync .cbtn{margin-top:6px}
 .cf-h{font-size:18px;font-weight:400;margin-bottom:4px}
 .cf-row{margin-top:12px;padding-top:12px;border-top:2px dashed #d8d2cc}
 .cf-row .cf-t{font-size:13px;color:var(--ink2)}
@@ -415,7 +419,8 @@ footer{text-align:center;font-size:13px;color:var(--ink2);margin-top:10px}
   </h2>
   <div class="card" style="margin-bottom:14px">
     <h3 class="cf-h">票券與預約確認</h3>
-    <div class="muted">確認好就點一下標記「已確認」，訂位截圖、確認信、取票方式也可以存在這裡。<b>資料只存在這支手機</b>，不會上傳到網路。</div>
+    <div class="muted">確認好就點一下標記「已確認」，訂位截圖、確認信、取票方式也可以存在這裡。</div>
+    <div id="sync-box" class="sync"></div>
     <div id="conf-list"></div>
   </div>
   <div class="card"><div class="prog"><div class="bar"><i></i></div><span class="pct"></span></div><ul class="chk" data-list="todo"></ul></div>
@@ -737,23 +742,35 @@ function updateProg(card){
   p.querySelector('i').style.width = pct+'%';
   p.querySelector('.pct').textContent = `${done.length} / ${all.length}`;
 }
+/* ---------- 兩支手機同步（Firebase，同步碼不寫在網頁裡；行李清單、入境卡各自打勾不同步） ---------- */
+const ROOM_KEY = 'seoul2026_room';
+(()=>{ const m = location.hash.match(/[#&]k=([a-z0-9]{6,20})/);
+  if(m){ localStorage.setItem(ROOM_KEY, m[1]); history.replaceState(null,'',location.pathname+location.search); } })();
+let ROOM = localStorage.getItem(ROOM_KEY) || '';
+const FB = {on:false};
+const isShared = id => id.startsWith('todo:') || id.startsWith('before-');
+const fbKey = id => id.replace(/[.#$\[\]\/]/g,'_');
+const sharedIds = () => [...LISTS.todo.map(x=>`todo:${x[0]}`), ...LISTS.before.map((x,i)=>`before-${i}`)];
 document.addEventListener('change',e=>{
   const c = e.target; if(!c.matches('.chk input')) return;
   state[c.dataset.id] = c.checked; save(); updateProg(c.closest('.card'));
+  if(FB.on && isShared(c.dataset.id)) FB.set(FB.ref(FB.db, `${FB.root}/checks/${fbKey(c.dataset.id)}`), c.checked);
 });
 
-/* ---------- 票券與預約確認（存在這支手機的 IndexedDB，不上傳） ---------- */
+/* ---------- 票券與預約確認 ---------- */
 let curDay = 0;
-const CONF = {}, OPEN = new Set();
+let CONF = {};
+const OPEN = new Set();
+const imgsOf = S => { const v = S && S.imgs; if(!v) return []; return Array.isArray(v) ? v.map((u,i)=>['l'+i,u]) : Object.entries(v); };
 const confOk = c => (CONF[c.k] && 'ok' in CONF[c.k]) ? CONF[c.k].ok : !!c.def;
 const confTag = c => confOk(c) ? `<span class="tg booked">✓ ${c.done}</span>` : `<span class="tg pend">${c.pend}</span>`;
 function confBox(c){
-  const S = CONF[c.k]||{}, ok = confOk(c), imgs = S.imgs||[];
+  const S = CONF[c.k]||{}, ok = confOk(c), imgs = imgsOf(S);
   return `<div class="conf" data-k="${c.k}">
     <button type="button" class="cbtn ${ok?'ok':''}" data-cf="tog">${ok?`✓ ${c.done}`:`點我標記「${c.done}」`}</button>
     <details class="cdet" ${OPEN.has(c.k)?'open':''}><summary>預約資訊與截圖${imgs.length?`（${imgs.length} 張）`:''}${S.note?'・有備註':''}</summary>
       <textarea class="cnote" placeholder="例如：訂位時間、人數、取票方式、確認信重點">${esc(S.note||'')}</textarea>
-      ${imgs.length?`<div class="cimgs">${imgs.map((u,i)=>`<div class="cimg"><img src="${u}" alt="截圖 ${i+1}" data-cf="view"><button type="button" data-cf="del" data-i="${i}" aria-label="刪除">✕</button></div>`).join('')}</div>`:''}
+      ${imgs.length?`<div class="cimgs">${imgs.map(([id,u],i)=>`<div class="cimg"><img src="${u}" alt="截圖 ${i+1}" data-cf="view"><button type="button" data-cf="del" data-i="${id}" aria-label="刪除">✕</button></div>`).join('')}</div>`:''}
       <label class="cbtn" style="margin-top:6px">＋ 上傳截圖<input type="file" accept="image/*" multiple hidden></label>
     </details></div>`;
 }
@@ -762,7 +779,27 @@ function renderConfList(){
   document.getElementById('conf-list').innerHTML = CONF_ITEMS.map(({D,it})=>`<div class="cf-row">
     <div class="cf-t">${D.d}（${D.w}）${it.t}</div><div class="cf-n">${it.n.replace(/^晚餐：/,'')} ${confTag(it.conf)}</div>${confBox(it.conf)}</div>`).join('');
 }
-function refreshConf(){ renderDay(curDay,false); renderConfList(); }
+let refreshLater = false;
+function refreshConf(){
+  if(document.activeElement && document.activeElement.matches('.cnote')){ refreshLater = true; return; } // 打字中先不重畫
+  renderDay(curDay,false); renderConfList();
+}
+document.addEventListener('focusout',e=>{ if(e.target.matches && e.target.matches('.cnote') && refreshLater){ refreshLater=false; setTimeout(refreshConf,0); } });
+function renderSync(st){
+  const box = document.getElementById('sync-box');
+  if(st==='on') { box.className='sync on'; box.innerHTML = `✓ 兩支手機同步中：確認狀態、備註、截圖、預約待辦、出發前清單都會同步（行李清單、入境卡各自打勾）。<br><button type="button" class="cbtn" data-sync="share">複製同步連結給旅伴</button>`; }
+  else if(st==='wait') { box.className='sync'; box.textContent = '同步連線中…'; }
+  else { box.className='sync'; box.innerHTML = `${st==='bad'?'<b>同步碼不對，</b>':''}還沒開同步，現在資料只存在這支手機。輸入同步碼就能兩支手機共用：<br><input id="sync-code" autocomplete="off" autocapitalize="off" placeholder="同步碼"><button type="button" class="cbtn" data-sync="go">開始同步</button>`; }
+}
+document.addEventListener('click',e=>{
+  const b = e.target.closest('[data-sync]'); if(!b) return;
+  if(b.dataset.sync==='go'){ const v = (document.getElementById('sync-code').value||'').trim().toLowerCase(); if(!/^[a-z0-9]{6,20}$/.test(v)){ toast('同步碼格式不對'); return; }
+    localStorage.setItem(ROOM_KEY, v); ROOM = v; startSync(); }
+  else if(b.dataset.sync==='share'){ const u = `${location.origin}${location.pathname}#k=${ROOM}`;
+    navigator.clipboard.writeText(u).then(()=>toast('已複製，傳給旅伴打開就會同步'),()=>prompt('複製這個連結', u)); }
+});
+
+/* 本機快取（IndexedDB）：沒網路也看得到截圖；沒開同步時就是主要存放處 */
 const confDB = new Promise(res=>{
   try{ const r = indexedDB.open('seoul2026',1);
     r.onupgradeneeded = ()=>r.result.createObjectStore('conf');
@@ -770,17 +807,61 @@ const confDB = new Promise(res=>{
   }catch{ res(null) }
 });
 async function putConf(k){
-  const db = await confDB; if(!db){ toast('這個瀏覽器存不了資料'); return false; }
-  return new Promise(res=>{ const tx = db.transaction('conf','readwrite'); tx.objectStore('conf').put(CONF[k],k);
-    tx.oncomplete = ()=>res(true); tx.onerror = tx.onabort = ()=>{ toast('存檔失敗，手機空間可能不夠'); res(false); }; });
+  const db = await confDB; if(!db){ if(!FB.on) toast('這個瀏覽器存不了資料'); return false; }
+  return new Promise(res=>{ const tx = db.transaction('conf','readwrite'); const st = tx.objectStore('conf');
+    CONF[k] ? st.put(CONF[k],k) : st.delete(k);
+    tx.oncomplete = ()=>res(true); tx.onerror = tx.onabort = ()=>{ if(!FB.on) toast('存檔失敗，手機空間可能不夠'); res(false); }; });
 }
-(async()=>{
+const localLoaded = (async()=>{
   const db = await confDB; if(!db) return;
-  const tx = db.transaction('conf'), st = tx.objectStore('conf'), cur = st.openCursor();
-  cur.onsuccess = ()=>{ const c = cur.result; if(c){ CONF[c.key] = c.value; c.continue(); } };
-  tx.oncomplete = ()=>refreshConf();
+  await new Promise(res=>{ const tx = db.transaction('conf'), cur = tx.objectStore('conf').openCursor();
+    cur.onsuccess = ()=>{ const c = cur.result; if(c){ CONF[c.key] = c.value; c.continue(); } };
+    tx.oncomplete = res; tx.onerror = res; });
+  refreshConf();
   if(navigator.storage && navigator.storage.persist) navigator.storage.persist();
 })();
+
+const FB_CFG = {apiKey:"AIzaSyAWOXPFBmb-lU90dpBOq2B8Gn7LsR2p-jM",authDomain:"busan-trip-2026-201f8.firebaseapp.com",
+  databaseURL:"https://busan-trip-2026-201f8-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"busan-trip-2026-201f8"};
+let syncGen = 0;
+async function startSync(){
+  if(!ROOM){ renderSync('off'); return; }
+  const gen = ++syncGen; renderSync('wait');
+  try{
+    const { initializeApp, getApps } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+    const D = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js');
+    const app = getApps()[0] || initializeApp(FB_CFG);
+    Object.assign(FB, {db:D.getDatabase(app), ref:D.ref, set:D.set, push:D.push, remove:D.remove, root:`sr26_${ROOM}`});
+    await localLoaded;
+    const first = await D.get(D.ref(FB.db, FB.root));   // 同步碼錯會被規則擋下
+    if(gen!==syncGen) return;
+    const cloud = first.val() || {}, cc = cloud.conf || {}, ck = cloud.checks || {};
+    // 第一次連上：這支手機已有、雲端還沒有的，補上去
+    for(const [k,S] of Object.entries(CONF)){
+      if(cc[k]) continue;
+      const up = {}; if('ok' in S) up.ok = S.ok; if(S.note) up.note = S.note;
+      const im = imgsOf(S); if(im.length) up.imgs = Object.fromEntries(im.map(([id,u],i)=>[`m${Date.now()}_${i}`,u]));
+      if(Object.keys(up).length) await D.set(D.ref(FB.db, `${FB.root}/conf/${k}`), up);
+    }
+    for(const id of sharedIds()) if(state[id] && !(fbKey(id) in ck)) await D.set(D.ref(FB.db, `${FB.root}/checks/${fbKey(id)}`), true);
+    FB.on = true; renderSync('on');
+    D.onValue(D.ref(FB.db, FB.root), snap=>{
+      const v = snap.val() || {};
+      const old = CONF; CONF = v.conf || {};
+      for(const k of new Set([...Object.keys(old), ...Object.keys(CONF)])) putConf(k);
+      const chk = v.checks || {};
+      for(const id of sharedIds()) state[id] = !!chk[fbKey(id)];
+      save(); renderLists(); refreshConf();
+    });
+  }catch(err){
+    if(gen!==syncGen) return;
+    FB.on = false;
+    if(String(err && (err.code||err.message)).toLowerCase().includes('permission')){ localStorage.removeItem(ROOM_KEY); ROOM=''; renderSync('bad'); }
+    else { renderSync('wait'); document.getElementById('sync-box').textContent = '連不上同步（可能沒網路），先用這支手機存的資料；有網路後重新整理。'; }
+  }
+}
+startSync();
+
 function shrink(file){
   return new Promise((res,rej)=>{
     const u = URL.createObjectURL(file), im = new Image();
@@ -793,16 +874,22 @@ function shrink(file){
   });
 }
 const confOf = k => CONF_ITEMS.find(x=>x.it.conf.k===k).it.conf;
+const cpath = (k,sub) => FB.ref(FB.db, `${FB.root}/conf/${k}/${sub}`);
 document.addEventListener('click',async e=>{
   const el = e.target.closest('[data-cf]'); if(!el) return;
-  const box = el.closest('.conf'), k = box.dataset.k, S = CONF[k] = CONF[k]||{};
+  const k = el.closest('.conf').dataset.k;
   if(el.dataset.cf==='tog'){
-    const c = confOf(k); S.ok = !confOk(c);
-    await putConf(k); refreshConf(); toast(S.ok?`已標記：${c.done}`:`已改回：${c.pend}`);
+    const c = confOf(k), v = !confOk(c);
+    if(FB.on) await FB.set(cpath(k,'ok'), v);
+    else { (CONF[k] = CONF[k]||{}).ok = v; await putConf(k); refreshConf(); }
+    toast(v?`已標記：${c.done}`:`已改回：${c.pend}`);
   } else if(el.dataset.cf==='del'){
     if(!el.classList.contains('armed')){ el.classList.add('armed'); el.textContent='刪除？'; toast('再按一次就刪掉這張');
       setTimeout(()=>{ if(el.isConnected){ el.classList.remove('armed'); el.textContent='✕'; } },3000); return; }
-    S.imgs.splice(+el.dataset.i,1); await putConf(k); refreshConf(); toast('已刪除');
+    const id = el.dataset.i;
+    if(FB.on) await FB.remove(cpath(k,'imgs/'+id));
+    else { const S = CONF[k]; S.imgs = Object.fromEntries(imgsOf(S).filter(([x])=>x!==id)); await putConf(k); refreshConf(); }
+    toast('已刪除');
   } else if(el.dataset.cf==='view'){
     const ov = document.createElement('div'); ov.className='lbx';
     ov.innerHTML = `<img src="${el.src}" alt=""><span>點一下關閉・長按圖片可存到手機</span>`;
@@ -813,18 +900,25 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('change',async e=>{
   const f = e.target; if(!f.matches('.conf input[type=file]')) return;
-  const k = f.closest('.conf').dataset.k, S = CONF[k] = CONF[k]||{}; S.imgs = S.imgs||[];
+  const k = f.closest('.conf').dataset.k;
   const files = [...f.files]; if(!files.length) return;
-  toast('處理中…'); let n = 0;
-  for(const file of files){ try{ S.imgs.push(await shrink(file)); n++; }catch{ toast('有一張圖片讀不到'); } }
-  OPEN.add(k); if(await putConf(k)) toast(`已存 ${n} 張`); refreshConf();
+  toast('處理中…'); let n = 0; OPEN.add(k);
+  for(const file of files){
+    try{ const u = await shrink(file);
+      if(FB.on) await FB.push(cpath(k,'imgs'), u);
+      else { const S = CONF[k] = CONF[k]||{}; S.imgs = Object.fromEntries(imgsOf(S)); S.imgs[`m${Date.now()}_${n}`] = u; }
+      n++;
+    }catch{ toast('有一張圖片存不了'); }
+  }
+  if(!FB.on){ await putConf(k); refreshConf(); }
+  toast(`已存 ${n} 張`);
 });
 let noteT;
 document.addEventListener('input',e=>{
   const t = e.target; if(!t.matches('.cnote')) return;
-  const k = t.closest('.conf').dataset.k, S = CONF[k] = CONF[k]||{}; S.note = t.value;
+  const k = t.closest('.conf').dataset.k; (CONF[k] = CONF[k]||{}).note = t.value;
   document.querySelectorAll(`.conf[data-k="${k}"] .cnote`).forEach(o=>{ if(o!==t) o.value = t.value; });
-  clearTimeout(noteT); noteT = setTimeout(()=>putConf(k),500);
+  clearTimeout(noteT); noteT = setTimeout(()=>{ FB.on ? FB.set(cpath(k,'note'), t.value) : putConf(k); },600);
 });
 document.addEventListener('toggle',e=>{
   const d = e.target; if(!d.classList || !d.classList.contains('cdet')) return;
