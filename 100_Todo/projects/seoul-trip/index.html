@@ -43,6 +43,15 @@ section{margin-bottom:34px}
 body.v-plan main > section:not(#plan){display:none}
 body:not(.v-plan) #plan{display:none}
 .ride-day{margin-top:18px}
+.wx-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.wx-d{text-align:center;border:2px solid var(--ink);border-radius:14px;padding:6px 2px 8px;background:var(--water-l)}
+.wx-d.rain{background:var(--water)} .wx-d.cold{background:#EEF4FA}
+.wx-d .dt{font-size:12px;color:var(--ink2)} .wx-d .dd{font-size:15px}
+.wx-d svg{width:40px;height:40px;display:block;margin:2px auto}
+.wx-d .hl{font-size:13px} .wx-d .hl b{font-weight:400;color:#B4533F} .wx-d .rp{font-size:12px;color:var(--ink2)}
+.wx-chart{margin-top:12px} .wx-chart svg{width:100%;height:auto;display:block}
+.wx-line{display:flex;align-items:center;gap:8px;margin-top:8px;padding:6px 10px;background:#fff;border:2px solid var(--ink);border-radius:12px;font-size:14px}
+.wx-line svg{width:34px;height:34px;flex:none}
 .ride-day h4.rd-h{font-size:17px;font-weight:400;margin-bottom:6px}
 .sec-h{display:flex;align-items:center;gap:10px;font-size:22px;margin:0 0 14px}
 .sec-h svg{width:42px;height:42px;flex:none}
@@ -242,6 +251,7 @@ footer{text-align:center;font-size:13px;color:var(--ink2);margin-top:10px}
   <a href="#home">首頁</a>
   <a href="#plan">每日行程</a>
   <a href="#flight">航班</a>
+  <a href="#weather">天氣</a>
   <a href="#todo">待辦</a>
   <a href="#hotel">住宿</a>
   <a href="#food">美食購物</a>
@@ -377,6 +387,20 @@ footer{text-align:center;font-size:13px;color:var(--ink2);margin-top:10px}
   </h2>
   <div class="days" id="days" role="tablist"></div>
   <div id="day-pane" class="day-pane"></div>
+</section>
+
+<!-- ===== 天氣 ===== -->
+<section id="weather">
+  <h2 class="sec-h">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><g class="float"><circle cx="18" cy="18" r="9" fill="#F6D27A" stroke="#3E3A39" stroke-width="3"/><path d="M16 38 h20 a7 7 0 0 0 0 -14 a9 9 0 0 0 -17 2 a6 6 0 0 0 -3 12z" fill="#fff" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/></g></svg>
+    首爾天氣
+  </h2>
+  <div class="card">
+    <div class="wx-grid" id="wx-grid"></div>
+    <div id="wx-chart" class="wx-chart"></div>
+    <div id="wx-tip" class="tip" style="margin-top:12px"></div>
+    <div id="wx-src" class="muted" style="margin-top:8px;font-size:12px"></div>
+  </div>
 </section>
 
 <!-- ===== 待辦 ===== -->
@@ -919,6 +943,83 @@ function dayRides(D){
   </div>`;
 }
 
+/* ---------- 天氣（Open-Meteo，免金鑰；打開網頁就更新，存一份給沒網路時看） ---------- */
+const WX_KEY='seoul2026_wx';
+let WX = JSON.parse(localStorage.getItem(WX_KEY)||'null');
+const wxKind = c => c==null?'na' : c===0?'sun' : c<=2?'part' : c===3?'cloud' : c<=48?'fog' : (c>=71&&c<=77)||c===85||c===86?'snow' : c>=95?'storm' : 'rain';
+const WX_NAME = {sun:'晴天',part:'晴時多雲',cloud:'陰天',fog:'有霧',rain:'下雨',snow:'下雪',storm:'雷雨',na:'還沒有預報'};
+function wxIcon(k){
+  const ink='#3E3A39', cl=(x,y,f='#fff')=>`<path d="M${x} ${y} h22 a7 7 0 0 0 0 -14 a9 9 0 0 0 -17 2 a6 6 0 0 0 -5 12z" fill="${f}" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>`;
+  const sun=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#F6D27A" stroke="${ink}" stroke-width="3"/>`;
+  const body = {
+    sun: sun(24,24,10)+[0,45,90,135,180,225,270,315].map(a=>{const r=a*Math.PI/180;return `<line x1="${24+15*Math.cos(r)}" y1="${24+15*Math.sin(r)}" x2="${24+20*Math.cos(r)}" y2="${24+20*Math.sin(r)}" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`}).join(''),
+    part: sun(17,17,8)+cl(12,38),
+    cloud: cl(10,32,'#E8E4E1')+cl(14,40),
+    fog: cl(12,28,'#E8E4E1')+`<path d="M8 36 h30 M12 42 h26" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`,
+    rain: cl(12,30,'#E8E4E1')+`<path d="M16 35 l-3 7 M25 35 l-3 7 M34 35 l-3 7" stroke="#4A90B8" stroke-width="3" stroke-linecap="round"/>`,
+    snow: cl(12,30,'#fff')+`<g fill="#fff" stroke="${ink}" stroke-width="2"><circle cx="16" cy="39" r="2.5"/><circle cx="25" cy="42" r="2.5"/><circle cx="34" cy="39" r="2.5"/></g>`,
+    storm: cl(12,30,'#E8E4E1')+`<path d="M25 33 l-5 7 h5 l-3 6" fill="none" stroke="#F2A497" stroke-width="3" stroke-linejoin="round"/>`,
+    na: cl(12,34,'#fff')+`<text x="26" y="30" text-anchor="middle" font-size="12" fill="${ink}">?</text>`
+  }[k];
+  return `<svg viewBox="0 0 48 48" aria-hidden="true">${body}</svg>`;
+}
+function wxDay(key){
+  if(!WX || !WX.daily) return null;
+  const i = WX.daily.time.indexOf(key); if(i<0 || WX.daily.temperature_2m_max[i]==null) return null;
+  const d = WX.daily;
+  return {code:d.weather_code[i], hi:Math.round(d.temperature_2m_max[i]), lo:Math.round(d.temperature_2m_min[i]),
+    feel:Math.round(d.apparent_temperature_min[i]), rain:d.precipitation_probability_max[i]??0};
+}
+function wxAdvice(w){
+  if(!w) return '';
+  const a=[];
+  if(w.rain>=60) a.push('很可能下雨，帶傘、穿防水的鞋');
+  else if(w.rain>=30) a.push('可能下雨，包包放折疊傘');
+  if(w.feel<=-5) a.push('體感很冷，發熱衣＋羽絨外套、圍巾手套');
+  else if(w.feel<=0) a.push('會冷，厚外套加圍巾');
+  else a.push('穿保暖外套就好');
+  return a.join('；');
+}
+function wxLine(key){
+  const w = wxDay(key);
+  if(!w) return `<div class="wx-line">${wxIcon('na')}<span>這天的天氣預報還沒出來，大約出發前一週會有</span></div>`;
+  return `<div class="wx-line">${wxIcon(wxKind(w.code))}<span>${WX_NAME[wxKind(w.code)]}・${w.lo}°～${w.hi}°（體感最低 ${w.feel}°）・降雨 ${w.rain}%<br><span class="muted">${wxAdvice(w)}</span></span></div>`;
+}
+function renderWx(){
+  const days = DAYS.map(D=>({D, w:wxDay(D.key)}));
+  document.getElementById('wx-grid').innerHTML = days.map(({D,w})=>{
+    const k = w?wxKind(w.code):'na';
+    return `<div class="wx-d ${w&&w.rain>=60?'rain':''}"><div class="dt">${D.w}</div><div class="dd">${D.d}</div>${wxIcon(k)}
+      <div class="hl">${w?`<b>${w.hi}°</b> / ${w.lo}°`:'—'}</div><div class="rp">${w?`☂ ${w.rain}%`:'未出'}</div></div>`;
+  }).join('');
+  const ok = days.filter(x=>x.w);
+  const chart = document.getElementById('wx-chart'), tip = document.getElementById('wx-tip'), src = document.getElementById('wx-src');
+  if(ok.length){
+    // 溫度範圍圖：每天一條從最低到最高的柱子，虛線是 0 度
+    const W=320,H=170,top=26,bot=26, lo=Math.min(-2,...ok.map(x=>x.w.lo))-1, hi=Math.max(2,...ok.map(x=>x.w.hi))+1;
+    const y=t=>top+(hi-t)/(hi-lo)*(H-top-bot), cw=W/5;
+    let g=`<line x1="4" x2="${W-4}" y1="${y(0)}" y2="${y(0)}" stroke="#7A7372" stroke-width="1.5" stroke-dasharray="4 4"/><text x="6" y="${y(0)-4}" font-size="11" fill="#7A7372">0°</text>`;
+    days.forEach(({D,w},i)=>{ const cx=cw*i+cw/2; if(!w) return;
+      g+=`<rect x="${cx-9}" y="${y(w.hi)}" width="18" height="${Math.max(4,y(w.lo)-y(w.hi))}" rx="9" fill="${w.lo<0?'#A8D3E6':'#F2A497'}" stroke="#3E3A39" stroke-width="2.5"/>
+          <text x="${cx}" y="${y(w.hi)-7}" text-anchor="middle" font-size="13" fill="#B4533F">${w.hi}°</text>
+          <text x="${cx}" y="${y(w.lo)+17}" text-anchor="middle" font-size="13" fill="#3E3A39">${w.lo}°</text>`; });
+    chart.innerHTML = `<div class="muted" style="font-size:13px;margin-bottom:2px">每天最低～最高溫（藍色＝會到 0 度以下）</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="12/15 到 12/19 首爾每日最低最高溫">${g}</svg>`;
+    const rainy = ok.filter(x=>x.w.rain>=60).map(x=>x.D.d), coldest = ok.reduce((a,b)=>b.w.feel<a.w.feel?b:a);
+    tip.innerHTML = `${rainy.length?`<b>${rainy.join('、')} 很可能下雨</b>，記得帶傘、穿防水的鞋。`:'這幾天降雨機率都不高。'}最冷是 ${coldest.D.d}，體感最低 ${coldest.w.feel}°，發熱衣、羽絨外套、圍巾手套都要帶。`;
+    tip.style.display='';
+  } else { chart.innerHTML=''; tip.innerHTML='預報大約出發前一週才會出來。首爾 12 月中通常白天 2～5°、晚上 -5～-2°，要帶羽絨外套。'; }
+  src.textContent = WX ? `預報來源 Open-Meteo，更新於 ${new Date(WX.at).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}，每次打開網頁自動更新` : '還沒抓到預報';
+}
+async function loadWx(){
+  try{
+    const u='https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.978&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_min,precipitation_probability_max&timezone=Asia%2FSeoul&start_date=2026-12-15&end_date=2026-12-19';
+    const r = await fetch(u); if(!r.ok) throw 0;
+    const j = await r.json(); if(!j.daily) throw 0;
+    WX = {daily:j.daily, at:Date.now()}; localStorage.setItem(WX_KEY, JSON.stringify(WX));
+  }catch{}
+  renderWx(); renderDay(curDay,false);
+}
+
 /* ---------- 首頁／每日行程 兩個畫面 ---------- */
 function route(hash, smooth){
   const plan = hash==='#plan';
@@ -946,6 +1047,7 @@ function renderDay(i, animate){
     <div class="card day-head" style="background:${D.color}">
       <span class="area" style="background:#fff">DAY ${i+1}・${D.area}</span>
       <h3>${D.title}</h3>
+      ${wxLine(D.key)}
     </div>
     <ul class="tl">${D.items.map(it=>`
       <li class="${it.must?'must':''}"><div class="item">
@@ -1026,7 +1128,8 @@ const io = new IntersectionObserver(es=>{
   }});
 },{rootMargin:'-40% 0px -55% 0px'});
 document.querySelectorAll('main section').forEach(s=>io.observe(s));
-if(location.hash==='#plan' || /^#(flight|todo|hotel|food|before|bag)$/.test(location.hash)) route(location.hash,false);
+renderWx(); loadWx();
+if(location.hash==='#plan' || /^#(flight|weather|todo|hotel|food|before|bag)$/.test(location.hash)) route(location.hash,false);
 
 renderLists();
 </script>
