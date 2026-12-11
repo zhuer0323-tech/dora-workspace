@@ -15,7 +15,11 @@ for i in $(seq 1 18); do
     sleep 10
 done
 
+# set -a：讓 dora.env 的變數變成環境變數，底下 python 的 os.environ 才讀得到 LINE_USER_ID
+# （2026-12-11 修：沒有 set -a 時推播內容是空的，LINE 一直沒收到，log 卻寫已推播）
+set -a
 source /Users/zhuer/Library/Scripts/dora.env
+set +a
 
 MSG=$(WS_SA_KEY="${WS_SA_KEY:-}" WS_DB_URL="${WS_DB_URL:-}" WS_ROOM="${WS_ROOM:-}" python3 << 'PYEOF'
 import base64, json, os, subprocess, sys, tempfile, time
@@ -120,6 +124,12 @@ curl -s -X POST https://api.line.me/v2/bot/message/push \
 msg = sys.stdin.read()
 print(json.dumps({"to": os.environ["LINE_USER_ID"],
                   "messages": [{"type": "text", "text": msg}]}, ensure_ascii=False))' <<< "$MSG")" \
-    > /dev/null
+    -o /tmp/dora-weekly-reminder-resp.txt -w '%{http_code}' > /tmp/dora-weekly-reminder-code.txt
 
-echo "$(date '+%F %T') 廣告回報提醒已推播"
+CODE=$(cat /tmp/dora-weekly-reminder-code.txt)
+if [ "$CODE" = "200" ]; then
+    echo "$(date '+%F %T') 廣告回報提醒已推播"
+else
+    echo "$(date '+%F %T') 推播失敗 HTTP $CODE：$(cat /tmp/dora-weekly-reminder-resp.txt)"
+    exit 1
+fi

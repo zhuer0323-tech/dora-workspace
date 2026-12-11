@@ -191,7 +191,10 @@ Node.js 透過 nvm 安裝，路徑：`/Users/angela/.nvm/versions/node/v24.15.0/
 
 ### /morning skill（AI 版早報，需在 Claude 內觸發）
 - 唯一的 AI 早報入口（舊的 `.claude/commands/morning.md` 已於 2026-07-06 併入此 skill）
-- 讀取 Notion 計畫資料庫今日待辦 + 專案管理進行中專案 + 本地 plans/daily log
+- **2026-12-11 起改讀工作台**（原本讀 Notion，但任務早就不排在 Notion 了）：
+  跑 `scripts/dora-ws-today.py`（唯讀，沿用 `dora-ws-clients.py` 的連線）列拖到的／今天／進行中／三天內到期、
+  走期內客戶、今天要回報的客戶，再加本地 plans/daily log；推播路徑也從舊機 `/Users/angela` 改成現在的
+- 同日把 `000_Agent/skills/skill-creator`（5 月裝的原版、沒改過）丟垃圾桶，跟內建的 `anthropic-skills:skill-creator` 重複
 - 產出個人化早報並推播到 LINE
 
 ### 廣告回報推播
@@ -205,6 +208,15 @@ Node.js 透過 nvm 安裝，路徑：`/Users/angela/.nvm/versions/node/v24.15.0/
   2026-08-19 前存的是布林 `true`＝週三，程式自動相容）。
   **只推今天要回報的那幾家**，今天沒有就不推；訊息裡會帶當期走期
 - **憑證**：沿用 `dora.env` 的 `WS_*` 與 LINE token；腳本必須放 `~/Library/Scripts/`（TCC）
+- ⚠️ **2026-12-11 才發現一直沒送到**：`source dora.env` 沒加 `set -a`，python 讀不到 `LINE_USER_ID`，
+  推播內容是空的，log 卻照寫「已推播」（至少 12/9、12/11 兩次）。已加 `set -a`，並改成看 LINE 回 200 才寫已推播。
+  測試可改打 `v2/bot/message/validate/push`（只驗證不送出）。舊版 `.bak-20261211`
+- ⚠️ **同日修好廣告快結束提醒**（`dora-campaign-end-checker.sh`）：帳戶時區是台灣，結束時間帶 `+0800`，
+  原本只會解析 `+0000`，其他全部安靜跳過，所以天天說「沒有快結束的」。改用 `strptime(..., '%z')`，
+  修完試跑抓到 7 個三天內結束的活動。舊版 `.bak-20261211`。
+  **但她說不用提醒，同日停掉排程**：plist 改名成 `com.dora.campaign-end-checker.plist.disabled`（沒刪），
+  要恢復就改回原名再 `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.dora.campaign-end-checker.plist`
+- **股價與定期定額不會推 LINE**：Worker 只把價格與定期定額寫進理財規劃網頁，要到網頁看
 
 ### 廣告日報（2026-08-23 大改版）
 每天 9:00（昨日）與 17:00（今日截至目前）推的紫色卡片。

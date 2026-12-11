@@ -112,10 +112,12 @@ for acc_id, acc_name in AD_ACCOUNTS:
             stop = c.get("stop_time")
             if not stop:
                 continue
-            # 解析日期（格式：2025-07-04T00:00:00+0000）
+            # 解析日期（格式：2026-12-11T23:59:00+0800，帳戶時區是台灣）
+            # 2026-12-11 修：原本只處理 +0000，遇到 +0800 解析失敗就安靜跳過，所以一直說沒有快結束的
             try:
-                stop_dt = datetime.fromisoformat(stop.replace("+0000", "+00:00"))
+                stop_dt = datetime.strptime(stop, "%Y-%m-%dT%H:%M:%S%z")
             except ValueError:
+                print(f"Warning: 看不懂結束時間 {stop}（{c.get('name')}）", file=sys.stderr)
                 continue
             if now <= stop_dt <= deadline:
                 days_left = (stop_dt - now).days
