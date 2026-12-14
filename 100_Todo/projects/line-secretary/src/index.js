@@ -88,8 +88,13 @@ async function handleEvent(ev, env){
     catch (err) { console.log('記群組失敗：', err && err.message); }
     return;
   }
+  // 群組裡有人講話：只記下這個人的 userId 與名稱（推播時要 @ 他才查得到），不回話、不排任務
+  if (ev.type === 'message' && ev.source?.type === 'group' && ev.source.groupId && ev.source.userId){
+    await rememberGroupMember(ev.source.groupId, ev.source.userId, env);
+    return;
+  }
   if (ev.type !== 'message' || ev.message?.type !== 'text') return;
-  if (ev.source?.type !== 'user') return;                // 群組裡講話一律不理，免得被當成排任務
+  if (ev.source?.type !== 'user') return;                // 其他非一對一的訊息一律不理
   if (ev.source?.userId !== env.LINE_USER_ID) return;   // 不是朱兒本人，完全不理
 
   const text = String(ev.message.text || '').trim();
@@ -232,4 +237,19 @@ async function lineReply(replyToken, text, env){
     body: JSON.stringify({ replyToken, messages: [{ type: 'text', text }] })
   });
   if (!r.ok) console.log('回覆失敗', r.status, await r.text());
+}
+
+/* 記群組成員：lineGroups/{groupId}/members/{userId} = { name, at }。
+   群組成員名單 API 只開放認證帳號，所以靠對方在群組講過話才知道他的 userId */
+async function rememberGroupMember(groupId, userId, env){
+  try {
+    let name = '';
+    const r = await fetch(`https://api.line.me/v2/bot/group/${groupId}/member/${userId}`, {
+      headers: { Authorization: `Bearer ${env.LINE_ACCESS_TOKEN}` }
+    });
+    if (r.ok) name = (await r.json()).displayName || '';
+    await makeDb(env).put(`lineGroups/${groupId}/members/${userId}`, { name, at: Date.now() });
+  } catch (err) {
+    console.log('記群組成員失敗：', err && err.message);
+  }
 }
