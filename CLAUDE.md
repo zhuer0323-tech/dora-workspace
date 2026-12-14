@@ -157,7 +157,8 @@ Node.js 透過 nvm 安裝，路徑：`/Users/angela/.nvm/versions/node/v24.15.0/
 - **憑證**：`LINE_PUSH_TOKEN`、`LINE_USER_ID` 存於 `~/.claude/settings.json` env 區塊
 - **推播方式**：內容寫入 `/tmp/dora_*.txt` → 執行共用腳本 `scripts/dora-line-push.sh <文字檔>`（morning 與廣告回報 skill 均使用；改 token 或格式只改這一處）
 - **推進群組**（2026-12-14 加）：`dora-line-push.sh <文字檔> <群組編號>`。機器人被邀進群組時，LINE 小秘書會把群組編號記在工作台雲端 `ws_k7m2q9xr4t/lineGroups/{groupId}`（**編號不寫進這個公開倉庫**），
-  群組名稱用 `GET /v2/bot/group/{id}/summary` 查。已加入：「能言能武能賺錢」。在群組裡講話機器人一律不理。
+  群組名稱用 `GET /v2/bot/group/{id}/summary` 查。已加入：「能言能武能賺錢」。在群組裡講話機器人一律不回，只記講話者的 userId 與 LINE 名稱（`lineGroups/{groupId}/members/{userId}`，成員名單 API 要認證帳號才能用，所以靠對方講過話）。
+  第三個參數給 userId 就在最前面 @ 對方（textV2 官方標記，藍字、會通知）。**推 LINE 前先跳勾選框問推給誰（我自己／能言能武能賺錢群組），推群組 @ Connie**
   要先在 LINE 官方帳號後台把「加入群組或多人聊天室」改成接受邀請，邀請才會成功；邀錯時機（程式沒記到）就移出再邀一次
 
 ### 8:30 自動早報（週一～週五）
