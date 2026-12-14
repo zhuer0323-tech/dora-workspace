@@ -81,7 +81,15 @@ async function validSignature(raw, sig, secret){
 }
 
 async function handleEvent(ev, env){
+  // 被邀進群組：記下群組編號（lineGroups/{groupId}），之後才能把會議摘要推進群組。不回話
+  if (ev.type === 'join' && ev.source?.type === 'group' && ev.source.groupId){
+    console.log('joined group', ev.source.groupId);
+    try { await makeDb(env).put(`lineGroups/${ev.source.groupId}`, { at: Date.now() }); }
+    catch (err) { console.log('記群組失敗：', err && err.message); }
+    return;
+  }
   if (ev.type !== 'message' || ev.message?.type !== 'text') return;
+  if (ev.source?.type !== 'user') return;                // 群組裡講話一律不理，免得被當成排任務
   if (ev.source?.userId !== env.LINE_USER_ID) return;   // 不是朱兒本人，完全不理
 
   const text = String(ev.message.text || '').trim();

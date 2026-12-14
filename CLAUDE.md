@@ -156,6 +156,9 @@ Node.js 透過 nvm 安裝，路徑：`/Users/angela/.nvm/versions/node/v24.15.0/
 - **用途**：從 Claude 推播訊息到朱兒的 LINE
 - **憑證**：`LINE_PUSH_TOKEN`、`LINE_USER_ID` 存於 `~/.claude/settings.json` env 區塊
 - **推播方式**：內容寫入 `/tmp/dora_*.txt` → 執行共用腳本 `scripts/dora-line-push.sh <文字檔>`（morning 與廣告回報 skill 均使用；改 token 或格式只改這一處）
+- **推進群組**（2026-12-14 加）：`dora-line-push.sh <文字檔> <群組編號>`。機器人被邀進群組時，LINE 小秘書會把群組編號記在工作台雲端 `ws_k7m2q9xr4t/lineGroups/{groupId}`（**編號不寫進這個公開倉庫**），
+  群組名稱用 `GET /v2/bot/group/{id}/summary` 查。已加入：「能言能武能賺錢」。在群組裡講話機器人一律不理。
+  要先在 LINE 官方帳號後台把「加入群組或多人聊天室」改成接受邀請，邀請才會成功；邀錯時機（程式沒記到）就移出再邀一次
 
 ### 8:30 自動早報（週一～週五）
 - **腳本**：`~/Library/Scripts/dora-morning-briefing.sh`
