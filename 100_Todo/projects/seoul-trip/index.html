@@ -360,7 +360,7 @@ footer{text-align:center;font-size:13px;color:var(--ink2);margin-top:10px}
     <div class="arr-h"><span class="arr-badge" id="arr-badge">提醒</span><h3>韓國電子入境卡 e-Arrival Card</h3></div>
     <div class="arr-when" id="arr-when"></div>
     <ul class="arr-list">
-      <li><b>開放時間</b>：抵達前 72 小時內才能填，最早 <b>12/12（六）21:40 首爾時間</b>（台灣 20:40）</li>
+      <li><b>開放時間</b>：抵達前 72 小時內才能填，最早 <b>12/12（六）22:10 首爾時間</b>（台灣 21:10）</li>
       <li><b>建議</b>：12/13（日）或 12/14（一）晚上填好，兩個人都要各填一份</li>
       <li><b>要準備</b>：護照、去程班機號碼 <b>TW670</b>、韓國住址</li>
       <li><b>官方網站免費</b>，看到要收費的代辦網站不要填</li>
@@ -383,8 +383,8 @@ footer{text-align:center;font-size:13px;color:var(--ink2);margin-top:10px}
       <span class="lbl">去程 12/15（二）</span>
       <div class="ap"><b>RMQ</b><span class="time">18:30 起飛</span><span>台中國際機場</span></div>
       <svg class="fly" viewBox="0 0 84 24" aria-hidden="true"><line x1="4" y1="12" x2="70" y2="12" stroke="#3E3A39" stroke-width="3" stroke-dasharray="5 5" stroke-linecap="round"/><path d="M66 5 L80 12 L66 19" fill="none" stroke="#3E3A39" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <div class="ap"><b>ICN</b><span class="time">21:40 抵達</span><span>仁川 第 1 航廈</span></div>
-      <div class="f-note"><b>德威航空 TW670</b>（時間為當地時間，首爾比台灣快 1 小時）。入境、領行李約 75 分鐘，22:55 用 Uber 叫車到飯店（深夜約 60–70 分鐘）。</div>
+      <div class="ap"><b>ICN</b><span class="time">22:10 抵達</span><span>仁川 第 1 航廈</span></div>
+      <div class="f-note"><b>德威航空 TW670</b>（時間為當地時間，首爾比台灣快 1 小時）。落地後入境、領行李，搭已預訂的 Booking.com 機場計程車到飯店（深夜約 60–70 分鐘，司機等到抵達後 45 分鐘）。</div>
     </div>
     <div class="card flight back">
       <span class="lbl">回程 12/19（六）</span>
@@ -509,7 +509,7 @@ footer{text-align:center;font-size:13px;color:var(--ink2);margin-top:10px}
       <dt>地址</dt><dd>서울 중구 충무로 7<br><span class="muted">7 Chungmu-ro, Jung-gu, Seoul</span></dd>
       <dt>地鐵</dt><dd>忠武路站（3 號線、4 號線）</dd>
       <dt>明洞</dt><dd>步行約 10～15 分鐘</dd>
-      <dt>入住</dt><dd>12/15 約 23:30 到，晚到通知已寄出</dd>
+      <dt>入住</dt><dd>12/15 約 00:00 前後到，晚到通知已寄出</dd>
       <dt>退房</dt><dd>12/19 08:30–09:00</dd>
     </dl>
     <div class="btns">
@@ -607,10 +607,10 @@ const DAYS = [
   tip:'當天不排逛街。機場計程車已預訂，司機會等到航班抵達後 45 分鐘；確認碼和聯絡方式在下面「預約資訊」（同步後才看得到）。',
   items:[
    {t:'18:30',n:'台中機場起飛（德威航空 TW670）',tags:[['air','飛機']],more:['台灣時間 18:30，首爾時間 19:30']},
-   {t:'21:40',n:'抵達仁川機場第 1 航廈',tags:[['air','飛機']],more:['等行李時先連機場 Wi-Fi，用 WhatsApp 聯絡司機（號碼在預約資訊）']},
-   {t:'22:10',n:'Booking.com 免費機場計程車',must:true,conf:{k:'taxi',pend:'待確認',done:'已預訂',def:true},tags:[['taxi','機場計程車・到飯店 約 60–70 分鐘']],
+   {t:'22:10',n:'抵達仁川機場第 1 航廈',tags:[['air','飛機']],more:['等行李時先連機場 Wi-Fi，用 WhatsApp 聯絡司機（號碼在預約資訊）']},
+   {t:'入境領完行李',n:'Booking.com 免費機場計程車',must:true,conf:{k:'taxi',pend:'待確認',done:'已預訂',def:true},tags:[['taxi','機場計程車・到飯店 約 60–70 分鐘']],
     more:['已加入航班追蹤，司機等候到航班抵達後 45 分鐘','<b>A–C 到達區</b>：從 3 號出口出站，穿過兩條斑馬線到綠色 A6 路','<b>D–F 到達區</b>：從 12 號出口出站，穿過兩條斑馬線到白色 H5 出口','找手拿名牌的代表人員']},
-   {t:'約 23:30',n:'抵達 G3 Hotel Chungmuro 入住',tags:[['walk','晚到通知已寄出']],
+   {t:'約 00:00',n:'抵達 G3 Hotel Chungmuro 入住',tags:[['walk','晚到通知已寄出']],
     more:['飯店附近找還開著的宵夜店，或便利商店：泡麵、飯糰、熱食、香蕉牛奶']},
    {t:'凌晨',n:'回飯店休息'}
   ]},
@@ -1052,7 +1052,7 @@ document.addEventListener('toggle',e=>{
 
 /* ---------- 每天的 Uber 車程與下車點（只顯示選到的那天） ---------- */
 const RIDES = {
- '12/15':[['22:10','仁川機場 T1 → G3 飯店（已預訂計程車）','60–70 分']],
+ '12/15':[['約 22:50','仁川機場 T1 → G3 飯店（已預訂計程車）','60–70 分']],
  '12/16':[['10:35','G3 飯店 → 鐘路三街 YEIJAK','10–15 分'],['13:00','鐘路 → 弘大 AK PLAZA','25–35 分'],['夜','弘大 TOUCH FIVE → G3 飯店','30–40 分']],
  '12/17':[['10:20','G3 飯店 → 聖水','25–35 分'],['傍晚','聖水 → 明洞 ONA','35–50 分']],
  '12/18':[['10:00','G3 飯店 → COEX','30–40 分'],['13:20','COEX → 清潭 RERA','10–15 分'],['約 17:15','清潭 → 東大門 DDP','35–50 分'],['19:00','DDP → 明洞','15–20 分']],
@@ -1235,8 +1235,8 @@ const startIdx = Math.max(0, DAYS.findIndex(D=>D.key===todayKey));
 renderDay(startIdx, false);
 renderConfList();
 
-/* ---------- 倒數（台中 12/15 18:30 起飛；入境卡看首爾 21:40 抵達） ---------- */
-const DEPART = Date.parse('2026-12-15T18:30:00+08:00'), ARRIVE = Date.parse('2026-12-15T21:40:00+09:00'), END = Date.parse('2026-12-19T14:25:00+09:00');
+/* ---------- 倒數（台中 12/15 18:30 起飛；入境卡看首爾 22:10 抵達） ---------- */
+const DEPART = Date.parse('2026-12-15T18:30:00+08:00'), ARRIVE = Date.parse('2026-12-15T22:10:00+09:00'), END = Date.parse('2026-12-19T14:25:00+09:00');
 function tick(){
   const now = Date.now(), msg = document.getElementById('count-msg'), box = document.getElementById('count');
   if(now < DEPART){
