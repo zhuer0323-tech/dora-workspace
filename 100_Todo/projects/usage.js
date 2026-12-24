@@ -18,6 +18,7 @@ const EST_MIN_PCT = 5;          // 額度 % 低於這個就不推估（分母太
 let raw = null;                 // Firebase 原始資料 {machines:{...}}
 let range = 7;                  // 分頁表格的統計區間（天）
 let typeFilter = '';            // 分頁的每次工作清單篩選
+const openFold = new Set();     // 分頁裡點開的收合區（重畫時保持打開）
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -97,13 +98,16 @@ function quota(limits){
 }
 
 /* ---------- 圖表（純 SVG） ---------- */
+// 分頁的折線圖照螢幕寬度畫，字才不會被放大或縮小（分頁沒打開時量不到寬度，用視窗寬推）
+const chartW = () => innerWidth < 760 ? Math.max(300, innerWidth - 64) : Math.min(1040, innerWidth - 300);
+const heroVal = n => fmt(n).replace(/ (萬|億)$/, '<small>$1</small>');
 function niceMax(v){
   if (v <= 0) return 1;
   const p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p;
   return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p;
 }
-function lineChart(pts, h){
-  const W = 560, H = h, L = 44, R = 14, T = 16, B = 30;
+function lineChart(pts, h, w){
+  const W = w || 560, H = h, L = 44, R = 14, T = 16, B = 30;
   const max = niceMax(Math.max(...pts.map(p => p.v || 0)));
   const x = i => L + i * (W - L - R) / (pts.length - 1);
   const y = v => T + (1 - v / max) * (H - T - B);
@@ -118,30 +122,28 @@ function lineChart(pts, h){
   return `<svg class="ug-line" viewBox="0 0 ${W} ${H}" role="img" aria-label="本週每天 token">
     ${grid}<path d="${area}" class="ug-area"/><polyline points="${line}" class="ug-stroke"/>${dots}${peakLbl}${xl}</svg>`;
 }
-function donut(by, size){
-  const t = total(by), r = 38, C = 2 * Math.PI * r;
-  let acc = 0;
-  const segs = t ? TYPES.filter(k => fresh(by[k])).map(k => {
-    const f = fresh(by[k]) / t, len = f * C;
-    const el = `<circle r="${r}" cx="50" cy="50" fill="none" stroke="${COLOR[k]}" stroke-width="16"
-      stroke-dasharray="${len.toFixed(2)} ${(C-len).toFixed(2)}" stroke-dashoffset="${(-acc).toFixed(2)}" transform="rotate(-90 50 50)"><title>${k}：${fmt(fresh(by[k]))}（${Math.round(f*100)}%）</title></circle>`;
-    acc += len; return el;
-  }).join('') : '';
-  return `<svg class="ug-donut" viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="本週依類型分佈">
-    <circle r="${r}" cx="50" cy="50" fill="none" stroke="var(--pink-xl)" stroke-width="16"/>${segs}
-    <text x="50" y="47" text-anchor="middle" class="ug-dc1">本週</text><text x="50" y="62" text-anchor="middle" class="ug-dc2">${fmt(t)}</text></svg>`;
-}
-function legend(by){
-  const t = total(by) || 1;
-  const rows = TYPES.filter(k => fresh(by[k])).sort((a,b) => fresh(by[b]) - fresh(by[a]));
-  return `<div class="ug-leg">${rows.map(k => `<div><b style="background:${COLOR[k]}"></b><span>${k}</span><em>${Math.round(fresh(by[k])/t*100)}%</em></div>`).join('') || '<div class="tiny">本週還沒有紀錄</div>'}</div>`;
+/* 本週排行：依合計 token 由多到少，沒用到的類型不列；limit＝只列前幾名 */
+function rank(by, limit){
+  const t = total(by);
+  const rows = TYPES.filter(k => fresh(by[k])).sort((a, b) => fresh(by[b]) - fresh(by[a])).slice(0, limit || TYPES.length);
+  if (!rows.length) return '<div class="ug-rank"><div class="tiny">本週還沒有紀錄</div></div>';
+  const top = fresh(by[rows[0]]);
+  return `<ol class="ug-rank">${rows.map((k, i) => { const v = fresh(by[k]); return `
+    <li><span class="ug-rk">${i + 1}</span>
+      <div class="ug-rb"><div class="ug-rt"><b class="ug-dot" style="background:${COLOR[k]}"></b><span class="ug-rn">${k}</span><em>${fmt(v)}</em><i>${Math.round(v / t * 100)}%</i></div>
+        <div class="ug-rbar"><span style="width:${(v / top * 100).toFixed(1)}%;background:${COLOR[k]}"></span></div></div></li>`; }).join('')}</ol>`;
 }
 const stamp = u => u ? `更新：${u.slice(5,10).replace('-','/')} ${u.slice(11,16)}` : '';
 
 /* 三張數字卡（小卡、分頁共用） */
-function kpis(ws, q){
+function kpis(ws, q, big){
   const qv = !q ? '—' : q.expired ? '—' : `${q.pct % 1 ? q.pct.toFixed(1) : q.pct}%`;
   const qs = !q ? '等狀態列刷新一次' : q.expired ? '已重置，等下次更新' : `${when(q.reset)} 重置${q.five ? `｜5 小時 ${Math.round(q.five.pct)}%` : ''}`;
+  if (big) return `<div class="ug-hero">
+    <div><div class="ug-hl">今日 token</div><div class="ug-hv">${heroVal(ws.today)}</div></div>
+    <div><div class="ug-hl">本週 token</div><div class="ug-hv">${heroVal(ws.week)}</div></div>
+    <div><div class="ug-hl">本週額度已用</div><div class="ug-hv">${qv}</div></div>
+  </div>`;
   return `<div class="ug-kpis">
     <div class="ug-kpi"><div class="tiny">今日 token</div><div class="ug-big">${fmt(ws.today)}</div></div>
     <div class="ug-kpi"><div class="tiny">本週 token（週一起）</div><div class="ug-big">${fmt(ws.week)}</div></div>
@@ -165,7 +167,7 @@ function renderMini(){
   el.innerHTML = `<div class="ug-mini">
       ${kpis(ws, q)}
       <div class="ug-mchart">${lineChart(ws.pts, 120)}</div>
-      <div class="ug-mpie">${donut(ws.by, 92)}${legend(ws.by)}</div>
+      <div class="ug-mrank"><div class="tiny ug-rh">本週排行</div>${rank(ws.by, 3)}</div>
     </div>
     <div class="ug-foot"><span class="tiny">${stamp(updated)}</span><a href="#" data-usage-open>看細項 ›</a></div>`;
 }
@@ -173,7 +175,7 @@ function renderMini(){
 /* ---------- 分頁 ---------- */
 function renderPage(){
   const el = $('#usageBody'); if (!el) return;
-  if (!raw){ el.innerHTML = `<div class="card"><div class="tiny">還沒有資料。Mac 上的同步程式（dora-claude-usage.py）跑過一次就會出現，之後每小時自動更新。</div></div>` + help(); return; }
+  if (!raw){ el.innerHTML = `<div class="card"><div class="tiny">還沒有資料。Mac 上的同步程式（dora-claude-usage.py）跑過一次就會出現，之後每小時自動更新。</div></div><div class="card">${help()}</div>`; return; }
   const { days, sessions, updated, limits, machines } = merged();
   const ws = weekStats(days), q = quota(limits);
   const today = new Date(), td = ymd(today);
@@ -181,40 +183,42 @@ function renderPage(){
   const by = sumRange(days, from, td);
   const list = sessions.filter(r => (r.l || r.d) >= from && (!typeFilter || r.k === typeFilter));
 
+  const fold = (id, title, body) => `<details class="card ug-fold" data-fold="${id}"${openFold.has(id) ? ' open' : ''}><summary>${title}</summary><div class="ug-fb">${body}</div></details>`;
+  const fiveTxt = q && q.five ? `5 小時窗已用 ${Math.round(q.five.pct)}%（${when(q.five.resets_at)} 重置）` : '5 小時窗：目前沒有資料';
+  const resetTxt = q && !q.expired ? `7 日窗 ${when(q.reset)} 重置。` : '';
+
   el.innerHTML = `
-    <div class="card">${kpis(ws, q)}${estimate(q)}</div>
+    <div class="card ug-herocard">${kpis(ws, q, true)}<div class="tiny">本週從週一算起；token＝輸入＋輸出＋快取寫入。${stamp(updated)}</div></div>
 
-    <div class="ug-charts">
-      <div class="card"><h2>📈 本週每天 token <span class="en">週一～週日</span></h2>${lineChart(ws.pts, 200)}</div>
-      <div class="card"><h2>🍩 本週依類型 <span class="en">BY TYPE</span></h2><div class="ug-pie">${donut(ws.by, 150)}${legend(ws.by)}</div></div>
-    </div>
+    <div class="card"><h2>🏆 本週最耗 token 的工作 <span class="en">排行</span></h2>${rank(ws.by)}</div>
 
-    <div class="card">
-      <h2>📊 各類工作用量 <span class="spacer"></span>
-        <span class="ug-seg">${[7,30].map(n => `<button data-usage-range="${n}" class="${n===range?'on':''}">近 ${n} 天</button>`).join('')}</span></h2>
+    <div class="card"><h2>📈 本週每天 token <span class="en">週一～週日</span></h2>${lineChart(ws.pts, innerWidth < 760 ? 190 : 240, chartW())}</div>
+
+    ${fold('quota', '額度推估與 5 小時窗', `${estimate(q)}<p class="tiny">${resetTxt}${fiveTxt}</p>`)}
+
+    ${fold('table', '各類工作細項（輸入、輸出、快取）', `
+      <div class="ug-segrow"><span class="ug-seg">${[7,30].map(n => `<button data-usage-range="${n}" class="${n===range?'on':''}">近 ${n} 天</button>`).join('')}</span></div>
       <table class="ug-tbl"><thead><tr><th>類型</th><th>次數</th><th>輸入</th><th>輸出</th><th>快取寫入</th><th>合計</th><th class="ug-dim">快取讀取</th></tr></thead><tbody>
       ${TYPES.map(k => { const v = by[k]; return `<tr data-usage-type="${k}" class="${typeFilter===k?'on':''}">
         <td><b class="ug-dot" style="background:${COLOR[k]}"></b>${k}</td><td>${v.n}</td><td>${fmt(v.i)}</td><td>${fmt(v.o)}</td><td>${fmt(v.cw)}</td><td><b>${fmt(fresh(v))}</b></td><td class="ug-dim">${fmt(v.cr)}</td></tr>`; }).join('')}
       </tbody></table>
-      <div class="tiny">「合計」＝輸入＋輸出＋快取寫入。點一列可以只看那一類的工作。次數＝這段時間有用到的工作次數。</div>
-    </div>
+      <div class="tiny">「合計」＝輸入＋輸出＋快取寫入。點一列，下面「每次工作」就只看那一類。次數＝這段時間有用到的工作次數。</div>`)}
 
-    <div class="card">
-      <h2>🧾 每次工作 <span class="en">${typeFilter ? esc(typeFilter) + '・' : ''}近 ${range} 天 ${list.length} 次</span><span class="spacer"></span>
-        ${typeFilter ? `<button class="btn sm" data-usage-type="">看全部</button>` : ''}</h2>
+    ${fold('list', `每次工作清單（近 ${range} 天 ${list.length} 次${typeFilter ? '・' + esc(typeFilter) : ''}）`, `
+      ${typeFilter ? `<button class="btn sm" data-usage-type="">看全部</button>` : ''}
       <div class="ug-list">${list.length ? list.slice(0, 200).map(r => `
         <div class="ug-row">
           <div class="ug-when">${md(r.d)}${r.l && r.l !== r.d ? '–' + md(r.l) : ''}</div>
           <div class="ug-title"><span class="ug-tag" style="background:${COLOR[r.k] || COLOR['其他']}">${esc(r.k)}</span>${esc(r.t)}</div>
           <div class="ug-num"><b>${fmt(fresh(r))}</b><span class="tiny">輸入 ${fmt(r.i)}・輸出 ${fmt(r.o)}・讀取 ${fmt(r.cr)}</span></div>
         </div>`).join('') : '<div class="tiny">這段時間沒有這類工作</div>'}</div>
-      <div class="tiny">一次工作 = 一個 Claude Code 對話；同一個對話開好幾天，數字是整個對話的總和。${machines > 1 ? `（${machines} 台電腦合計）` : ''}${stamp(updated) ? '｜' + stamp(updated) : ''}</div>
-    </div>
-    ${help()}`;
+      <div class="tiny">一次工作 = 一個 Claude Code 對話；同一個對話開好幾天，數字是整個對話的總和。${machines > 1 ? `（${machines} 台電腦合計）` : ''}</div>`)}
+
+    ${fold('help', '💡 這些數字怎麼看', help())}`;
 }
 
 function help(){
-  return `<div class="card ug-help"><h2>💡 這些數字怎麼看</h2>
+  return `<div class="ug-help">
     <p><b>Token</b>：Claude 讀和寫的文字單位，大約一個中文字算 1～2 個 token。</p>
     <p><b>今日／本週 token</b>：輸入＋輸出＋快取寫入的合計。本週從週一算起。</p>
     <p><b>輸入</b>：你這次打的字、貼的檔案，加上 Claude 為了做事讀進來的新內容。</p>
@@ -238,6 +242,12 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-usage-type]');
   if (t && t.closest('#p-usage')){ const k = t.dataset.usageType; typeFilter = (typeFilter === k) ? '' : k; renderPage(); }
 });
+
+let _rz; addEventListener('resize', () => { clearTimeout(_rz); _rz = setTimeout(renderPage, 200); });
+document.addEventListener('toggle', e => {
+  const d = e.target; if (!d.matches || !d.matches('details[data-fold]')) return;
+  d.open ? openFold.add(d.dataset.fold) : openFold.delete(d.dataset.fold);
+}, true);
 
 /* ---------- 資料 ---------- */
 try { raw = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch { raw = null; }

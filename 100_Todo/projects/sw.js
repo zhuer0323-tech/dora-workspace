@@ -3,7 +3,7 @@
    這個順序很重要 —— 反過來（快取優先）會讓你改完版還一直看到舊畫面。
    資料本身走 Firebase 與 localStorage，不經過這裡。 */
 
-const CACHE = 'dora-workspace-v5';   // 2026-12-24 AI 用量第二版（額度 %、圖表）
+const CACHE = 'dora-workspace-v6';   // 2026-12-24 AI 用量：排行榜、版面重排
 const SHELL = [
   './',
   './index.html',
