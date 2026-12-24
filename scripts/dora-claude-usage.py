@@ -12,6 +12,8 @@
 用法：
     python3 dora-claude-usage.py           # 讀紀錄＋寫進工作台
     python3 dora-claude-usage.py --dry     # 只在終端機印結果，不寫工作台
+額度 %：statusline 每次刷新把 rate_limits 存到 ~/.claude/dora-rate-limits.json，這裡讀來一起寫上去，
+        另外算 7 日窗（重置時間往回 7 天）內這台電腦用了多少 token，網頁拿來推估週額度。
 設定沿用 ~/Library/Scripts/dora.env（WS_SA_KEY / WS_DB_URL / WS_ROOM），簽章交給系統 openssl。
 系統 python3 是 3.9，不裝任何套件。
 """
@@ -22,6 +24,8 @@ from urllib.request import Request, urlopen
 
 ENV = os.path.expanduser('~/Library/Scripts/dora.env')
 LOG_ROOT = os.path.expanduser('~/.claude/projects')
+RATE = os.path.expanduser('~/.claude/dora-rate-limits.json')
+WIN = {'start': None, 'tokens': 0}   # 7 日窗內的 token（輸入＋快取寫入＋輸出）
 KEEP_DAYS = 120        # 每日加總留多久
 KEEP_SESSIONS = 400    # 每次工作明細最多留幾筆（最新的）
 TITLE_LEN = 30
@@ -88,6 +92,30 @@ def local_day(ts):
         return None
     epoch = (t - datetime(1970, 1, 1)).total_seconds()
     return time.strftime('%Y-%m-%d', time.localtime(epoch))
+
+
+def ts_epoch(ts):
+    try:
+        t = datetime.strptime(ts[:19], '%Y-%m-%dT%H:%M:%S')
+    except (TypeError, ValueError):
+        return None
+    return (t - datetime(1970, 1, 1)).total_seconds()
+
+
+def read_limits():
+    """statusline 存的額度 → {saved_at, seven_day:{pct, resets_at}, five_hour:{...}}；沒有就回 None"""
+    try:
+        with open(RATE) as f:
+            j = json.load(f)
+    except (OSError, ValueError):
+        return None
+    rl = j.get('rate_limits') or {}
+    out = {'saved_at': int(j.get('saved_at') or 0)}
+    for k in ('seven_day', 'five_hour'):
+        v = rl.get(k) or {}
+        if v.get('used_percentage') is not None:
+            out[k] = {'pct': round(float(v['used_percentage']), 1), 'resets_at': int(float(v.get('resets_at') or 0))}
+    return out if len(out) > 1 else None
 
 
 def prompt_text(msg):
@@ -179,6 +207,8 @@ def scan():
                     seen[key] = {'u': cur, 'day': day}
                     if msg.get('model') and not msg['model'].startswith('<'):
                         s['model'][msg['model']] = s['model'].get(msg['model'], 0) + 1
+                if WIN['start'] and (ts_epoch(ts) or 0) >= WIN['start']:
+                    WIN['tokens'] += delta['i'] + delta['o'] + delta['cw']
                 if not day:
                     continue
                 d = s['days'].setdefault(day, {'i': 0, 'o': 0, 'cw': 0, 'cr': 0})
@@ -228,7 +258,14 @@ def main():
     dry = '--dry' in sys.argv
     if not os.path.isdir(LOG_ROOT):
         sys.exit(f'找不到 Claude Code 紀錄資料夾：{LOG_ROOT}')
+    limits = read_limits()
+    if limits and limits.get('seven_day', {}).get('resets_at'):
+        WIN['start'] = limits['seven_day']['resets_at'] - 7 * 86400
     data = build(scan())
+    if limits:
+        if WIN['start']:
+            limits['win7'] = {'start': int(WIN['start']), 'tokens': WIN['tokens']}
+        data['limits'] = limits
     summary = {}
     for day in data['days'].values():
         for k, v in day.items():
@@ -236,6 +273,12 @@ def main():
     print(f"{len(data['sessions'])} 次工作｜近 {KEEP_DAYS} 天新處理 token（輸入＋快取寫入＋輸出）：")
     for k in TYPES:
         print(f'  {k}：{summary.get(k, 0):,}')
+    if limits:
+        sd, fh = limits.get('seven_day', {}), limits.get('five_hour', {})
+        print(f"額度：7 日窗 {sd.get('pct', '?')}%（{time.strftime('%m/%d %H:%M', time.localtime(sd.get('resets_at', 0)))} 重置）"
+              f"｜5 小時窗 {fh.get('pct', '?')}%｜7 日窗內這台用了 {WIN['tokens']:,} token")
+    else:
+        print('額度：還沒有 ~/.claude/dora-rate-limits.json（statusline 刷新一次就會有）')
     if dry:
         return
     cfg = load_env()

@@ -913,6 +913,7 @@ HTML 覆蓋到 `100_Todo/projects/heyen-cards/index.html` → push → 等 Pages
 - **排程**：`~/Library/LaunchAgents/com.dora.claude-usage.plist`（repo 備份在 `scripts/launchagents/`），每小時一次＋開機跑一次；log 在 `/tmp/dora-claude-usage*.log`
 - **畫面**：`100_Todo/projects/usage.js`（等工作台登入好才接 Firebase，主程式資料流程沒改）
 - **測試**：`python3 scripts/dora-claude-usage.py --dry` 只印結果不寫雲端；紀錄格式變了只改 `scan()`
+- **第二版（同日）**：額度 % 來自 statusline 多加的一行，把 `rate_limits` 存到 `~/.claude/dora-rate-limits.json`（只存不改顯示，原檔備份 `statusline-command.sh.bak-20261224`）；同步程式讀它寫進 `limits`（7 日窗／5 小時窗 % 與重置時間＋7 日窗內 token），網頁用「窗內 token ÷ 已用 %」推估週額度，% 小於 5 不顯示。今日代辦的小卡改成整排寬、排在最後（`.tile.wide`），不會再擠歪別張卡
 - 另一台 Mac 要用：複製腳本到 `~/Library/Scripts/`、plist 到 `~/Library/LaunchAgents/` 後 `launchctl load`
 
 ---
