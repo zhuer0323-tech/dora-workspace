@@ -903,6 +903,20 @@ HTML 覆蓋到 `100_Todo/projects/heyen-cards/index.html` → push → 等 Pages
 <!-- AI 分身起始助手紀錄:START -->
 <!-- AI 分身起始助手 by 雷小蒙 v1.0 · 2026-05-13 · by 雷蒙（Raymond Hou）· https://github.com/Raymondhou0917/Codex-resources · CC BY-NC-SA 4.0 -->
 
+## 工作台「AI 用量」分頁（2026-12-24 上線）
+
+工作台多一個「AI 用量」分頁＋今日代辦頁的每週用量小卡，看 Claude Code 每類工作（影片剪輯／輪播／會議分析／簡報／其他）花多少 token。
+
+- **同步程式**：`scripts/dora-claude-usage.py`（repo 備份）→ 正本 `~/Library/Scripts/dora-claude-usage.py`（放 Downloads 會被 TCC 擋），改完兩邊要同步
+- **做什麼**：只讀 `~/.claude/projects/**/*.jsonl`，加總每次對話的 token、判斷類型（開工第一句寫【影片】【輪播】【會議】【簡報】【其他】最準）
+- **資料節點**：工作台 Firebase `ws_k7m2q9xr4t/usage/machines/{電腦}`，兩台 Mac 各一份、網頁合起來算；**用量資料不進 repo**（公開倉庫）
+- **排程**：`~/Library/LaunchAgents/com.dora.claude-usage.plist`（repo 備份在 `scripts/launchagents/`），每小時一次＋開機跑一次；log 在 `/tmp/dora-claude-usage*.log`
+- **畫面**：`100_Todo/projects/usage.js`（等工作台登入好才接 Firebase，主程式資料流程沒改）
+- **測試**：`python3 scripts/dora-claude-usage.py --dry` 只印結果不寫雲端；紀錄格式變了只改 `scan()`
+- 另一台 Mac 要用：複製腳本到 `~/Library/Scripts/`、plist 到 `~/Library/LaunchAgents/` 後 `launchctl load`
+
+---
+
 # AI 分身起始助手紀錄：朱加瑜（朱兒）的 AI 分身核心規則
 
 > 「AI 分身起始助手 by 雷小蒙」根據你的訪談生成。要重跑請在新對話說：「幫我重跑AI 分身起始助手 by 雷小蒙」

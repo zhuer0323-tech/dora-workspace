@@ -750,6 +750,49 @@ header.top .rn:focus{background:#fff;outline:1.5px solid var(--pink);cursor:text
 .toast.on{opacity:1}
 .toast.clickable{pointer-events:auto;cursor:pointer}
 .toast .undo{color:#FFC7DA;margin-left:8px;text-decoration:underline}
+
+/* ---------- AI 用量（usage.js） ---------- */
+.ug-head{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-bottom:8px}
+.ug-big{font-size:24px;font-weight:800;color:var(--ink);line-height:1.15}
+.ug-cmp{font-size:12px;color:var(--ink2);text-align:right}
+.ug-share{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--ink2);margin:4px 0 10px}
+.ug-share b,.ug-dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.ug-bars{display:flex;align-items:stretch;gap:4px}
+.ug-col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px}
+.ug-stack{flex:1;width:100%;max-width:34px;display:flex;flex-direction:column-reverse;border-radius:6px 6px 2px 2px;overflow:hidden;background:var(--pink-xl)}
+.ug-stack i{display:block;width:100%}
+.ug-col span{font-size:10px;color:var(--ink3);white-space:nowrap}
+.ug-col.now span{color:var(--pink-d);font-weight:700}
+.ug-foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.ug-foot a{font-size:12px;color:var(--pink-d);text-decoration:none;font-weight:700}
+#usageBody{display:flex;flex-direction:column;gap:14px}
+.ug-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.ug-seg{display:inline-flex;gap:4px}
+.ug-seg button{border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:999px;padding:3px 10px;font-size:12px;cursor:pointer}
+.ug-seg button.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.ug-tbl{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 8px}
+.ug-tbl th{font-size:11px;color:var(--ink3);font-weight:600;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
+.ug-tbl td{text-align:right;padding:7px 4px;border-bottom:1px solid var(--line);color:var(--ink)}
+.ug-tbl th:first-child,.ug-tbl td:first-child{text-align:left}
+.ug-tbl tbody tr{cursor:pointer}
+.ug-tbl tbody tr:hover,.ug-tbl tbody tr.on{background:var(--pink-xl)}
+.ug-dim{color:var(--ink3)!important}
+.ug-list{display:flex;flex-direction:column}
+.ug-row{display:grid;grid-template-columns:76px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.ug-when{font-size:12px;color:var(--ink2)}
+.ug-title{font-size:13px;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ug-tag{display:inline-block;font-size:10px;color:#fff;border-radius:999px;padding:1px 7px;margin-right:6px;font-weight:700}
+.ug-num{text-align:right;display:flex;flex-direction:column}
+.ug-num b{font-size:14px;color:var(--ink)}
+.ug-help p{font-size:13px;color:var(--ink2);line-height:1.7;margin:6px 0}
+.ug-help b{color:var(--ink)}
+@media (max-width:640px){
+  .ug-kpis{grid-template-columns:repeat(3,1fr);gap:8px}
+  .ug-kpis .ug-big{font-size:18px}
+  .ug-tbl th:nth-child(3),.ug-tbl td:nth-child(3),.ug-tbl th:nth-child(5),.ug-tbl td:nth-child(5){display:none}
+  .ug-row{grid-template-columns:52px 1fr auto}
+  .ug-num .tiny{display:none}
+}
 </style>
 </head>
 <body>
@@ -790,6 +833,7 @@ header.top .rn:focus{background:#fff;outline:1.5px solid var(--pink);cursor:text
       <div class="tb" data-tab="clients" role="button" tabindex="0"><span class="tname rn" data-rename="tab.clients" title="連點兩下可以改名字">專案客戶</span><span class="tgrip" data-tabdrag title="按住可以換順序">⠿</span></div>
       <div class="tb" data-tab="replies" role="button" tabindex="0"><span class="tname rn" data-rename="tab.replies" title="連點兩下可以改名字">回覆模板</span><span class="tgrip" data-tabdrag title="按住可以換順序">⠿</span></div>
       <div class="tb" data-tab="review" role="button" tabindex="0"><span class="tname rn" data-rename="tab.review" title="連點兩下可以改名字">復盤</span><span class="tgrip" data-tabdrag title="按住可以換順序">⠿</span></div>
+      <div class="tb" data-tab="usage" role="button" tabindex="0"><span class="tname rn" data-rename="tab.usage" title="連點兩下可以改名字">AI 用量</span><span class="tgrip" data-tabdrag title="按住可以換順序">⠿</span></div>
       <div class="tb" data-tab="settings" role="button" tabindex="0"><span class="tname rn" data-rename="tab.settings" title="連點兩下可以改名字">設定</span><span class="tgrip" data-tabdrag title="按住可以換順序">⠿</span></div>
     </nav>
 
@@ -815,6 +859,15 @@ header.top .rn:focus{background:#fff;outline:1.5px solid var(--pink);cursor:text
             <button class="toggle" data-toggle title="展開／折起">▾</button>
             <h2>⭐ <span class="cname" data-title="focus">今日聚焦</span> <span class="en">FOCUS</span><span class="spacer"></span><span class="tiny" id="focusCount"></span></h2>
             <div id="focusList"></div>
+          </div>
+        </div>
+
+        <div class="tile" data-card="usage">
+          <div class="card">
+            <button class="drag" data-drag title="拖曳調整位置">⠿</button>
+            <button class="toggle" data-toggle title="展開／折起">▾</button>
+            <h2>🤖 <span class="cname" data-title="usage">AI 用量</span> <span class="en">THIS WEEK</span></h2>
+            <div id="usageMini"></div>
           </div>
         </div>
 
@@ -1001,6 +1054,11 @@ header.top .rn:focus{background:#fff;outline:1.5px solid var(--pink);cursor:text
       </div>
       <div class="dash" id="rvDash"></div>
       <p class="tiny" id="rvFoot" style="margin-top:14px;text-align:center"></p>
+    </section>
+
+    <!-- AI 用量：Claude Code 每類工作花多少 token。畫面與資料都在 usage.js，資料由 Mac 的 scripts/dora-claude-usage.py 每小時同步 -->
+    <section class="page" id="p-usage">
+      <div id="usageBody"></div>
     </section>
 
     <section class="page" id="p-settings">
@@ -1415,8 +1473,8 @@ const scope = 'work';
 let shownCount = PAGE_SIZE;
 let filter  = { client:'', type:'', prio:'', status:'open', range:'', repeat:'', q:'' };
 
-const DEFAULT_ORDER = ['clock','focus','quick','dayplan','routine','vitals','alerts'];
-const DEFAULT_TABS  = ['today','tasks','tools','clients','replies','review','settings'];
+const DEFAULT_ORDER = ['clock','focus','usage','quick','dayplan','routine','vitals','alerts'];
+const DEFAULT_TABS  = ['today','tasks','tools','clients','replies','review','usage','settings'];
 const DEFAULT_RC_CATS = ['詢價回覆','合作邀約','常見問題','感謝訊息','其他'];
 
 function saveLocal(){
@@ -4278,5 +4336,6 @@ if ('serviceWorker' in navigator){
   const ge = $('#gateErr'); if (ge) ge.textContent = '';
 })();
 </script>
+<script type="module" src="usage.js"></script>
 </body>
 </html>

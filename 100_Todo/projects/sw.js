@@ -3,10 +3,11 @@
    這個順序很重要 —— 反過來（快取優先）會讓你改完版還一直看到舊畫面。
    資料本身走 Firebase 與 localStorage，不經過這裡。 */
 
-const CACHE = 'dora-workspace-v3';   // 2026-12-09 走期加執行規劃
+const CACHE = 'dora-workspace-v4';   // 2026-12-24 加 AI 用量分頁
 const SHELL = [
   './',
   './index.html',
+  './usage.js',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
