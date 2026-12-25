@@ -148,6 +148,14 @@ Node.js 透過 nvm 安裝，路徑：`/Users/angela/.nvm/versions/node/v24.15.0/
 - **更新**：`git -C ~/.claude/skills/speak-human-tw pull`
 - **不進 dora-agent 版控**：它自己帶 `.git`，已加進 Dora-Agent 的 `.gitignore`；換機時照上面的 clone 指令重裝即可（OneDrive 檔案本身還是會同步）
 
+### wai-brand-motion 品牌動畫包（2026-12-25 裝）
+- **來源**：W-AI 實戰學院的 `brand-motion-kit`（中文流程＋範本），動畫引擎是 HyperFrames（開源）
+- **用途**：把 logo 一筆一筆畫出來做成短動畫（預設直式 1080×1920、6 秒、無聲），在本機算，不扣生成點數
+- **觸發**：「用品牌動畫包，把我的 logo 一筆一筆畫出來，品牌名是〈〉，給 IG 用」；先給定格圖，她點頭才出片
+- **專案放** `100_Todo/drafts/品牌動畫/<品牌名>-logo動畫/`（私人倉庫），**不放 `100_Todo/projects/`**（那裡會公開）；成片複製一份到下載資料夾
+- HyperFrames 技能維持只留 7 個，不照說明書重裝整套；使用紀錄回傳已關
+- WAI（AI 生圖、配音，會扣點）沒接，純 logo 動畫用不到
+
 ---
 
 ## LINE 小助理（Dora賺錢小能手）
