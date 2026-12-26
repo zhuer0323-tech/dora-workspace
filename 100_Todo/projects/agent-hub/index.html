@@ -114,6 +114,12 @@ nav.tabs .tb.on .cnt{background:rgba(255,255,255,.3)}
 .cd-reviewing{background:var(--s-review)} .cd-awaiting_window{background:var(--s-window)}
 .cd-designing{background:var(--s-design)}
 .cd-waiting_human{background:var(--s-wait)} .cd-done{background:var(--s-done)}
+.donebar{min-height:0;margin-top:10px}
+.donebar .dt{width:100%;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--ink2);text-align:left;padding:4px 2px}
+.donebar .dt .cnt{margin-left:auto}
+.donebar .dm{font-size:12px;font-weight:700;color:var(--ink3);margin:12px 2px 6px}
+.donebar .dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.donebar .dg .card{margin:0}
 .col .cnt{margin-left:auto;color:var(--ink3);font-weight:400}
 .card{background:#fff;border-radius:12px;padding:10px;margin-bottom:8px;cursor:pointer;box-shadow:var(--shadow)}
 .card[data-draggable]{cursor:grab;touch-action:none}
@@ -301,9 +307,10 @@ nav.tabs .tb.on .cnt{background:rgba(255,255,255,.3)}
 
     <label>內容類型</label>
     <div class="typegrid" id="typeSeg">
-      <button class="on" data-v="平台新消息">平台新消息</button>
-      <button data-v="後台常見設錯">後台常見設錯</button>
-      <button data-v="數字怎麼看">數字怎麼看</button>
+      <button class="on" data-v="老闆怎麼選">老闆怎麼選</button>
+      <button data-v="陪跑現場">陪跑現場</button>
+      <button data-v="廣告健檢">廣告健檢</button>
+      <button data-v="平台新消息">平台新消息</button>
     </div>
 
     <div class="row2">
@@ -567,19 +574,19 @@ function wireProposalBanner(){
   };
 }
 
+let showDone = false;
 function renderBoard(){
   const rows = Object.entries(tasks).map(([id,t])=>({id,...t}));
   let html = renderProposalBanner();
   html += `<div class="boardhead"><h2 style="font-size:16px">任務看板</h2><button class="addbtn" id="newBtn2">＋ 新任務</button></div>`;
+  let doneHtml = '';
   html += '<div class="board">' + STAGE_ORDER.map(stage=>{
     const items = rows.filter(t=> stage==='designing' ? (t.stage==='designing'||t.stage==='awaiting_window')
         : stage==='waiting_human' ? (t.stage==='waiting_human'||t.stage==='awaiting_owner') : t.stage===stage)
       .sort((a,b)=>(a.postDate||'').localeCompare(b.postDate||'') || (b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0));
     const respRole = Object.keys(STAGE_OF_ROLE).find(r=>STAGE_OF_ROLE[r]===stage);
     const dropOk = stage!=='waiting_human' && stage!=='awaiting_topic'; // 待你確認欄有自己的確認/定稿按鈕，不開放拖放進出
-    return `<div class="col" data-stage="${stage}" data-dropok="${dropOk}">
-      <h3><span class="cdot cd-${stage}"></span>${STAGE_LABEL[stage]}<span class="cnt">${items.length}</span></h3>
-      ${items.map(t=>{
+    const cardOf = t=>{
         const p = respRole ? PERSONA[respRole] : null;
         const code = t.hySocialId ? autoCode(t.hySocialId) : '';
         // 「待你確認」的卡多數不給拖（那個狀態需要特定欄位），
@@ -598,12 +605,26 @@ function renderBoard(){
           <div class="meta">${p?`<span class="av" style="background:var(--pink-xl)">${p.avatar}</span>`:''}
             ${t.type?esc(t.type):''}</div>
         </div>`;
-      }).join('') || '<div class="empty" style="padding:14px 0;font-size:12px">空的</div>'}
+      };
+    if(stage==='done'){
+      // 已完成平常收起來，點開才照月份列（2026-12-26 朱兒：一大堆又不能隱藏）
+      const byM = {};
+      items.forEach(t => (byM[(t.postDate||'').slice(0,7)||'未定日'] ||= []).push(t));
+      doneHtml = `<div class="col donebar" data-stage="done" data-dropok="true">
+        <button class="dt" id="doneToggle" aria-expanded="${showDone}"><span class="cdot cd-done"></span>${showDone?'▾':'▸'} 已完成<span class="cnt">${items.length} 篇・${showDone?'收起來':'點開看'}</span></button>
+        ${showDone ? Object.keys(byM).sort().reverse().map(m=>`<div class="dm">${m==='未定日'?m:`${+m.slice(0,4)} 年 ${+m.slice(5)} 月`}・${byM[m].length} 篇</div><div class="dg">${byM[m].map(cardOf).join('')}</div>`).join('') : ''}
+      </div>`;
+      return '';
+    }
+    return `<div class="col" data-stage="${stage}" data-dropok="${dropOk}">
+      <h3><span class="cdot cd-${stage}"></span>${STAGE_LABEL[stage]}<span class="cnt">${items.length}</span></h3>
+      ${items.map(cardOf).join('') || '<div class="empty" style="padding:14px 0;font-size:12px">空的</div>'}
     </div>`;
-  }).join('') + '</div>';
+  }).join('') + '</div>' + doneHtml;
 
   $('#tasksPanel').innerHTML = html;
   $('#newBtn2').onclick = openModal;
+  $('#doneToggle').onclick = () => { showDone = !showDone; renderBoard(); };
   $('#tasksPanel').querySelectorAll('.card').forEach(el=>{
     el.onclick = () => { if(!dragMoved) { selectedTask = el.dataset.id; renderTaskDetail(); } };
   });
@@ -956,7 +977,7 @@ function renderAll(){
 }
 
 /* ---------- 新任務表單 ---------- */
-let newType = '平台新消息';
+let newType = '老闆怎麼選';
 function nextTuesday(){
   const d = new Date();
   const add = (9 - d.getDay()) % 7 || 7; // 0=週日…2=週二；今天週二也跳到下週二

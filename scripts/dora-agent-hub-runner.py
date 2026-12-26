@@ -50,9 +50,9 @@ ENV     = os.path.expanduser('~/Library/Scripts/dora.env')
 CLAUDE  = '/Users/zhuer/.local/bin/claude'
 WORKDIR = '/Users/zhuer/Downloads/Dora專屬'
 TIMEOUT = 600                 # 一般角色最多跑 10 分鐘
-DESIGN_TIMEOUT = 900          # 製圖要 git push＋等 Pages 更新＋Canva，給多一點
+DESIGN_TIMEOUT = 1500          # 製圖要 git push＋等 Pages 更新＋Canva，給多一點
 LOCK    = '/tmp/dora-agent-hub-runner.lock'
-LOCK_STALE = DESIGN_TIMEOUT + 120   # 鎖過期門檻要蓋過最長的角色逾時（製圖900s），
+LOCK_STALE = DESIGN_TIMEOUT + 120   # 鎖過期門檻要蓋過最長的角色逾時（製圖），
                                      # 不然做圖跑到10~15分鐘那段會被誤判成死鎖，讓下一輪同時搶同一個任務
 CLIENTS = os.path.join(WORKDIR, '200_Reference', 'clients')
 # 老闆關心清單（2026-10-20 朱兒要求選題先站在老闆角度）：小梟排月份、小兔寫單篇都先讀它。
@@ -77,8 +77,13 @@ AGENT_HUB_URL = 'https://zhuer0323-tech.github.io/dora-workspace/agent-hub/'
 # 改回 False 就恢復四關流程（舊程式都還在）。
 SIMPLE_FLOW = True
 TOPIC_CARD_ON = False   # 題目卡（上午做的），SIMPLE_FLOW 下關掉
-SERIES = ('平台新消息', '後台常見設錯', '數字怎麼看')   # 2026-11-17 三個固定系列，網頁兩處要手動對齊
-OLD_TYPES = ('觀點/趨勢', '教學/新手', '日常/節慶', '廣告顧問陪跑')
+SERIES = ('老闆怎麼選', '陪跑現場', '廣告健檢', '平台新消息')   # 2026-12-25 四個固定系列，網頁兩處要手動對齊
+SERIES_FMT = {'陪跑現場': '短影音', '平台新消息': '短影音'}   # 沒列到的是輪播。網頁 fmtOf() 同一套，要手動對齊
+FMT_FROM = '2027-02-01'   # 這天以後的貼文才照系列分形式
+ERR_RETRY_MAX = 2       # 小幫手跑失敗自動再試幾次（2026-12-25：12/15 那篇逾時一次就停，朱兒沒發現就漏發）
+ERR_RETRY_GAP = 1800    # 隔多久再試（秒）
+CARD_FIX_MAX = 1        # 圖卡字超過上限，自動退回小兔改幾次
+OLD_TYPES = ('後台常見設錯', '數字怎麼看', '觀點/趨勢', '教學/新手', '日常/節慶', '廣告顧問陪跑')
 HY_URL = 'https://zhuer0323-tech.github.io/dora-workspace/heyen-social/'
 TOPIC_REMIND_DAYS = 5   # 離發布日剩這幾天還沒勾，再推一次 LINE（每篇一次）
 TOPIC_AUTO_DAYS = 4     # 剩這幾天還沒勾，就用第一個開頭直接寫，並 LINE 告知（之後在「等你確認」還能退回）
@@ -285,9 +290,15 @@ MAKER_PROMPT = """你是「小兔」，禾言數位行銷社群規劃團隊的�
 - 內頁內容用 **2～3 個條列框**，每框一行粗體重點＋一行小字說明；最後寫一句「往下看…→」引導句接到下一頁
 - **結尾頁**：主標＋一句結論＋ CTA 問句＋ CTA 小字（私訊或留言的行動呼籲）
 - 一頁只講一件事，每頁不得重複上一頁的結論；同一句話不要同時出現在主標、條列框和底部條
-- 字數：主標 2 行內每行 10 字內；條列框粗體 14 字內、小字 18 字內；底部條 6～12 字；引導句 14 字內
-- **全篇圖卡字總數不超過 Caption 的一半**。細節留給 Caption
-- 不要寫「視覺」指示去要求畫大型插圖：人物插圖朱兒在 Canva 補，示意靠條列框、編號框、並列框就好
+- 【圖卡字數】（2026-12-14 改，規範檔第四段「圖卡字數」）不看全篇總字數，以「每頁 2 秒讀得完」為準：
+  每頁只講一件事（一句主標，條列框最多 3 個）；主標每行 10 字內、條列框粗體 14 字內、小字 18 字內、
+  引導句 14 字內、底部條 6～12 字、頁名標籤 2～5 字；圖上的字不照抄 Caption 原句，濃縮成關鍵字，
+  細節、例子、操作步驟留給 Caption；同一句話不可同時出現在主標和底部條，前後頁的結論也不可重複
+- 【Card Plan 必填欄位】每一頁都要有「任務」和「視覺」兩欄，各自獨立一行，不可把視覺指示寫進任務裡。
+  「視覺」至少寫清楚四件事：① 卡色（白卡／黃卡，照白黃交錯排）② 哪幾個字上黃色螢光底、哪幾個字用紅字
+  （黃卡上改用紅字，不疊黃底）③ 條列框種類（白色條列框、①②③ 編號框，或加 01／02 浮水印）④ 角色：主理人或吉祥物、哪一個表情（從規範檔「角色」那段挑，封面與結尾一定要有，兩個輪流）。
+  **缺「視覺」欄這篇就不會開工做圖**，會退回給你補
+- 「視覺」不要要求畫大型插圖，也不要指定規範檔以外的角色或動作，示意靠條列框、編號框、並列框就好
 
 ## 輸出格式（三個區塊都要，標記一字不改）
 
@@ -312,6 +323,7 @@ MAKER_PROMPT = """你是「小兔」，禾言數位行銷社群規劃團隊的�
 
 P1｜封面
 任務：這頁要達成什麼
+視覺：卡色／黃底與紅字是哪幾個字／條列框種類（封面沒有可寫「無」）／角色是誰、什麼表情
 標籤：（類型，例如 教學／新手）
 主標：
 引言：
@@ -319,6 +331,7 @@ P1｜封面
 
 P2｜（頁名）
 任務：
+視覺：
 標籤：（頁名，2～5 字）
 主標：
 條列：
@@ -331,6 +344,7 @@ P2｜（頁名）
 
 P6｜結尾
 任務：
+視覺：
 標籤：結尾
 主標：
 補充：
@@ -339,7 +353,7 @@ CTA 小字：
 底部條：
 </CARD_PLAN>
 
-⚠️ 「任務」是寫給小蝶看的工作說明，**不會印在圖上**；
+⚠️ 「任務」「視覺」是寫給小蝶看的工作說明，**不會印在圖上**；
 其他欄位（標籤、主標、引言、補充、條列、引導句、底部條、CTA）才是真的會印上去的字，朱兒會在規劃表上直接改這幾行，
 所以那幾行要寫成**可以直接印的最終文字**，不要寫成描述（「這裡放一句結論」✗）。
 
@@ -479,6 +493,8 @@ REVIEWER_PROMPT = """你是「小狐」，朱兒的代理人，替她校稿把�
 - **圖卡可讀性**：有照規範檔的**固定版型**（第一頁封面含引言、最後一頁「結尾」CTA、
   每頁有標籤與底部條、內頁是 2～3 個條列框＋引導句）；中間照故事線（痛點 → 為什麼 → 怎麼做），
   不是定義頁開場的課本拆法；字數在上限內；頁與頁不重複；頁數符合指定的圖卡形式。
+  **圖卡字數只依規範檔第四段「圖卡字數」第 1～4 點判斷**（每頁一件事、各元件字數上限、不照抄 Caption 原句、
+  主標與底部條及前後頁結論不重複），不再拿圖卡總字數和 Caption 比。
   單張圖的話看它能不能自己成立（不能寫成「往下滑看更多」）
 
 ## 通過條件（全部達成才能寫「通過」）
@@ -508,7 +524,9 @@ REVIEWER_PROMPT = """你是「小狐」，朱兒的代理人，替她校稿把�
 - 封面是主題式標題（「XX 是什麼」「認識 XX」），或輪播用定義頁開場
 - 圖卡少了固定版型的元件：最後一頁不是結尾 CTA、內頁缺標籤或底部條、封面缺引言，或條列框超過 3 個
 - Caption 偏離 PLAN 的唯一主張，或寫了「這篇不要寫什麼」裡的支線
-- Card Plan 缺漏、頁數跟指定的圖卡形式對不上，或每頁沒寫「任務」與「視覺」
+- Card Plan 缺漏、頁數跟指定的圖卡形式對不上，或任何一頁沒有各自獨立一行的「任務」與「視覺」
+  （視覺指示寫進任務裡也算缺；「視覺」沒寫到卡色、黃底與紅字、條列框種類、人物插圖留白這四件事也算缺）。
+  **缺「視覺」欄直接退回小兔**
 
 ⚠️ **AI 味在這一版是正式的通過條件，不是次要參考項。**
 
@@ -546,25 +564,27 @@ DESIGNER_PROMPT = """你是「小蝶」，禾言數位行銷社群規劃團隊�
 
 ## 怎麼用這兩份
 
-- **圖上的字一律以「要印在圖上的文字」那份為準**——朱兒會在規劃表上直接改那一欄，
+- **圖上的字一律照「要印在圖上的文字」那份，一字不改**——朱兒會在規劃表上直接改那一欄，
   它跟 Card Plan 不一致時，**以它為準**（她改過的才是最新的）
-- **Card Plan 看「任務」與「視覺」就好**，那是每頁要達成什麼、要畫什麼
+- **Card Plan 看「任務」與「視覺」就好**，那是每頁要達成什麼、要畫什麼（卡色、黃底與紅字、條列框種類、角色）。
+  舊的 Card Plan 只寫「人物插圖留白」沒指定角色的，你照規範檔「角色」那段自己配
 - 一頁一個任務，不要自己重新拆頁
-- **兩份都缺漏或看不懂時**：不要把 Caption 硬塞進固定頁數。
-  先自己依 Caption 重整一份符合指定形式的腳本，照規範檔的圖卡規則自我檢查一遍，再開始做圖。
-  單張圖的話只做一張；輪播真的整理不出五頁（內容太少）才在最開頭寫 NEED_HUMAN
+- **不要自己從 Caption 整理圖上文字**（2026-12-14 朱兒定）：Card Plan 看不懂、或某頁缺「任務」「視覺」，
+  不要進 Canva，在最開頭寫 NEED_HUMAN 說明缺了哪一頁的什麼
 
 ## 圖卡規則
 
 - **單張圖**：只做一張，它要能自己成立，不要寫成「往下滑看更多」。
   節慶類就是祝賀本身，不用硬塞廣告知識或行動呼籲
 - ⭐ **版型固定，跟 IG 上已發布的柔和版一模一樣**（規範檔第四段「固定版型」，2026-10-09 朱兒定）：
-  **從 git `fa58b9d`、`e4a65c8` 的 `100_Todo/projects/heyen-cards/index.html` 複製結構與 class，只換字**
-  （`git show fa58b9d:100_Todo/projects/heyen-cards/index.html`）。
-  第一頁封面（類型標籤、主標黃底關鍵字、「」引言、補充、右下「閱讀全文 ➤」）、
+  **從 `100_Todo/projects/heyen-cards/template.html` 複製結構與 class，只換字和角色圖檔**。
+  第一頁封面（類型標籤、主標黃底關鍵字、「」引言、補充、下方置中「閱讀全文 ➤」）、
   最後一頁結尾（「結尾」標籤、主標、補充、紅色「重要!」貼紙＋白色 CTA 框）；
   每頁左上綠色標籤、卡片下方底部條，白黃卡交錯；內頁用白色條列框＋「往下看…→」引導句
-- **不要畫大型 SVG 場景插圖**，右側／右下留空間給人物插圖（朱兒在 Canva 補）
+- ⭐ **每一頁放一個角色**（2026-12-25，朱兒不用再自己補圖）：圖檔在 `100_Todo/projects/heyen-cards/chars/`，
+  網址用 `https://zhuer0323-tech.github.io/dora-workspace/heyen-cards/chars/檔名.png`，位置大小照範本，不可以蓋到字。
+  同一篇每頁用不同款；**覆蓋 index.html 之前先看裡面上一篇的封面是哪一款，這篇封面換別款**（Card Plan 指定的剛好一樣時由你換）。
+  不要畫大型 SVG 場景
 - 一頁只講一件事，每頁不得重複上一頁的結論
 - 字是小兔寫、朱兒確認過的，**超過字數也不要自己刪字或改寫**，照排，並在完成訊息裡寫一行「超字：P3 …」讓朱兒決定。
   圖卡字裡缺了固定元件（例如沒寫底部條或引言），照這頁內容補一句最短的，並在完成訊息裡列出你補了哪些字
@@ -575,7 +595,10 @@ DESIGNER_PROMPT = """你是「小蝶」，禾言數位行銷社群規劃團隊�
 
 ## 流程
 
-套柔和版模板 → 覆蓋 `100_Todo/projects/heyen-cards/index.html` → commit push →
+套柔和版模板 → 覆蓋 `100_Todo/projects/heyen-cards/index.html` →
+**跑 `python3 scripts/heyen-card-check.py`，有列出問題就調字級或位置，修到顯示「OK」才往下走**
+（字不能改，只能調版面；改兩次還過不了就照原樣往下走，並在完成訊息列出來）→
+只 commit `100_Todo/projects/heyen-cards/index.html` 這一個檔、push →
 等 GitHub Pages 更新（用 curl 確認，不要憑感覺等）→ Canva MCP 匯入 → 讀縮圖檢查。
 
 **檢查至少要看封面、中間一頁、最後一頁**，看的是：
@@ -613,10 +636,10 @@ GROUP_CHAT_PROMPT = """你是「小梟」，禾言數位行銷社群規劃團隊
 如果她這次講的話是**明確要團隊產出一篇貼文**（要你們新寫一篇、重寫某篇、換方向改寫），
 在你的回覆最後另起一行，照這個格式輸出一行派工指令（前面不要加任何符號或說明）：
 
-PARTY_TASK: {{"title": "這篇的標題", "type": "三個系列其中之一", "brief": "要寫什麼、方向是什麼、要避開什麼，寫清楚一點讓小兔看得懂"}}
+PARTY_TASK: {{"title": "這篇的標題", "type": "四個系列其中之一", "brief": "要寫什麼、方向是什麼、要避開什麼，寫清楚一點讓小兔看得懂"}}
 
 規則：
-- type 只能是：平台新消息、後台常見設錯、數字怎麼看（2026-11-17 起的三個固定系列）
+- type 只能是：老闆怎麼選、陪跑現場、廣告健檢、平台新消息（2026-12-25 起的四個固定系列）
 - **只有她明確要求產出貼文才輸出這一行**。她只是在交代原則、講方向、問進度、聊天、
   或說「以後排到這類再照這樣走」，都不要輸出——寧可不派，也不要冒出她沒要的任務。
 - 一次最多派一篇。
@@ -823,7 +846,7 @@ def _tagged_block(text, tag):
     m = re.search(r'<%s>(.*)' % tag, text, re.S | re.I)
     if not m:
         return None
-    rest = re.split(r'</?(?:PLAN|CAPTION|CARD_PLAN)>', m.group(1), flags=re.I)[0]
+    rest = re.split(r'</?(?:PLAN|CAPTION|CARD_PLAN|VIDEO_SCRIPT)>', m.group(1), flags=re.I)[0]
     return rest.strip()
 
 
@@ -901,7 +924,8 @@ def days_to_post(task):
 
 def needs_topic_card(task):
     """第一輪、還沒勾過、也還沒交過題目卡，而且離發布日還夠久，才走題目卡。"""
-    if not TOPIC_CARD_ON or task.get('round', 0) or task.get('topicPick') or task.get('skipTopic'):
+    if (not TOPIC_CARD_ON or task.get('round', 0) or task.get('topicPick') or task.get('skipTopic')
+            or task.get('cardPlanOnly')):
         return False
     left = days_to_post(task)
     return left is None or left > TOPIC_AUTO_DAYS
@@ -995,6 +1019,41 @@ def card_type_of(post, task=None):
 
 
 
+def is_video(post, task=None):
+    """這篇是不是短影音：規劃表她點選的 fmt 優先，沒點過就照系列（跟網頁 fmtOf() 對齊）。"""
+    p, t = post or {}, task or {}
+    if p.get('fmt'):
+        return p['fmt'] == '短影音'
+    return ((p.get('date') or t.get('postDate') or '') >= FMT_FROM
+            and SERIES_FMT.get(p.get('type') or t.get('type')) == '短影音')
+
+
+def has_video(post):
+    """影片已經做好（規劃表有影片連結），就不用再做輪播備用。"""
+    return is_video(post) and bool((post.get('videoUrl') or '').strip())
+
+
+VIDEO_NOTE = """
+
+## 這篇是短影音，多交一個區塊
+
+（所以這篇一共四個區塊，前面說的「三個區塊以外不要寫」不包含這一塊）
+
+Caption 和 Card Plan 照上面寫（Card Plan 是影片來不及時的備用圖卡），</CARD_PLAN> 之後再多交一份口白稿：
+
+<VIDEO_SCRIPT>
+（一行一句，12～17 句，全部唸完 30～45 秒，也就是 140～200 個字）
+</VIDEO_SCRIPT>
+
+口白稿怎麼寫：
+- 每句 6～15 個字，一句只講一件事，用講話的口氣，不要照抄 Caption
+- 第一句就是老闆會說的話或會遇到的場面，前三秒讓人停下來；不要打招呼、不要自我介紹
+- 順序：老闆的情境 → 多數人怎麼想 → 該先看什麼（最多三件事）→ 現在能做的一件事
+- 只寫要唸出來的字：不放 emoji、hashtag、畫面說明；數字和英文寫成唸得順的樣子
+- 內容要跟 Caption 一致，不可以多出 Caption 沒有的說法或數字；一樣不點名客戶、不提成效數字
+"""
+
+
 def card_plan_pages(card_plan):
     """Card Plan 有幾頁（「P1｜封面」這種行算一頁，同一頁碼只算一次）。
     只用來記錄與提示，頁數不對是交給小狐判斷退不退，程式本身不擋、也不能崩。"""
@@ -1004,6 +1063,73 @@ def card_plan_pages(card_plan):
         return len({int(n) for n in PAGE_LINE_RE.findall(card_plan)})
     except Exception:
         return 0
+
+
+CARD_LIMITS = {'標籤': 7, '引導句': 14, '底部條': 12, '引言': 16, '補充': 18, 'CTA 問句': 16, 'CTA 小字': 22}
+
+
+def card_text_problems(card_plan):
+    """圖卡上的字有沒有超過版型塞得下的長度（規範檔「圖卡字數」）。標點不算、給 1 個字的寬限，
+    只抓真的會爆版的。回傳問題清單，空的代表沒問題。"""
+    def size(s):
+        return len(re.sub(r'[\s「」『』，。、？！?!：:（）()→➤❝❞*]', '', s))
+    probs, page, field = [], 0, ''
+    for raw in (card_plan or '').splitlines():
+        line = raw.strip()
+        m = PAGE_LINE_RE.match(raw)
+        if m:
+            page, field = int(m.group(1)), ''
+            continue
+        if not page or not line:
+            continue
+        m = re.match(r'^(任務|視覺|標籤|主標|引言|補充|條列|引導句|底部條|CTA ?問句|CTA ?小字)\s*[：:]\s*(.*)$', line)
+        if m:
+            field, line = m.group(1).replace('CTA問', 'CTA 問').replace('CTA小', 'CTA 小'), m.group(2).strip()
+            if not line:
+                continue
+        if field == '主標':
+            for part in re.split(r'[／/]', line):
+                cap = 12 if page == 1 else 10
+                if size(part) > cap + 1:
+                    probs.append(f'P{page} 主標「{part.strip()}」一行 {size(part)} 字，上限 {cap}（可以斷成兩行）')
+        elif field == '條列' and line.startswith('-'):
+            seg = re.split(r'[｜|]', line.lstrip('- '), maxsplit=1)
+            for s, cap, name in zip(seg, (14, 18), ('粗體', '小字')):
+                if size(s) > cap + 1:
+                    probs.append(f'P{page} 條列{name}「{s.strip()}」{size(s)} 字，上限 {cap}')
+        elif field in CARD_LIMITS and size(line) > CARD_LIMITS[field] + 1:
+            probs.append(f'P{page} {field}「{line}」{size(line)} 字，上限 {CARD_LIMITS[field]}')
+    return probs
+
+
+CARD_PLAN_RETRY_MAX = 2   # 小兔補 Card Plan 最多補幾次，還是缺就停下來問朱兒（免得一直燒額度）
+
+
+def card_plan_problems(card_plan):
+    """小蝶開工前檢查 Card Plan（2026-12-14 朱兒定）：沒有 Card Plan，或任何一頁缺獨立一行的
+    「任務」「視覺」，就不開工。回傳問題清單，空的代表可以開工。"""
+    if not (card_plan or '').strip():
+        return ['沒有 Card Plan']
+    pages, cur = {}, None
+    for raw in card_plan.splitlines():
+        m = PAGE_LINE_RE.match(raw)
+        if m:
+            cur = int(m.group(1))
+            pages.setdefault(cur, set())
+            continue
+        if cur is None:
+            continue
+        f = re.match(r'^\s*(任務|視覺)\s*[：:]\s*(\S.*)?$', raw)
+        if f and (f.group(2) or '').strip():
+            pages[cur].add(f.group(1))
+    if not pages:
+        return ['Card Plan 看不出分頁（沒有「P1｜…」這種頁標題）']
+    probs = []
+    for n in sorted(pages):
+        miss = [k for k in ('任務', '視覺') if k not in pages[n]]
+        if miss:
+            probs.append('P%d 缺「%s」' % (n, '」「'.join(miss)))
+    return probs
 
 
 # ---- 朱兒手改過的版本，當成小兔下次寫作的參考 ----
@@ -1149,6 +1275,9 @@ def set_stage(cfg, tok, task, fields):
     fields = dict(fields)
     fields.setdefault('processingRole', None)
     fields.setdefault('processingStartedAt', None)
+    if 'stage' in fields:                      # 往前走了，失敗重試的計數就歸零
+        fields.setdefault('errRetry', None)
+        fields.setdefault('retryAt', None)
     db_patch(cfg, tok, ROOM, f'tasks/{tid}', fields)
     hy_id = task.get('hySocialId')
     if hy_id and 'stage' in fields:
@@ -1228,6 +1357,18 @@ def process_task(cfg, tok, task):
             revision_note = ('\n上一版被退回了：看上面討論紀錄裡最新一則「試讀」（小梟）或「校稿」（小狐）的意見，'
                              '照那個意見修改上一版。主張卡沿用上一版，除非意見要求換方向；不用重新上網查資料。'
                              '三個區塊一樣都要完整交出來。\n')
+        if task.get('cardPlanOnly'):
+            # 2026-12-14：做圖前發現 Card Plan 缺漏退回來的，只補 Card Plan，文案以規劃表現在的版本為準
+            fixed_copy = (hy_post.get('ig') or '').strip() or parse_maker_output(
+                last_message_text(cfg, tok, tid, 'maker'))[0]
+            revision_note = ('\n⚠️ **這次只補 Card Plan**：這篇要做圖了，但 Card Plan 沒有或不完整'
+                             '（每一頁都要有各自獨立一行的「任務」與「視覺」）。'
+                             '文案已經在規劃表上定稿，**<CAPTION> 區塊把下面這份原封不動照抄，一個字都不要改**，'
+                             '只照這份文案寫出完整的 Card Plan；主張卡照這份文案填，不用上網查資料。\n\n'
+                             '定稿文案：\n' + (fixed_copy or '（讀不到，照討論紀錄裡最新的版本）') + '\n')
+            if task.get('cardFix'):
+                revision_note += ('\n這次補寫的原因是**圖卡上的字太長、會爆版**，下面每一處都要縮短，其他頁照上一版：\n'
+                                  + task['cardFix'] + '\n\n上一版 Card Plan：\n' + (task.get('cardPlan') or '') + '\n')
         prompt = MAKER_PROMPT.format(
             type_label=type_label, title=task.get('title') or '（還沒定，你自己下一個，寫在主張卡的「建議標題」）',
             post_date=task.get('postDate') or '（沒填）',
@@ -1240,6 +1381,8 @@ def process_task(cfg, tok, task):
             topic_block=topic_block(task),
             flow_note=FLOW_NOTE_SIMPLE if SIMPLE_FLOW else FLOW_NOTE_FULL,
             edit_samples=recent_human_edits(cfg, tok, skip_tid=tid))
+        if is_video(hy_post, task) and not task.get('cardPlanOnly'):
+            prompt += VIDEO_NOTE
     elif stage == 'reading':
         role, allowed, timeout = 'planner', BASE_ALLOWED, TIMEOUT
         # 讀規劃表當下的版本（她可能已經手改過），讀不到才退回小兔最後那則訊息
@@ -1269,14 +1412,36 @@ def process_task(cfg, tok, task):
             fb_caption, fb_plan = parse_maker_output(last_message_text(cfg, tok, tid, 'maker'))
             final_copy = final_copy or fb_caption
             card_plan = card_plan or fb_plan
+        # 2026-12-14 朱兒定：沒有 Card Plan 或有頁面缺「任務」「視覺」就不開工、不進 Canva，
+        # 也不讓小蝶自己從 Caption 整理；退回小兔只補 Card Plan（文案不動），同時推 LINE 通知她
+        probs = card_plan_problems(card_plan)
+        if probs:
+            retry = task.get('cardPlanRetry', 0) + 1
+            why = '、'.join(probs[:4]) + ('…' if len(probs) > 4 else '')
+            title = task.get('title', '')
+            if retry > CARD_PLAN_RETRY_MAX:
+                set_stage(cfg, tok, task, {
+                    'stage': 'waiting_human', 'waitingKind': 'needHuman',
+                    'waitingReason': f'小兔補了 {CARD_PLAN_RETRY_MAX} 次 Card Plan 還是不完整（{why}），小蝶沒有開工，麻煩你看一下',
+                    'resumeStage': 'designing', 'cardPlanRetry': retry, 'updatedAt': now_ms})
+                line_push(cfg, f'🙋「{title}」的 Card Plan 補了 {CARD_PLAN_RETRY_MAX} 次還是不完整（{why}），圖卡沒開工，到協作平台看一下')
+                return True
+            db_post(cfg, tok, ROOM, f'messages/{tid}', {
+                'role': 'system', 'createdAt': now_ms,
+                'text': f'Card Plan 不完整（{why}），小蝶先不開工，退回小兔補寫 Card Plan（文案不動）。'})
+            set_stage(cfg, tok, task, {'stage': 'making', 'cardPlanOnly': True,
+                                       'cardPlanRetry': retry, 'updatedAt': now_ms})
+            line_push(cfg, f'🦋「{title}」（{task.get("postDate","")} 發）的 Card Plan 不完整（{why}），'
+                           f'小蝶先不開工，已退回小兔補寫，補好會自動接著做圖')
+            return True
         if not card_text:
             card_text = card_plan_text(card_plan)
         prompt = DESIGNER_PROMPT.format(
             title=task.get('title') or '', type_label=type_label,
             card_spec='%s（%s）' % (CARD_TYPE_LABEL[card_type], expected_pages(card_type)),
             final_copy=final_copy,
-            card_text=card_text or '（沒有圖卡文字，照下面「Card Plan 缺漏」那段處理）',
-            card_plan=card_plan or '（這篇沒有圖卡腳本，照下面「Card Plan 缺漏」那段自己重整）')
+            card_text=card_text,
+            card_plan=card_plan)
     else:
         return False
 
@@ -1289,11 +1454,26 @@ def process_task(cfg, tok, task):
         db_patch(cfg, tok, ROOM, f'tasks/{tid}', {'processingRole': None, 'processingStartedAt': None})
         raise
     except Exception as e:
+        why = f'超過 {timeout // 60} 分鐘沒做完' if isinstance(e, subprocess.TimeoutExpired) else str(e)[:200]
+        tries = (task.get('errRetry') or 0) + 1
+        now_ms = int(time.time() * 1000)
+        print(f"{time.strftime('%F %T')} {tid} / {role} 失敗第 {tries} 次：{why[:120]}")
+        if tries <= ERR_RETRY_MAX:
+            # 先安靜重試，不打擾她；階段留著，run_round 會等到 retryAt 才再排進來
+            db_patch(cfg, tok, ROOM, f'tasks/{tid}', {
+                'errRetry': tries, 'retryAt': now_ms + ERR_RETRY_GAP * 1000,
+                'processingRole': None, 'processingStartedAt': None})
+            return True
         set_stage(cfg, tok, task, {
             'stage': 'waiting_human', 'waitingKind': 'error',
-            'waitingReason': f'{ROLE_LABEL[role]}小幫手這輪跑失敗了：{str(e)[:200]}',
+            'waitingReason': f'{ROLE_LABEL[role]}試了 {tries} 次都沒成功：{why}',
             'resumeStage': stage, 'updatedAt': now_ms})
-        line_push(cfg, f'⚠️「{task.get("title","")}」的{ROLE_LABEL[role]}小幫手跑失敗了，麻煩到協作平台看一下')
+        line_push(cfg, f'⚠️「{task.get("title","")}」（{task.get("postDate","")} 發）的{ROLE_LABEL[role]}試了 {tries} 次都沒成功，'
+                       f'先停下來了。到協作平台按「確認，繼續」就會再試：\n{AGENT_HUB_URL}?task={tid}')
+        if SIMPLE_FLOW and role == 'maker' and task.get('batch'):
+            notify_written(cfg, tok, task)
+        if role == 'designer':
+            notify_designed(cfg, tok, task)
         return True
 
     need_human = parse_need_human(out)
@@ -1336,7 +1516,20 @@ def process_task(cfg, tok, task):
         # 2026-09-18 起小兔交兩份：Caption 進規劃表的 ig 欄，Card Plan 另存給小蝶。
         # 舊格式（沒有標記）整份會被當成 caption，行為跟以前一樣。
         caption, card_plan = parse_maker_output(out)
-        patch = {'stage': 'awaiting_window' if SIMPLE_FLOW else 'reading', 'updatedAt': now_ms}
+        plan_only = bool(task.get('cardPlanOnly'))
+        if plan_only:
+            # 只補 Card Plan：一月一看直接回等做圖窗口（快到發文日會馬上接著做圖）；四關流程照規範要小狐通過
+            next_stage = 'awaiting_window' if SIMPLE_FLOW else 'reviewing'
+        else:
+            next_stage = 'awaiting_window' if SIMPLE_FLOW else 'reading'
+        was_fix = bool(task.get('cardFix'))
+        patch = {'stage': next_stage, 'cardPlanOnly': None, 'cardFix': None, 'updatedAt': now_ms}
+        # 2026-12-25：圖卡字數由程式檢查，超過就自動退回縮短一次，不用朱兒在 Canva 救
+        long_txt = card_text_problems(card_plan)
+        if long_txt and (task.get('cardFixTry') or 0) < CARD_FIX_MAX:
+            patch.update({'stage': 'making', 'cardPlanOnly': True, 'cardFix': '\n'.join('- ' + x for x in long_txt),
+                          'cardFixTry': (task.get('cardFixTry') or 0) + 1})
+            print(f"{time.strftime('%F %T')} {tid} 圖卡字太長 {len(long_txt)} 處，退回縮短")
         plan = parse_plan(out)
         if plan:
             patch['plan'] = plan
@@ -1349,12 +1542,17 @@ def process_task(cfg, tok, task):
         set_stage(cfg, tok, task, patch)
         if task.get('hySocialId'):
             # cardText 是「只有要印上去的字」，規劃表上她可以直接改，小蝶以她改過的為準
-            hy_patch = {'ig': caption, 'cardType': card_type}
+            hy_patch = {'cardType': card_type}
+            if not plan_only or not (hy_post.get('ig') or '').strip():
+                hy_patch['ig'] = caption       # 只補 Card Plan 時不動她定稿的文案
             if card_plan:
                 hy_patch['cardPlan'] = card_plan
                 hy_patch['cardText'] = card_plan_text(card_plan)
+            script = _tagged_block(out, 'VIDEO_SCRIPT')
+            if script and not plan_only:
+                hy_patch['videoScript'] = script
             db_patch(cfg, tok, HY_ROOM, f'posts/{task["hySocialId"]}', hy_patch)
-        if SIMPLE_FLOW:
+        if SIMPLE_FLOW and patch['stage'] != 'making' and (not plan_only or was_fix):
             notify_written(cfg, tok, task)
     elif role == 'reviewer':
         verdict = parse_verdict(out)
@@ -1386,7 +1584,10 @@ def process_task(cfg, tok, task):
         if task.get('hySocialId'):
             db_patch(cfg, tok, HY_ROOM, f'posts/{task["hySocialId"]}', {'link': canva_url, 'lastAuditAt': now_ms})
         set_stage(cfg, tok, task, {'stage': 'done', 'canvaUrl': canva_url, 'updatedAt': now_ms})
-        line_push(cfg, f'🎨「{task.get("title","")}」的圖卡做好了\n\nCanva 編輯：{canva_url}')
+        if task.get('batchGo') and design_go(cfg, tok).get(task['batchGo']):
+            notify_designed(cfg, tok, task)
+        else:
+            line_push(cfg, f'🎨「{task.get("title","")}」的圖卡做好了\n\nCanva 編輯：{canva_url}')
     return True
 
 
@@ -1490,29 +1691,73 @@ def process_group_chat(cfg, tok, msgs):
                    f'小兔開始寫，排在 {post_date}')
 
 
+def design_go(cfg, tok):
+    """規劃表上按過「這個月看完了，開始做圖」的月份（{'2027-02': 時間}）。"""
+    return db_get(cfg, tok, HY_ROOM, 'designGo') or {}
+
+
 def check_design_window(cfg, tok):
-    """awaiting_window 的任務，離發布日剩不到 DESIGN_WINDOW_DAYS 天（或已經過期）就推進到「製圖」。
+    """awaiting_window 的任務，離發布日剩不到 DESIGN_WINDOW_DAYS 天（或已經過期），
+    或朱兒按過「這個月看完了，開始做圖」，就推進到「製圖」。
     純資料庫操作、沒有 claude -p 呼叫，每輪都可以做，不佔「一次只跑一件」的名額。"""
-    tasks = db_get(cfg, tok, ROOM, 'tasks') or {}
-    today = date.today()
-    for tid, t in tasks.items():
-        if not isinstance(t, dict) or t.get('stage') != 'awaiting_window':
+    waiting = {tid: t for tid, t in (db_get(cfg, tok, ROOM, 'tasks') or {}).items()
+               if isinstance(t, dict) and t.get('stage') == 'awaiting_window'}
+    if not waiting:
+        return
+    posts = db_get(cfg, tok, HY_ROOM, 'posts') or {}
+    if not posts:
+        return      # 讀不到規劃表時不要誤判成「她全刪了」
+    go, today = design_go(cfg, tok), date.today()
+    for tid, t in waiting.items():
+        t = dict(t); t['id'] = tid
+        now_ms = int(time.time() * 1000)
+        p = posts.get(t.get('hySocialId')) if t.get('hySocialId') else None
+        # 一月一看：她在規劃表把不要的整篇刪掉，這篇就不做圖、直接結束
+        if t.get('hySocialId') and not p:
+            # 不能用 set_stage：它會順手寫規劃表那張卡，等於把她刪掉的貼文又生回來
+            db_patch(cfg, tok, ROOM, f'tasks/{tid}', {'stage': 'done', 'cancelled': True, 'updatedAt': now_ms})
+            print(f"{time.strftime('%F %T')} {tid} 規劃表已刪除，不做圖")
             continue
+        p = p or {}
+        if p.get('noDesign'):
+            continue
+        if has_video(p):
+            set_stage(cfg, tok, t, {'stage': 'done', 'updatedAt': now_ms})   # 影片好了，不用備用圖卡
+            continue
+        # 日期以規劃表為準，她會直接在月曆上拖
+        ds = p.get('date') or t.get('postDate') or ''
         try:
-            pd = date.fromisoformat(t.get('postDate') or '')
+            pd = date.fromisoformat(ds)
         except ValueError:
             continue  # 沒填發布日就先不推，留給她自己在網頁上處理
-        if (pd - today).days <= DESIGN_WINDOW_DAYS:
-            t = dict(t); t['id'] = tid
-            # 一月一看：她在規劃表把不要的整篇刪掉，這篇就不做圖、直接結束
-            if t.get('hySocialId') and not db_get(cfg, tok, HY_ROOM, f'posts/{t["hySocialId"]}'):
-                # 不能用 set_stage：它會順手寫規劃表那張卡，等於把她刪掉的貼文又生回來
-                db_patch(cfg, tok, ROOM, f'tasks/{tid}', {'stage': 'done', 'cancelled': True,
-                                                          'updatedAt': int(time.time() * 1000)})
-                print(f"{time.strftime('%F %T')} {tid} 規劃表已刪除，不做圖")
-                continue
-            set_stage(cfg, tok, t, {'stage': 'designing', 'updatedAt': int(time.time() * 1000)})
-            print(f"{time.strftime('%F %T')} {tid} 進入製圖窗口，推進到 designing")
+        by_go = bool(go.get(ds[:7]))
+        if by_go or (pd - today).days <= DESIGN_WINDOW_DAYS:
+            set_stage(cfg, tok, t, {'stage': 'designing', 'postDate': ds, 'updatedAt': now_ms,
+                                    'batchGo': ds[:7] if by_go else None})
+            print(f"{time.strftime('%F %T')} {tid} 進入製圖窗口，推進到 designing" + ('（整月一次做）' if by_go else ''))
+
+
+def notify_designed(cfg, tok, task):
+    """整月一次做圖：那個月的圖全部做完才推一則 LINE（中間不一篇一篇吵她）。"""
+    ym = task.get('batchGo')
+    if not ym or not design_go(cfg, tok).get(ym):
+        return
+    posts = [p for p in (db_get(cfg, tok, HY_ROOM, 'posts') or {}).values()
+             if isinstance(p, dict) and (p.get('date') or '').startswith(ym) and not p.get('done') and not p.get('noDesign')]
+    posts = [p for p in posts if not has_video(p)]
+    left = [p for p in posts if not (p.get('link') or '').strip() and p.get('agentStage') != 'waiting_human'
+            and ((p.get('ig') or '').strip() or p.get('agentStage'))]
+    if left:
+        return
+    posts.sort(key=lambda p: p.get('date', ''))
+    ready = [p for p in posts if (p.get('link') or '').strip()]
+    stuck = [p for p in posts if not (p.get('link') or '').strip() and p.get('agentStage') == 'waiting_human']
+    db_patch(cfg, tok, HY_ROOM, 'designGo', {ym: None})
+    msg = f'🎨 {int(ym[5:])} 月的圖卡好了，共 {len(ready)} 篇\n\n'
+    msg += '\n\n'.join(f'{p.get("date","")[5:].replace("-","/")} {p.get("title","")}\n{p["link"]}' for p in ready)
+    if stuck:
+        msg += '\n\n還有 ' + '、'.join(f'「{p.get("title","")}」' for p in stuck) + ' 卡住，到協作平台看一下'
+    line_push(cfg, msg + '\n\n看過沒問題就可以一次排程')
 
 
 def check_owner_reminder(cfg, tok):
@@ -1547,7 +1792,7 @@ def notify_written(cfg, tok, task):
                        f'想改字直接改，發布前 {DESIGN_WINDOW_DAYS} 天會照你改過的版本做圖')
         return
     tasks = db_get(cfg, tok, ROOM, 'tasks') or {}
-    mine = [t for t in tasks.values() if isinstance(t, dict) and t.get('batch') == batch]
+    mine = [t for t in tasks.values() if isinstance(t, dict) and t.get('batch') == batch and not t.get('cancelled')]
     if any(t.get('stage') in ('planning', 'making', 'reading', 'reviewing') for t in mine):
         return
     prop = db_get(cfg, tok, ROOM, f'proposals/{batch}') or {}
@@ -1555,8 +1800,9 @@ def notify_written(cfg, tok, task):
         return
     db_patch(cfg, tok, ROOM, f'proposals/{batch}', {'notified': True})
     y, m = batch.split('-')
-    line_push(cfg, f'📝 {int(m)} 月禾言社群 {len(mine)} 篇寫好了，到規劃表看一遍：\n{HY_URL}\n\n'
-                   f'想改字直接在規劃表改，不要的整篇刪掉，不用按確認。\n發布前 {DESIGN_WINDOW_DAYS} 天會照你改過的版本自動做圖')
+    line_push(cfg, f'📝 {int(m)} 月禾言社群 {sum(t.get("stage") != "waiting_human" for t in mine)} 篇寫好了，到規劃表看一遍：\n{HY_URL}\n\n'
+                   f'想改字直接改，不要的整篇刪掉。看完按上面的「這個月看完了，開始做圖」，整個月的圖會一次做好。\n'
+                   f'沒按也沒關係，發布前 {DESIGN_WINDOW_DAYS} 天會自動做')
 
 
 def create_batch_tasks(cfg, tok, target_key, items, theme=''):
@@ -1695,6 +1941,7 @@ def check_design_due(cfg, tok):
     純資料庫操作，不吃額度，每輪都可以做。"""
     posts = db_get(cfg, tok, HY_ROOM, 'posts') or {}
     today = date.today()
+    go = design_go(cfg, tok)
     cands = []
     for pid, p in posts.items():
         if not isinstance(p, dict) or p.get('done'):
@@ -1703,8 +1950,8 @@ def check_design_due(cfg, tok):
             continue                      # 沒文案不能做圖
         if p.get('noDesign'):
             continue                      # 2026-11-17：她決定收掉、只當備用稿的，不自動做圖
-        if (p.get('link') or '').strip():
-            continue                      # 已經有圖卡了
+        if (p.get('link') or '').strip() or has_video(p):
+            continue                      # 已經有圖卡（或影片）了
         stage = p.get('agentStage')
         if stage and stage != 'done':
             continue                      # 正在被處理中，別重複建（少了這條會每分鐘建一筆）
@@ -1713,7 +1960,7 @@ def check_design_due(cfg, tok):
         except ValueError:
             continue                      # 沒填發布日就不自動動它
         left = (pd - today).days
-        if left > DESIGN_WINDOW_DAYS:
+        if left > DESIGN_WINDOW_DAYS and not go.get(p['date'][:7]):
             continue
         cands.append((p.get('date'), pid, p, left))
     if not cands:
@@ -1727,6 +1974,7 @@ def check_design_due(cfg, tok):
         'goal': p.get('goal', ''),
         'brief': f'文案已經在規劃表上定稿，{when}，自動開工做圖卡。',
         'stage': 'designing', 'round': 0, 'hySocialId': pid,
+        'batchGo': p['date'][:7] if go.get(p['date'][:7]) else None,
         'createdAt': now_ms, 'updatedAt': now_ms,
     })
     db_post(cfg, tok, ROOM, f'messages/{task_id}', {
@@ -1734,7 +1982,8 @@ def check_design_due(cfg, tok):
         'createdAt': now_ms})
     db_patch(cfg, tok, HY_ROOM, f'posts/{pid}', {'agentStage': 'designing', 'agentTaskId': task_id})
     print(f"{time.strftime('%F %T')} 自動開工製圖 / {p.get('title','')} / {p.get('date','')}")
-    line_push(cfg, f'🦋 小蝶開工做「{p.get("title","")}」的圖卡了（{p.get("date","")} 要發，{when}）')
+    if not go.get(p['date'][:7]):
+        line_push(cfg, f'🦋 小蝶開工做「{p.get("title","")}」的圖卡了（{p.get("date","")} 要發，{when}）')
 
 
 def check_publish_reminder(cfg, tok):
@@ -1778,37 +2027,38 @@ PROPOSAL_PROMPT = """你是「小梟」，禾言數位行銷社群規劃團隊�
 
 ## 先讀（2026-11-17 起的定位，**一切以這份為準**）
 `200_Reference/writing-samples/禾言社群-好貼文手冊.md` 第 1 章：
-- 說話對象：**自己在投廣告的人**（老闆本人或小編，自己開後台在投）
-- 只寫三個系列，類型欄只能填這三個：
-  - 平台新消息（2 篇）：Meta／Google／LINE **有正式公告**的改變。上網查最近一兩個月的官方公告，查不到就不排
-  - 後台常見設錯（1～2 篇）：陪跑、接手帳戶最常看到的設定錯誤
-  - 數字怎麼看（1 篇）：一次只講一個數字或一個判斷
-- 一個月 4～5 篇，**每週二一篇**（{target_month}的週二日期你自己算），三個系列交錯排，同系列不要連著兩週
+- 說話對象：**有在花廣告費的老闆**（自己投、請人投都算），共同煩惱是「錢有沒有白花」
+- 只寫四個系列，類型欄只能填這四個，**每個系列一個月各一篇**，那個月有第 5 個週二就多一篇廣告健檢：
+  - 老闆怎麼選（輪播）：花錢之前的選擇，自己投、代操、陪跑、預算怎麼放。最後明確邀請私訊
+  - 陪跑現場（短影音）：老闆常說的一句話或常卡住的情境。只寫常見情境，不寫成某一位客戶的故事，不寫認得出是誰的產業＋地區
+  - 廣告健檢（輪播）：一個常見設定錯誤，或一個看不懂的數字
+  - 平台新消息（短影音）：Meta／Google／LINE **有正式公告**的改變。上網查最近一兩個月的官方公告，查不到就換題
+- **每週二一篇**（{target_month}的週二日期你自己算），**輪播、短影音一週換一種**，不要連兩週同一種
 - 不排純祝福的節慶貼文；當月有檔期（雙 11、母親節之類），寫成實用版放進系列裡、排在檔期前
-- 不排陪跑宣傳文
+- 不排在賣服務的宣傳文，「老闆怎麼選」也是站在老闆的角度幫他選
 - 朱兒參考的 IG 帳號 drama_mamahow：看最多的就是平台新消息，只學方向，不抄題目
 
 這個月＋上個月已經在禾言規劃表裡的內容（**不要撞題**）：
 {existing_posts}
 
 ## 題材庫：老闆關心清單
-只挑「自己在投廣告的人」會遇到的那幾條；「朱兒拿掉的」不要用。
+從「錢有沒有白花」這個煩惱出發來挑；「朱兒拿掉的」不要用。
 
 {boss_list}
 
 {group_notes}
 ## 先訂本月主題（2026-11-17 朱兒定）
 4～5 篇都要圍繞**同一個主題**，讓讀者一個月連著看是一條線（例如 12 月「年底檔期怎麼投才不浪費」）。
-- 主題從「自己在投廣告的人這個月最會碰到的事」挑：當月檔期、季節性的成本變化、平台剛上的大改變
-- 三個系列都從主題切進去；平台新消息要跟主題扯得上才排，扯不上的新消息寧可換題
+- 主題從「有在花廣告費的老闆這個月最煩的事」挑：當月檔期、季節性的成本變化、平台剛上的大改變
+- 四個系列都從主題切進去；平台新消息要跟主題扯得上才排，扯不上的新消息寧可換題
 - 主題寫成一句話，讀者看得懂、不用專業名詞
 
 ## 輸出格式（第一行是主題，接著每篇一行，用全形｜分隔，不要換別的符號）
 主題=一句話
-N. 日期=YYYY-MM-DD｜類型=三個系列其中之一｜標題=XXX｜方向=一句話說明這篇唯一的判斷｜為什麼想看=自己在投的人遇到什麼、看完能做什麼
+N. 日期=YYYY-MM-DD｜類型=四個系列其中之一｜標題=XXX｜方向=一句話說明這篇唯一的判斷｜為什麼想看=老闆遇到什麼、看完能做什麼
 
 - 平台新消息那幾篇，「方向」裡要寫出是哪個平台、哪個公告、大約什麼時候
-- **標題寫成自己在投的人會講的一句話**（例如「訊息廣告一直沒人問？先看歡迎訊息有沒有設」），
+- **標題寫成老闆會講的一句話**（例如「優惠結束了，廣告還在打折？」），
   不要只寫大主題、只有專業名詞
 - 一篇只講一件事
 
@@ -2131,6 +2381,8 @@ def run_round(cfg, tok):
     tasks = db_get(cfg, tok, ROOM, 'tasks') or {}
     for tid, t in tasks.items():
         if isinstance(t, dict) and t.get('stage') in ('planning', 'making', 'reading', 'reviewing', 'designing'):
+            if (t.get('retryAt') or 0) > time.time() * 1000:
+                continue          # 剛失敗過，等時間到再試
             t = dict(t); t['id'] = tid
             jobs.append((t.get('updatedAt', t.get('createdAt', 0)), 'task', t))
 

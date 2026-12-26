@@ -12,7 +12,8 @@
   --ink:#5B3C46; --ink2:#8C6B76; --ink3:#B79AA4;
   --line:#F6DCE4;
   --view:#9C8FD8; --teach:#7FB6E0; --life:#FFB86B; --coach:#6FC79A;
-  --news:#E0769A; --fix:#3FA7A0; --num:#C99A2E;  /* 2026-11-17 三個固定系列 */
+  --news:#E0769A; --fix:#3FA7A0; --num:#C99A2E;  
+  --pick:#8E7CC3; --live:#4E9FC9;  /* 2026-12-25 四個固定系列（廣告健檢沿用 fix 的綠） */
   --shadow:0 2px 10px rgba(232,150,178,.13);
   --shadow-l:0 6px 22px rgba(232,150,178,.20);
   --r:18px;
@@ -50,7 +51,21 @@ header.top .sub{font-size:12px;color:var(--ink3);margin-left:2px;font-weight:400
   padding:4px 6px;box-shadow:var(--shadow)}
 .monthnav button{width:28px;height:28px;border-radius:99px;color:var(--ink3);font-size:16px}
 .monthnav button:hover{background:var(--pink-xl);color:var(--pink-d)}
-.monthnav span{font-size:14px;font-weight:700;padding:0 6px;min-width:92px;text-align:center}
+.monthnav .mbtn{width:auto;font-size:14px;font-weight:700;padding:0 10px;min-width:112px;text-align:center;color:var(--ink)}
+.tiny{font-size:12px;color:var(--ink2)}
+.monthwrap{position:relative}
+.backnow{font-size:12px;font-weight:700;color:var(--pink-d);background:#fff;padding:7px 12px;border-radius:99px;box-shadow:var(--shadow)}
+.monthpick{position:absolute;left:0;top:calc(100% + 6px);z-index:40;background:#fff;border-radius:16px;padding:12px;
+  width:min(300px,calc(100vw - 32px));box-shadow:0 10px 30px rgba(120,60,85,.22)}
+.monthpick .yr{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.monthpick .yr button{padding:6px 14px;border-radius:99px;font-size:13px;font-weight:700;color:var(--ink2);background:var(--pink-xl)}
+.monthpick .yr button.on{background:var(--pink);color:#fff}
+.monthpick .mo{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.monthpick .mo button{padding:8px 0;border-radius:10px;font-size:13px;font-weight:700;color:var(--ink);background:var(--bg,#FFF7F9);line-height:1.35}
+.monthpick .mo button small{display:block;font-size:10.5px;font-weight:400;color:var(--ink3)}
+.monthpick .mo button.none{color:var(--ink3);font-weight:400}
+.monthpick .mo button.now{box-shadow:inset 0 0 0 2px var(--pink)}
+.monthpick .mo button.on{background:var(--pink);color:#fff}.monthpick .mo button.on small{color:#fff}
 .seg{display:flex;background:#fff;border-radius:99px;padding:3px;box-shadow:var(--shadow)}
 .seg button{padding:6px 15px;border-radius:99px;font-size:13px;font-weight:700;color:var(--ink3)}
 .seg button.on{background:var(--pink);color:#fff}
@@ -64,6 +79,7 @@ header.top .sub{font-size:12px;color:var(--ink3);margin-left:2px;font-weight:400
 .t-view{background:var(--view)}  .t-teach{background:var(--teach)}
 .t-life{background:var(--life)}  .t-coach{background:var(--coach)}
 .t-news{background:var(--news)}  .t-fix{background:var(--fix)}  .t-num{background:var(--num)}
+.t-pick{background:var(--pick)}  .t-live{background:var(--live)}
 .t-etc{background:var(--ink3)}
 
 /* ---------- 月曆上方的議題統計 ---------- */
@@ -118,6 +134,11 @@ header.top .sub{font-size:12px;color:var(--ink3);margin-left:2px;font-weight:400
 .ev.c-view{border-left-color:var(--view)}  .ev.c-teach{border-left-color:var(--teach)}
 .ev.c-life{border-left-color:var(--life)}  .ev.c-coach{border-left-color:var(--coach)}
 .ev.c-news{border-left-color:var(--news)}  .ev.c-fix{border-left-color:var(--fix)}  .ev.c-num{border-left-color:var(--num)}
+.ev.c-pick{border-left-color:var(--pick)}  .ev.c-live{border-left-color:var(--live)}
+.gobar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:10px;font-size:14px}
+.gobar[hidden]{display:none}
+.gobar button{background:var(--pink-d);color:#fff;font-weight:600;border-radius:99px;padding:9px 18px}
+.gobar button.off{background:none;color:var(--ink2);text-decoration:underline;padding:6px}
 .ev.c-etc{border-left-color:var(--ink3)}
 
 /* ---------- 卡片 ---------- */
@@ -238,9 +259,13 @@ td.editing{background:#fff !important}
 </header>
 
 <div class="bar">
-  <div class="monthnav">
-    <button id="prevM">‹</button><span id="mLabel">2026 年 9 月</span><button id="nextM">›</button>
+  <div class="monthwrap" id="monthWrap">
+    <div class="monthnav">
+      <button id="prevM" aria-label="上個月">‹</button><button class="mbtn" id="mLabel" aria-expanded="false" title="選年份和月份"></button><button id="nextM" aria-label="下個月">›</button>
+    </div>
+    <div class="monthpick" id="monthPick" hidden></div>
   </div>
+  <button class="backnow" id="backNow" hidden>回到這個月</button>
   <div class="seg">
     <button data-view="cal" class="on">月曆</button>
     <button data-view="list">卡片</button>
@@ -252,6 +277,7 @@ td.editing{background:#fff !important}
 
 <div id="viewCal">
   <div class="monththeme" id="calTheme" hidden></div>
+  <div class="gobar" id="goBar" hidden></div>
   <div class="statwrap" id="calStats"></div>
   <div class="calwrap"><div class="cal" id="cal"></div></div>
 </div>
@@ -267,8 +293,9 @@ td.editing{background:#fff !important}
       <div style="flex:1;min-width:130px">
         <label>內容類型</label>
         <select id="fType">
-          <option>平台新消息</option><option>後台常見設錯</option><option>數字怎麼看</option>
-          <optgroup label="舊類型（2026-11-17 前）">
+          <option>老闆怎麼選</option><option>陪跑現場</option><option>廣告健檢</option><option>平台新消息</option>
+          <optgroup label="舊類型">
+          <option>後台常見設錯</option><option>數字怎麼看</option>
           <option>觀點/趨勢</option><option>教學/新手</option>
           <option>日常/節慶</option><option>廣告顧問陪跑</option></optgroup><option>其他</option>
         </select>
@@ -283,13 +310,24 @@ td.editing{background:#fff !important}
       <textarea id="fIg"></textarea>
     </div>
     <div>
-      <div class="fieldhd"><label style="margin:0">圖卡形式</label></div>
+      <div class="fieldhd"><label style="margin:0">這篇做成什麼</label></div>
       <select id="fCardType">
-        <option value="carousel">輪播（4～6 頁）</option>
-        <option value="single">單張（一張圖就好）</option>
+        <option value="carousel">🖼 輪播（5～6 頁）</option>
+        <option value="single">🖼 單張（一張圖就好）</option>
+        <option value="video">🎬 短影音（30～45 秒）</option>
       </select>
       <div class="tiny" style="margin-top:4px;opacity:.7">
-        節慶類預設單張；日常那種有趣的廣告話題想做成輪播，改這裡就好</div>
+        陪跑現場、平台新消息預設短影音，其他預設輪播，想換改這裡就好</div>
+    </div>
+    <div id="videoBox" hidden>
+      <div class="fieldhd"><label style="margin:0">🎬 口白稿（一行一句）</label>
+        <span class="tiny" id="vsLen" style="opacity:.7"></span>
+        <button class="copy" data-copy="videoScript">複製</button></div>
+      <textarea id="fVideoScript" placeholder="小兔寫文案時會一起寫好，配音照這份唸，可以直接改"></textarea>
+      <label style="margin-top:10px">影片連結</label>
+      <input type="text" id="fVideoUrl" placeholder="影片做好後貼在這裡">
+      <div class="tiny" style="margin-top:4px;opacity:.7">
+        影片連結還空著的話，會照下面的圖卡文字多做一份輪播備用，不會開天窗</div>
     </div>
     <div>
       <div class="fieldhd"><label style="margin:0">圖卡文字（印在圖上的字）</label>
@@ -350,8 +388,20 @@ const LS_KEY = 'hy_social_posts';
 /* 內容類型（2026-08-13 改成這四類 ＋ 其他）
    class 選擇器用英文 slug，因為名稱裡有斜線 */
 /* 2026-11-17 改成三個固定系列（跟自己在投廣告的人說話）。舊四類保留給舊貼文，不搬資料 */
-const SERIES = ['平台新消息','後台常見設錯','數字怎麼看'];
+/* 2026-12-25 改成四個系列（跟有在花廣告費的老闆說話），11/17 的三系列只剩平台新消息沿用 */
+const SERIES = ['老闆怎麼選','陪跑現場','廣告健檢','平台新消息'];
+const SERIES_FMT = { '老闆怎麼選':'輪播', '陪跑現場':'短影音', '廣告健檢':'輪播', '平台新消息':'短影音' };
+const FMT_FROM = '2027-02-01';   // 2 月才開始用新系列；1 月以前的平台新消息還是輪播
+/* fmt＝她自己點的形式（輪播／單張／短影音），沒點過就照系列給。背景程式 is_video() 是同一套規則，要手動對齊 */
+const fmtOf = p => p.fmt || ((p.date||'') >= FMT_FROM ? (SERIES_FMT[p.type] || '') : '');
+const isVideo = p => fmtOf(p) === '短影音';
+/* v＝carousel／single／video。短影音的圖卡形式仍記輪播，影片來不及時備用的圖照這個做 */
+function setFmt(p, v){
+  p.fmt = { video:'短影音', single:'單張' }[v] || '輪播';
+  p.cardType = v === 'video' ? 'carousel' : v;
+}
 const SLUG = {
+  '老闆怎麼選':'pick', '陪跑現場':'live', '廣告健檢':'fix',
   '平台新消息':'news', '後台常見設錯':'fix', '數字怎麼看':'num',
   '觀點/趨勢':'view', '教學/新手':'teach',
   '日常/節慶':'life', '廣告顧問陪跑':'coach', '其他':'etc'
@@ -1009,7 +1059,8 @@ fb:`『才跑兩天完全沒單，可以關掉了吧❓』✋
 
 /* ---------- 狀態 ---------- */
 let posts = {};              // { id: {date,type,title,goal,ig,fb,done} }
-let cur = { y:2026, m:9 };   // 目前看的月份
+const nowYM = () => { const t = new Date(); return { y:t.getFullYear(), m:t.getMonth()+1 }; };
+let cur = nowYM();           // 目前看的月份，每次打開都是當月（2026-12-26 朱兒要求）
 let view = 'cal';
 let editId = null;
 let _db=null,_ref=null,_set=null,_remove=null,_ready=false;
@@ -1058,7 +1109,29 @@ function renderStat(){
   const list = monthPosts();
   const done = list.filter(([,p]) => p.done).length;
   $('#stat').textContent = list.length ? `共 ${list.length} 篇・已發布 ${done} 篇` : '這個月還沒有內容';
-  $('#mLabel').textContent = `${cur.y} 年 ${cur.m} 月`;
+  $('#mLabel').textContent = `${cur.y} 年 ${cur.m} 月 ▾`;
+  const n = nowYM();
+  $('#backNow').hidden = n.y===cur.y && n.m===cur.m;
+  if(!$('#monthPick').hidden) renderMonthPick();
+}
+
+/* 月份選單：平常收著，點月份才打開；先分年份，再看那一年的 12 個月各幾篇 */
+let pickY = cur.y;
+function renderMonthPick(){
+  const n = nowYM(), cnt = {};
+  Object.values(posts).forEach(p => { const k = (p.date||'').slice(0,7); if(k) cnt[k] = (cnt[k]||0) + 1; });
+  const ys = [...new Set([n.y, cur.y, pickY, ...Object.keys(cnt).map(k => +k.slice(0,4))])].sort();
+  $('#monthPick').innerHTML =
+    `<div class="yr">${ys.map(y => `<button data-py="${y}" class="${y===pickY?'on':''}">${y}</button>`).join('')}</div>
+     <div class="mo">${Array.from({length:12}, (_,i) => {
+       const m = i+1, c = cnt[`${pickY}-${pad(m)}`] || 0;
+       return `<button data-pm="${m}" class="${c?'':'none'} ${pickY===n.y&&m===n.m?'now':''} ${pickY===cur.y&&m===cur.m?'on':''}">${m} 月<small>${c?c+' 篇':'—'}</small></button>`;
+     }).join('')}</div>`;
+}
+function toggleMonthPick(open){
+  $('#monthPick').hidden = !open;
+  $('#mLabel').setAttribute('aria-expanded', open);
+  if(open){ pickY = cur.y; renderMonthPick(); }
 }
 
 /* 月曆上方的議題統計，照她試算表最上面那塊：每一類各排幾篇 */
@@ -1070,8 +1143,27 @@ function renderTheme(){
   el.hidden = !t;
   if(t) el.innerHTML = `<b>本月主題</b>　${esc(t)}`;
 }
+
+/* 看完一次做圖（2026-12-25）：按下去寫 designGo/{YYYY-MM}，背景程式看到就把這個月還沒有圖的一次做完，
+   全部做好才推一則 LINE，並自己把這個記號清掉。沒按照舊在發布前 3 天自動做。 */
+let designGo = {};
+function renderGo(){
+  const el = $('#goBar'); if(!el) return;
+  const ym = `${cur.y}-${pad(cur.m)}`;
+  const all = monthPosts().map(([,p]) => p).filter(p => !p.done && !p.noDesign);
+  const todo = all.filter(p => (p.ig||'').trim() && !(p.link||'').trim() && !(p.videoUrl||'').trim());
+  const writing = all.filter(p => ['planning','making','reading','reviewing'].includes(p.agentStage)).length;
+  const on = !!designGo[ym];
+  el.hidden = !on && !todo.length;
+  if(el.hidden) return;
+  el.innerHTML = on
+    ? `<span>🦋 圖卡製作中，還有 ${todo.length} 篇。Mac 要開著，全部好了會推 LINE 給你</span><button class="off" data-go="off">先不要做</button>`
+    : writing ? `<span>還有 ${writing} 篇在寫，寫好會推 LINE 給你</span>`
+    : `<button data-go="on">這個月看完了，開始做圖</button><span>${todo.length} 篇一次做好，圖會照你現在改好的字做</span>`;
+}
 function renderCalStats(){
   renderTheme();
+  renderGo();
   const list = monthPosts();
   const c = {};
   list.forEach(([,p]) => { const t = SLUG[p.type] ? p.type : '其他'; c[t] = (c[t]||0) + 1; });
@@ -1130,6 +1222,7 @@ function renderCal(){
              <span class="chip mini2 etc">社群(前台)</span>
              <span class="chip mini2 t-${slugOf(p.type)}">${esc(p.type||'其他')}</span>
            </div>
+           ${fmtOf(p) ? `<div class="evhead">${isVideo(p)?'🎬':'🖼'} ${fmtOf(p)}${p.videoUrl?'・影片好了':''}</div>` : ''}
            <span class="t" data-caltitle="${id}" title="點一下可以直接改標題">${esc(p.title||'（未命名）')}</span>
            ${p.headline ? `<div class="evhead">${esc(p.headline)}</div>` : ''}
            ${agentBadge(p)}
@@ -1154,6 +1247,7 @@ function renderList(){
       <div class="hd">
         <span class="dt">${+p.date.slice(5,7)}/${+p.date.slice(8,10)}（${wd}）</span>
         <span class="chip t-${slugOf(p.type)}">${esc(p.type||'其他')}</span>
+        ${fmtOf(p)?`<span class="tiny">${isVideo(p)?'🎬':'🖼'} ${fmtOf(p)}${p.videoUrl?'・影片好了':''}</span>`:''}
         ${p.done?'<span class="flag">✓ 已發布</span>':''}
         ${agentBadge(p)}
       </div>
@@ -1190,7 +1284,8 @@ const SHEET_ROWS = [
   { k:'format',n:'廣告格式' },
   { k:'copyCode', n:'文案編號' },
   { k:'copy',  n:'文案' },
-  { k:'cardType', n:'圖卡形式', cls:'tint' },
+  { k:'cardType', n:'這篇做成什麼', cls:'tint' },
+  { k:'videoScript', n:'口白稿<br>(短影音)' },
   { k:'cardText', n:'圖卡文字<br>(印在圖上的字)' },
   { k:'headline', n:'標題' },
   { k:'faq',   n:'歡迎語/<br>常見問題' }
@@ -1241,11 +1336,15 @@ function sheetCell(k, id, p){
         : `<div class="imgbox">還沒放素材圖</div>`;
     case 'cardType': {
       const ct = cardTypeOf(p);
+      if(isVideo(p)) return `<span class="chip" style="background:var(--live)">🎬 短影音</span>
+              <div class="tiny" style="margin-top:4px;opacity:.7">${p.videoUrl ? `<a href="${esc(p.videoUrl)}" target="_blank" rel="noopener">看影片</a>` : '30～45 秒，影片還沒好'}</div>`;
       return `<span class="chip" style="background:${ct==='single'?'var(--ink3)':'var(--ink2)'}">
                 ${CARD_TYPE_LABEL[ct]}</span>
               <div class="tiny" style="margin-top:4px;opacity:.7">
                 ${ct==='single' ? '一張圖就好' : '4～6 頁'}</div>`;
     }
+    case 'videoScript':
+      return isVideo(p) ? `<div class="copytxt">${esc(p.videoScript) || '<span class="none">還沒寫</span>'}</div>` : none;
     case 'cardText':
       return `<div class="copytxt">${esc(p.cardText) || '<span class="none">文案審閱通過後自動帶入，也可以自己寫</span>'}</div>`;
     case 'copy':
@@ -1265,7 +1364,7 @@ const CELL_EDIT = {
   name:'text', type:'select', title:'text', media:'text',   /* code 是自動算的，不給手改 */
   date:'date', link:'text', image:'text', format:'text', copyCode:'text',
   copy:'textarea', headline:'text', faq:'textarea',
-  cardType:'select', cardText:'textarea'
+  cardType:'select', cardText:'textarea', videoScript:'textarea'
 };
 
 function renderSheet(){
@@ -1313,10 +1412,10 @@ function openCellEdit(td){
     el = document.createElement('select');
     el.className = 'cellinput';
     if(key === 'cardType'){
-      const now = cardTypeOf(p);
-      Object.keys(CARD_TYPE_LABEL).forEach(v => {
+      const now = isVideo(p) ? 'video' : cardTypeOf(p);
+      [...Object.keys(CARD_TYPE_LABEL), 'video'].forEach(v => {
         const o = document.createElement('option');
-        o.value = v; o.textContent = CARD_TYPE_LABEL[v];
+        o.value = v; o.textContent = CARD_TYPE_LABEL[v] || '短影音';
         if(v === now) o.selected = true;
         el.appendChild(o);
       });
@@ -1352,6 +1451,7 @@ function openCellEdit(td){
       const v = el.value;
       if(key === 'copy') p.ig = v;
       else if(key === 'date'){ if(v) p.date = v; }
+      else if(key === 'cardType') setFmt(p, v);
       else p[key] = (kind === 'textarea') ? v : v.trim();
       push();
     }
@@ -1432,7 +1532,11 @@ function openEdit(id){
   $('#fTitle').value = p.title || '';
   $('#fGoal').value = p.goal || '';
   $('#fIg').value = p.ig || '';
-  $('#fCardType').value = cardTypeOf(p);
+  fmtTouched = !!p.fmt;
+  $('#fCardType').value = isVideo(p) ? 'video' : cardTypeOf(p);
+  $('#fVideoScript').value = p.videoScript || '';
+  $('#fVideoUrl').value = p.videoUrl || '';
+  syncVideoBox();
   $('#fCardText').value = p.cardText || '';
   $('#fCode').value     = autoCode(p, id) || '（存檔後自動編）';
   $('#fCopyCode').value = p.copyCode || '';
@@ -1448,6 +1552,21 @@ function openEdit(id){
   $('#delBtn').style.display = posts[id] ? '' : 'none';
   $('#mask').classList.add('on');
 }
+/* 短影音才露出口白稿；秒數用一秒約 4.5 個字粗估 */
+function syncVideoBox(){
+  $('#videoBox').hidden = $('#fCardType').value !== 'video';
+  const n = $('#fVideoScript').value.replace(/[\s，。？！、：；「」（）*,.?!]/g,'').length;
+  $('#vsLen').textContent = n ? `約 ${Math.round(n/4.5)} 秒` : '';
+}
+let fmtTouched = false;
+$('#fCardType').onchange = () => { fmtTouched = true; syncVideoBox(); };
+$('#fType').onchange = $('#fDate').onchange = () => {   // 換系列或日期時，沒自己選過形式就跟著預設變
+  if(fmtTouched) return;
+  const p = { type:$('#fType').value, date:$('#fDate').value };
+  $('#fCardType').value = isVideo(p) ? 'video' : cardTypeOf(p);
+  syncVideoBox();
+};
+$('#fVideoScript').oninput = syncVideoBox;
 function closeEdit(){ $('#mask').classList.remove('on'); editId = null; }
 
 $('#saveBtn').onclick = () => {
@@ -1475,9 +1594,13 @@ $('#saveBtn').onclick = () => {
     link     : $('#fLink').value.trim(),
     faq      : $('#fFaq').value,
     star     : $('#fStar').classList.contains('on'),
-    cardType : $('#fCardType').value,
+    videoScript : $('#fVideoScript').value,
+    videoUrl : $('#fVideoUrl').value.trim(),
     cardText : $('#fCardText').value
   };
+  // 沒動過形式就不存，讓它繼續照系列的預設走
+  if(fmtTouched) setFmt(posts[editId], $('#fCardType').value);
+  else posts[editId].cardType = cardTypeOf(posts[editId]);
   const d = posts[editId].date;
   cur = { y:+d.slice(0,4), m:+d.slice(5,7) };   // 存到別的月份就跟著跳過去
   push(); closeEdit(); renderAll();
@@ -1499,7 +1622,7 @@ $('#forClaudeBtn').onclick = () => copyForClaude({
 }, $('#forClaudeBtn'), '複製這篇給 Claude', editId);
 
 $$('.copy[data-copy]').forEach(b => b.onclick = async () => {
-  const box = b.dataset.copy === 'cardText' ? $('#fCardText') : $('#fIg');
+  const box = { cardText:$('#fCardText'), videoScript:$('#fVideoScript') }[b.dataset.copy] || $('#fIg');
   const txt = box.value;
   try{ await navigator.clipboard.writeText(txt); }
   catch(e){ box.select(); document.execCommand('copy'); }
@@ -1539,6 +1662,15 @@ async function copyForClaude(p, btn, label, id){
 }
 
 document.addEventListener('click', async e => {
+  const go = e.target.closest('[data-go]');
+  if(go){
+    if(!_ready || !_db){ alert('還沒連上雲端，登入後再按一次'); return; }
+    const ym = `${cur.y}-${pad(cur.m)}`;
+    go.disabled = true;
+    try{ await _set(_ref(_db, `${ROOM}/designGo/${ym}`), go.dataset.go==='on' ? Date.now() : null); }
+    catch(err){ console.warn(err); setSync('err', err.message); go.disabled = false; }
+    return;
+  }
   // 圖文表裡把整篇（議題＋文案）複製成給 Claude 的格式
   const fc = e.target.closest('[data-forclaude]');
   if(fc){
@@ -1599,6 +1731,22 @@ function openCalTitleEdit(span){
 /* ---------- 工具列 ---------- */
 $('#prevM').onclick = () => { cur.m--; if(cur.m<1){cur.m=12;cur.y--;} renderAll(); };
 $('#nextM').onclick = () => { cur.m++; if(cur.m>12){cur.m=1;cur.y++;} renderAll(); };
+$('#mLabel').onclick = () => toggleMonthPick($('#monthPick').hidden);
+$('#backNow').onclick = () => { cur = nowYM(); renderAll(); };
+$('#monthPick').onclick = e => {
+  e.stopPropagation();        // 重畫後按鈕已不在畫面上，不擋的話會被當成點到外面
+  const y = e.target.closest('[data-py]'), m = e.target.closest('[data-pm]');
+  if(y){ pickY = +y.dataset.py; renderMonthPick(); }
+  if(m){ cur = { y:pickY, m:+m.dataset.pm }; toggleMonthPick(false); renderAll(); }
+};
+document.addEventListener('click', e => { if(!e.target.closest('#monthWrap')) toggleMonthPick(false); });
+document.addEventListener('keydown', e => { if(e.key==='Escape') toggleMonthPick(false); });
+// 手機主畫面切回來常常不會重新載入：離開超過 30 分鐘再回來，也跳回當月（正在編輯就不動）
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if(document.hidden){ hiddenAt = Date.now(); return; }
+  if(hiddenAt && Date.now()-hiddenAt > 30*60000 && !editId && !editingCell){ cur = nowYM(); renderAll(); }
+});
 $('#addBtn').onclick = () => {
   // 先不要寫進 posts，不然按取消會留下一筆空白貼文；按儲存才真的存進去
   openEdit(uid());
@@ -1661,6 +1809,7 @@ async function initFirebase(interactive){
   saveLocal(); renderAll();
 
   onValue(ref(_db, `${ROOM}/themes`), s => { themes = s.exists() ? s.val() : {}; renderTheme(); });
+  onValue(ref(_db, `${ROOM}/designGo`), s => { designGo = s.exists() ? s.val() : {}; renderGo(); });
   onValue(ref(_db, `${ROOM}/posts`), s => {
     const v = s.exists() ? s.val() : {};
     if(JSON.stringify(v) === JSON.stringify(posts)) return;
