@@ -153,7 +153,11 @@ Node.js 透過 nvm 安裝，路徑：`/Users/angela/.nvm/versions/node/v24.15.0/
 - **用途**：把 logo 一筆一筆畫出來做成短動畫（預設直式 1080×1920、6 秒、無聲），在本機算，不扣生成點數
 - **觸發**：「用品牌動畫包，把我的 logo 一筆一筆畫出來，品牌名是〈〉，給 IG 用」；先給定格圖，她點頭才出片
 - **專案放** `100_Todo/drafts/品牌動畫/<品牌名>-logo動畫/`（私人倉庫），**不放 `100_Todo/projects/`**（那裡會公開）；成片複製一份到下載資料夾
-- HyperFrames 技能維持只留 7 個，不照說明書重裝整套；使用紀錄回傳已關
+- HyperFrames 技能（2026-12-25 補裝）：核心 4 個（hyperframes、cli、registry、media-use）更新到新版，加裝 `figma`、`slideshow`、`remotion-to-hyperframes`、`reverse-any-video`、`style-sampling`；
+  舊的 core／animation／creative／keyframes 留著，剪片技能會用。**`reverse-any-video`、`style-sampling` 要 HyperFrames Pro（每月 25 美元）**，沒訂就用截圖仿風格
+- 更新 HyperFrames 技能：先備份再從官方 GitHub 複製進去，**不要跑 `npx skills add`**（`~/.agents/skills` 跟 `~/.claude/skills` 指同一處，會互相蓋）
+- 使用紀錄回傳已關；新版技能寫「沒說不要就送」，一律照舊不送
+- 禾言吉祥物是 logo 延伸出來的、是一體，動畫不要做成兩個角色並列（吉祥物版 2026-12-25 先暫停）
 - WAI（AI 生圖、配音，會扣點）沒接，純 logo 動畫用不到
 
 ---
