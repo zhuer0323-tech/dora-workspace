@@ -580,7 +580,7 @@ function renderChoosing(key, p){
       : `📅 ${+key.slice(5)} 月題目排好了，每篇勾一個觀點，勾完才開始寫`}</div>
     ${p.theme?`<div class="pangle" style="margin-bottom:8px"><b>本月主題：</b>${esc(p.theme)}</div>`:''}
     <div class="plist">${items.map((it,i)=>`<div class="pitem">
-      <span class="pdate">${esc(dateShort(it.date))}</span><span class="chip">${esc(it.pillar||'')} ${esc(PILLARS[it.pillar]||it.type||'')}</span>${it.slot==='hot'?' <span class="chip">🔥 熱點保留格，這篇是備用</span>':''}
+      <span class="pdate">${esc(dateShort(it.date))}</span><span class="chip">${esc(it.pillar||'')} ${esc(PILLARS[it.pillar]||it.type||'')}</span>${it.slot==='hot'?' <span class="chip">🔥 熱點保留格，這篇是備用</span>':''}${it.fmt==='短影音'?' <span class="chip">🎬 短影音，要錄口白</span>':''}
       <div style="margin-top:4px"><b style="font-size:14px">${esc(it.title)}</b></div>
       ${it.impact?`<div class="pangle">對品牌的影響：${esc(it.impact)}</div>`:''}
       ${opt(i,'A',esc(it.a||''),it.rec!=='B')}${opt(i,'B',esc(it.b||''),it.rec==='B')}${hot?'':opt(i,'skip','這篇先不要')}
@@ -724,6 +724,8 @@ function boardTodos(rows){
       const say = t.stage==='awaiting_topic' ? '挑一個開頭，小兔才會往下寫' : t.stage==='awaiting_owner' ? '看一遍文案和圖卡文字，確認後才做圖'+(t.reviewNote?'。'+t.reviewNote:'') : (t.waitingReason||'小幫手停住了，要你看一下');
       out.push(`<div class="todo"><div><b>${esc(dateShort(p.date))}「${name}」</b><span>${esc(say)}</span></div><button class="act" data-id="${t.id}">去處理</button></div>`);
     }
+    if(pid && !p.done && fmtOf(p)==='短影音' && (p.videoScript||'').trim() && !p.audioReady && !p.videoUrl && p.date>=today)
+      out.push(`<div class="todo"><div><b>🎙 ${esc(dateShort(p.date))}「${name}」要錄口白</b><span>口白稿和腳本步驟在規劃表那篇裡，錄好在那邊打勾</span></div><a class="act" href="../heyen-social/?m=${p.date.slice(0,7)}">去看口白稿</a></div>`);
     if(pid && !p.done && (p.link||p.videoUrl) && p.date<=today && p.date>=isoDay(-3))
       out.push(`<div class="todo"><div><b>${p.date===today?'今天要發':esc(dateShort(p.date))+' 要發的'}「${name}」</b><span>${p.date===today?'發完按一下，之後就不會再提醒':'還沒標成已發布，發了就按一下'}</span></div><button class="act" data-pub="${pid}">發好了</button></div>`);
   });

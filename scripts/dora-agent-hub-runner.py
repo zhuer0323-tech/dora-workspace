@@ -69,6 +69,7 @@ CARD_TYPE_DEFAULT = {'日常/節慶': 'single'}   # 沒列到的類型一律 car
 CARD_TYPE_LABEL = {'single': '單張', 'carousel': '輪播'}
 CAROUSEL_MIN, CAROUSEL_MAX = 5, 6   # 2026-10-09：首頁封面、末頁結尾 CTA 固定，最少 5 頁
 
+AUDIO_REMIND_DAYS = (10, 5)     # 短影音的口白還沒錄，離發布日剩這幾天各提醒一次
 OWNER_REMIND_DAYS = 2           # 等朱兒確認的稿，離發布日剩這幾天還沒確認就再推一次 LINE（每篇一次）
 AGENT_HUB_URL = 'https://zhuer0323-tech.github.io/dora-workspace/agent-hub/'
 # 2026-11-17 題目卡：小兔寫全文前先交題目卡給朱兒勾（計劃書 2026-11-17-禾言社群-內容品質改善.md）
@@ -871,7 +872,7 @@ def _tagged_block(text, tag):
     m = re.search(r'<%s>(.*)' % tag, text, re.S | re.I)
     if not m:
         return None
-    rest = re.split(r'</?(?:PLAN|CAPTION|CARD_PLAN|VIDEO_SCRIPT)>', m.group(1), flags=re.I)[0]
+    rest = re.split(r'</?(?:PLAN|CAPTION|CARD_PLAN|VIDEO_SCRIPT|VIDEO_STEPS)>', m.group(1), flags=re.I)[0]
     return rest.strip()
 
 
@@ -1062,18 +1063,33 @@ VIDEO_NOTE = """
 
 ## 這篇是短影音，多交一個區塊
 
-（所以這篇一共四個區塊，前面說的「三個區塊以外不要寫」不包含這一塊）
+（所以這篇一共五個區塊，前面說的「三個區塊以外不要寫」不包含這兩塊）
 
-Caption 和 Card Plan 照上面寫（Card Plan 是影片來不及時的備用圖卡），</CARD_PLAN> 之後再多交一份口白稿：
+Caption 和 Card Plan 照上面寫（Card Plan 是影片來不及時的備用圖卡），</CARD_PLAN> 之後再多交口白稿和腳本步驟：
 
 <VIDEO_SCRIPT>
 （一行一句，12～17 句，全部唸完 30～45 秒，也就是 140～200 個字）
 </VIDEO_SCRIPT>
 
+<VIDEO_STEPS>
+（4～6 段，每段照這個格式，段與段空一行）
+段落1｜口白第 1～3 句
+畫面：這幾句「看得到什麼變化」
+畫面上的字：最多 8 個字
+</VIDEO_STEPS>
+
+這支影片要**示範一個操作或設定**，看完能照著做，一支只教一個。影片是動畫、不實拍，口白由朱兒自己錄音。
+
+腳本步驟怎麼寫：
+- 每一句口白都要排到，照順序、不重複
+- 畫面用簡單圖示畫得出來的東西（對話框、文件、按鈕、清單、打勾、游標點選），寫清楚點了哪裡、變成什麼；不要只把口白再寫一次
+- 主理人只在開場、轉折、結尾出場，操作步驟讓動畫佔滿畫面
+- 平台畫面會改版：按鈕名稱要查過官方說明才寫，查不到就用示意圖並標「示意」
+
 口白稿怎麼寫：
 - 每句 6～15 個字，一句只講一件事，用講話的口氣，不要照抄 Caption
 - 第一句就是老闆會說的話或會遇到的場面，前三秒讓人停下來；不要打招呼、不要自我介紹
-- 順序：老闆的情境 → 多數人怎麼想 → 該先看什麼（最多三件事）→ 現在能做的一件事
+- 順序：老闆的情境 → 今天示範什麼 → 操作步驟（最多四步，一步一到兩句）→ 做完要檢查什麼 → 現在能做的一件事
 - 只寫要唸出來的字：不放 emoji、hashtag、畫面說明；數字和英文寫成唸得順的樣子
 - 內容要跟 Caption 一致，不可以多出 Caption 沒有的說法或數字；一樣不點名客戶、不提成效數字
 """
@@ -1592,6 +1608,10 @@ def process_task(cfg, tok, task):
             script = _tagged_block(out, 'VIDEO_SCRIPT')
             if script and not plan_only:
                 hy_patch['videoScript'] = script
+                hy_patch.update({'audioReady': None, 'audioReminded': None})   # 口白換了，錄音要重來
+            steps = _tagged_block(out, 'VIDEO_STEPS')
+            if steps and not plan_only:
+                hy_patch['videoSteps'] = steps
             db_patch(cfg, tok, HY_ROOM, f'posts/{task["hySocialId"]}', hy_patch)
     elif role == 'reviewer':
         verdict = parse_verdict(out)
@@ -1843,9 +1863,43 @@ def notify_written(cfg, tok, task):
         return
     db_patch(cfg, tok, ROOM, f'proposals/{batch}', {'notified': True})
     y, m = batch.split('-')
+    audio = [audio_line(p) for p in (db_get(cfg, tok, HY_ROOM, 'posts') or {}).values()
+             if needs_audio(p) and (p.get('date') or '').startswith(batch)]
     line_push(cfg, f'📝 {int(m)} 月禾言社群 {sum(t.get("stage") != "waiting_human" for t in mine)} 篇寫好了，到規劃表看一遍：\n{HY_URL}\n\n'
                    f'想改字直接改，不要的整篇刪掉。看完按上面的「這個月看完了，開始做圖」，整個月的圖會一次做好。\n'
-                   f'沒按之前不會做圖')
+                   f'沒按之前不會做圖' + ''.join('\n\n' + a for a in audio))
+
+
+def needs_audio(p):
+    """短影音口白稿有了、還沒錄音，影片也還沒好。"""
+    return (isinstance(p, dict) and is_video(p) and bool((p.get('videoScript') or '').strip())
+            and not p.get('audioReady') and not has_video(p) and not p.get('done') and not p.get('noDesign'))
+
+
+def audio_line(p):
+    ds = p.get('date') or ''
+    return (f'🎙 {ds[5:].replace("-", "/")}「{p.get("title", "")}」是短影音，要請你錄口白：\n{HY_URL}?m={ds[:7]}\n'
+            f'打開那篇，口白稿和腳本步驟都在裡面。錄完勾「口白錄好了」')
+
+
+def check_audio_reminder(cfg, tok):
+    """口白還沒錄：發布前 10 天、5 天各提醒一次，只在白天推，一輪最多一則。"""
+    if not (9 <= time.localtime().tm_hour < 21):
+        return
+    for pid, p in (db_get(cfg, tok, HY_ROOM, 'posts') or {}).items():
+        if not needs_audio(p):
+            continue
+        try:
+            left = (date.fromisoformat(p.get('date') or '') - date.today()).days
+        except ValueError:
+            continue
+        due = [d for d in AUDIO_REMIND_DAYS if left <= d]
+        if left < 0 or not due or (p.get('audioReminded') or 99) <= min(due):
+            continue
+        db_patch(cfg, tok, HY_ROOM, f'posts/{pid}', {'audioReminded': min(due)})
+        line_push(cfg, audio_line(p) + (f'\n\n還有 {left} 天要發，來不及的話會先用輪播圖卡' if left else '\n\n今天就要發，來不及就先用輪播圖卡'))
+        print(f"{time.strftime('%F %T')} 推錄音提醒 / {p.get('title','')}")
+        return
 
 
 def check_topic_reminder(cfg, tok):
@@ -2067,6 +2121,7 @@ PROPOSAL_PROMPT = """你是「小梟」，禾言數位行銷社群規劃團隊�
 - 保留格那篇先排一個**不靠新聞也成立**的常青題當備用，發布前一週會另外找當週熱點
 - 只有 D 可以明確邀請私訊，其他三個主軸不推銷；D 不拿代操和陪跑互相比較（禾言兩種都做），一篇只講一種服務能幫老闆什麼
 - 查不到官方說法的消息不能寫成事實，換題
+- **每個月剛好一篇做短影音**，其他都是輪播。挑最適合示範「怎麼操作、怎麼設定」的那篇（老闆看完能照著做一次），不能是保留格、也不能是 D
 
 ## 這個月＋前三個月已經排過的內容（**主張不能重複**，換標題也算重複）
 {existing_posts}
@@ -2077,7 +2132,7 @@ PROPOSAL_PROMPT = """你是「小梟」，禾言數位行銷社群規劃團隊�
 {group_notes}
 ## 輸出格式（第一行主題，接著每篇一行，用全形｜分隔，欄位名稱一字不改）
 主題=一句老闆看得懂的話，整個月都圍繞它
-N. 日期=YYYY-MM-DD｜主軸=A｜副標籤=經營決策／數據診斷 或 素材／消費心理｜標題=老闆會停下來看的一句話｜觀點A=明確立場｜觀點B=另一個適用條件不同的立場｜推薦=A 或 B｜推薦理由=一句話｜影響=對品牌的預算、名單、成交或工作有什麼影響｜來源=官方名稱、日期與網址（純實務題寫「實務判斷」）
+N. 日期=YYYY-MM-DD｜主軸=A｜副標籤=經營決策／數據診斷 或 素材／消費心理｜標題=老闆會停下來看的一句話｜觀點A=明確立場｜觀點B=另一個適用條件不同的立場｜推薦=A 或 B｜推薦理由=一句話｜影響=對品牌的預算、名單、成交或工作有什麼影響｜形式=輪播 或 短影音｜來源=官方名稱、日期與網址（純實務題寫「實務判斷」）
 
 兩個觀點要各有適用情況，不能是同一句話換說法。只輸出這個清單，不要開場白，不要用 markdown。"""
 
@@ -2160,7 +2215,7 @@ def parse_proposal_theme(out):
 
 
 ITEM_KEYS = {'日期': 'date', '主軸': 'pillar', '副標籤': 'sub', '類型': 'type', '標題': 'title', '方向': 'angle', '為什麼想看': 'why',
-             '觀點A': 'a', '觀點B': 'b', '推薦': 'rec', '推薦理由': 'recWhy', '影響': 'impact', '來源': 'src'}
+             '觀點A': 'a', '觀點B': 'b', '推薦': 'rec', '推薦理由': 'recWhy', '影響': 'impact', '來源': 'src', '形式': 'fmt'}
 
 
 def parse_proposal_items(out):
@@ -2218,6 +2273,16 @@ def proposal_problems(items, slots):
     return probs
 
 
+def pick_video(items, slots):
+    """每月固定一篇短影音，示範一個操作。熱點格可能臨時換題、D 是談服務，都不放；
+    小梟沒挑好就用第一個 B，再不行用第一個能放的。"""
+    hot_days = {d for d, _, hot in slots if hot}
+    ok = [it for it in items if it.get('pillar') != 'D' and it['date'] not in hot_days]
+    want = [it for it in ok if '短影音' in (it.get('fmt') or '')] or [it for it in ok if it.get('pillar') == 'B'] or ok
+    for it in items:
+        it['fmt'] = '短影音' if want and it is want[0] else '輪播'
+
+
 def item_task_fields(it, stance, batch, theme=''):
     """把一個排題項目＋她選的觀點，整理成任務欄位。"""
     view = it.get(stance.lower()) or it.get('angle') or ''
@@ -2229,14 +2294,15 @@ def item_task_fields(it, stance, batch, theme=''):
         f'來源（寫之前再打開確認一次日期與開放範圍）：{it["src"]}' if it.get('src') else '') if x)
     return {'title': it['title'], 'type': it.get('type') or '趨勢解讀', 'postDate': it['date'], 'brief': brief,
             'goal': '帶詢價' if it.get('pillar') == 'D' else '建立專業形象', 'pillar': it.get('pillar'), 'sub': it.get('sub'),
-            'use': '自然社群', 'slot': it.get('slot'), 'stance': view, 'sources': it.get('src'), 'batch': batch}
+            'use': '自然社群', 'slot': it.get('slot'), 'stance': view, 'sources': it.get('src'), 'batch': batch,
+            'fmt': it.get('fmt')}
 
 
 # 換題時要清掉的舊內容。任務與貼文的編號沿用，一個發布日只會有一筆任務
 _TASK_RESET = ('round', 'plan', 'cardPlan', 'cardPlanPages', 'cardPlanOnly', 'cardPlanRetry', 'cardFix', 'cardFixTry', 'cardHtml',
                'waitingKind', 'waitingReason', 'resumeStage', 'ownerReminded', 'reviewNote', 'topicCard', 'topicPick', 'topicRedo',
                'errRetry', 'retryAt', 'batchGo', 'cancelled', 'canvaUrl', 'processingRole', 'processingStartedAt')
-_POST_RESET = ('cardPlan', 'videoScript', 'videoUrl', 'fmt', 'noDesign', 'headline')
+_POST_RESET = ('cardPlan', 'videoScript', 'videoSteps', 'videoUrl', 'audioReady', 'audioReminded', 'fmt', 'noDesign', 'headline')
 
 
 def fill_slot(cfg, tok, fields, stage='making', post_extra=None, task_extra=None, note=''):
@@ -2263,6 +2329,8 @@ def fill_slot(cfg, tok, fields, stage='making', post_extra=None, task_extra=None
     post.update({k: fields.get(k) for k in ('title', 'type', 'goal') + POST_TAGS})
     post.update({'date': ds, 'ig': '', 'fb': '', 'cardText': '', 'cardType': 'carousel', 'done': False, 'agentStage': stage})
     post.update(post_extra or {})
+    if fields.get('fmt') == '短影音':
+        post['fmt'] = '短影音'
     if not pid:
         pid = db_post(cfg, tok, HY_ROOM, 'posts', {k: v for k, v in post.items() if v is not None})
     task['hySocialId'] = pid
@@ -2499,6 +2567,7 @@ def run_monthly_proposal(cfg, tok, target_key):
         for it in items:
             if it['date'] in hot_days:
                 it['slot'] = 'hot'
+        pick_video(items, slots)
         # 狀態用 choosing：她勾了題目與觀點才會派工（舊版網頁只認 pending，不會誤按）
         db_patch(cfg, tok, ROOM, f'proposals/{target_key}', {
             'status': 'choosing', 'items': items, 'theme': theme, 'rawText': out, 'createdAt': now_ms})
@@ -2588,6 +2657,7 @@ def run_round(cfg, tok):
         close_hot_topics(cfg, tok)        # 週五中午沒選熱點就用備用稿
         check_design_window(cfg, tok)     # 純資料庫操作，不吃額度
         check_owner_reminder(cfg, tok)    # 等朱兒確認的稿快到發布日了，提醒一次
+        check_audio_reminder(cfg, tok)    # 短影音的口白還沒錄，發布前 10 天、5 天提醒
         check_topic_reminder(cfg, tok)    # 題目卡快到期還沒勾：提醒一次／自動用第一個
         check_design_due(cfg, tok)        # 規劃表上到期的貼文自動開工做圖卡
         check_publish_reminder(cfg, tok)  # 發布當天／漏發提醒

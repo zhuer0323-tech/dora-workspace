@@ -334,6 +334,18 @@ td.editing{background:#fff !important}
         <span class="tiny" id="vsLen" style="opacity:.7"></span>
         <button class="copy" data-copy="videoScript">複製</button></div>
       <textarea id="fVideoScript" placeholder="小兔寫文案時會一起寫好，配音照這份唸，可以直接改"></textarea>
+      <div class="fieldhd" style="margin-top:10px"><label style="margin:0">🎞 腳本步驟（每段畫面演什麼）</label>
+        <button class="copy" data-copy="videoSteps">複製</button></div>
+      <textarea id="fVideoSteps" placeholder="寫口白稿時會一起附上：第幾句、畫面怎麼變、畫面上的字"></textarea>
+      <div id="audioBox" style="margin-top:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px">
+        <b id="audioHd"></b>
+        <div class="tiny" style="margin:4px 0 8px;line-height:1.7">
+          1. 手機「語音備忘錄」在安靜的地方照口白稿唸，句子之間停 1 秒<br>
+          2. 唸錯停 2 秒，把那句整句重唸就好，不用重錄<br>
+          3. 檔名改成 <b id="audioName"></b>，放到「下載／07_禾言自家／短影音／錄音」</div>
+        <label style="display:flex;gap:8px;align-items:center;margin:0;cursor:pointer">
+          <input type="checkbox" id="fAudio" style="width:auto;margin:0">口白錄好了（之後不再提醒）</label>
+      </div>
       <label style="margin-top:10px">影片連結</label>
       <input type="text" id="fVideoUrl" placeholder="影片做好後貼在這裡">
       <div class="tiny" style="margin-top:4px;opacity:.7">
@@ -407,6 +419,7 @@ const FMT_FROM = '2027-02-01';   // 2 月才開始用新系列；1 月以前的�
 /* fmt＝她自己點的形式（輪播／單張／短影音），沒點過就照系列給。背景程式 is_video() 是同一套規則，要手動對齊 */
 const fmtOf = p => p.fmt || ((p.date||'') >= FMT_FROM ? (SERIES_FMT[p.type] || '') : '');
 const isVideo = p => fmtOf(p) === '短影音';
+const vTag = p => p.videoUrl ? '・影片好了' : isVideo(p) && (p.videoScript||'').trim() && !p.done ? (p.audioReady ? '・口白錄好了' : '・🎙 等錄音') : '';
 /* v＝carousel／single／video。短影音的圖卡形式仍記輪播，影片來不及時備用的圖照這個做 */
 function setFmt(p, v){
   p.fmt = { video:'短影音', single:'單張' }[v] || '輪播';
@@ -1240,7 +1253,7 @@ function renderCal(){
              <span class="chip mini2 t-${slugOf(p.type)}">${esc(p.type||'其他')}</span>
            </div>
            ${PILLARS[p.pillar] ? `<div class="evhead">${p.pillar} ${PILLARS[p.pillar]}${p.slot==='hot'?'・🔥 熱點可換':''}</div>` : ''}
-           ${fmtOf(p) ? `<div class="evhead">${isVideo(p)?'🎬':'🖼'} ${fmtOf(p)}${p.videoUrl?'・影片好了':''}</div>` : ''}
+           ${fmtOf(p) ? `<div class="evhead">${isVideo(p)?'🎬':'🖼'} ${fmtOf(p)}${vTag(p)}</div>` : ''}
            <span class="t" data-caltitle="${id}" title="點一下可以直接改標題">${esc(p.title||'（未命名）')}</span>
            ${p.headline ? `<div class="evhead">${esc(p.headline)}</div>` : ''}
            ${agentBadge(p)}
@@ -1266,7 +1279,7 @@ function renderList(){
         <span class="dt">${+p.date.slice(5,7)}/${+p.date.slice(8,10)}（${wd}）</span>
         <span class="chip t-${slugOf(p.type)}">${esc(p.type||'其他')}</span>
         ${PILLARS[p.pillar]?`<span class="tiny">${p.pillar} ${PILLARS[p.pillar]}</span>`:''}
-        ${fmtOf(p)?`<span class="tiny">${isVideo(p)?'🎬':'🖼'} ${fmtOf(p)}${p.videoUrl?'・影片好了':''}</span>`:''}
+        ${fmtOf(p)?`<span class="tiny">${isVideo(p)?'🎬':'🖼'} ${fmtOf(p)}${vTag(p)}</span>`:''}
         ${p.done?'<span class="flag">✓ 已發布</span>':''}
         ${agentBadge(p)}
       </div>
@@ -1305,6 +1318,7 @@ const SHEET_ROWS = [
   { k:'copy',  n:'文案' },
   { k:'cardType', n:'這篇做成什麼', cls:'tint' },
   { k:'videoScript', n:'口白稿<br>(短影音)' },
+  { k:'videoSteps', n:'腳本步驟<br>(短影音)' },
   { k:'cardText', n:'圖卡文字<br>(印在圖上的字)' },
   { k:'headline', n:'標題' },
   { k:'faq',   n:'歡迎語/<br>常見問題' }
@@ -1364,6 +1378,8 @@ function sheetCell(k, id, p){
     }
     case 'videoScript':
       return isVideo(p) ? `<div class="copytxt">${esc(p.videoScript) || '<span class="none">還沒寫</span>'}</div>` : none;
+    case 'videoSteps':
+      return isVideo(p) ? `<div class="copytxt">${esc(p.videoSteps) || '<span class="none">還沒寫</span>'}</div>` : none;
     case 'cardText':
       return `<div class="copytxt">${esc(p.cardText) || '<span class="none">文案審閱通過後自動帶入，也可以自己寫</span>'}</div>`;
     case 'copy':
@@ -1383,7 +1399,7 @@ const CELL_EDIT = {
   name:'text', type:'select', title:'text', media:'text',   /* code 是自動算的，不給手改 */
   date:'date', link:'text', image:'text', format:'text', copyCode:'text',
   copy:'textarea', headline:'text', faq:'textarea',
-  cardType:'select', cardText:'textarea', videoScript:'textarea'
+  cardType:'select', cardText:'textarea', videoScript:'textarea', videoSteps:'textarea'
 };
 
 function renderSheet(){
@@ -1560,6 +1576,8 @@ function openEdit(id){
   $('#fCardType').value = isVideo(p) ? 'video' : cardTypeOf(p);
   $('#fVideoScript').value = p.videoScript || '';
   $('#fVideoUrl').value = p.videoUrl || '';
+  $('#fVideoSteps').value = p.videoSteps || '';
+  $('#fAudio').checked = !!p.audioReady;
   syncVideoBox();
   $('#fCardText').value = p.cardText || '';
   $('#fCode').value     = autoCode(p, id) || '（存檔後自動編）';
@@ -1581,6 +1599,8 @@ function syncVideoBox(){
   $('#videoBox').hidden = $('#fCardType').value !== 'video';
   const n = $('#fVideoScript').value.replace(/[\s，。？！、：；「」（）*,.?!]/g,'').length;
   $('#vsLen').textContent = n ? `約 ${Math.round(n/4.5)} 秒` : '';
+  $('#audioHd').textContent = $('#fAudio').checked ? '✓ 口白錄好了' : '🎙 這篇需要你錄口白';
+  $('#audioName').textContent = `${$('#fDate').value || '發布日'}.m4a`;
 }
 let fmtTouched = false;
 $('#fCardType').onchange = () => { fmtTouched = true; syncVideoBox(); };
@@ -1590,7 +1610,7 @@ $('#fType').onchange = $('#fDate').onchange = () => {   // 換系列或日期時
   $('#fCardType').value = isVideo(p) ? 'video' : cardTypeOf(p);
   syncVideoBox();
 };
-$('#fVideoScript').oninput = syncVideoBox;
+$('#fVideoScript').oninput = $('#fAudio').onchange = syncVideoBox;
 function closeEdit(){ $('#mask').classList.remove('on'); editId = null; }
 
 $('#saveBtn').onclick = () => {
@@ -1621,6 +1641,8 @@ $('#saveBtn').onclick = () => {
     star     : $('#fStar').classList.contains('on'),
     videoScript : $('#fVideoScript').value,
     videoUrl : $('#fVideoUrl').value.trim(),
+    videoSteps : $('#fVideoSteps').value,
+    audioReady : $('#fAudio').checked,
     cardText : $('#fCardText').value
   };
   // 沒動過形式就不存，讓它繼續照系列的預設走
@@ -1647,7 +1669,7 @@ $('#forClaudeBtn').onclick = () => copyForClaude({
 }, $('#forClaudeBtn'), '複製這篇給 Claude', editId);
 
 $$('.copy[data-copy]').forEach(b => b.onclick = async () => {
-  const box = { cardText:$('#fCardText'), videoScript:$('#fVideoScript') }[b.dataset.copy] || $('#fIg');
+  const box = { cardText:$('#fCardText'), videoScript:$('#fVideoScript'), videoSteps:$('#fVideoSteps') }[b.dataset.copy] || $('#fIg');
   const txt = box.value;
   try{ await navigator.clipboard.writeText(txt); }
   catch(e){ box.select(); document.execCommand('copy'); }
