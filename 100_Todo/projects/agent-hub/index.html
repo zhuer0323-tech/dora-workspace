@@ -46,6 +46,7 @@ header.top h1{font-size:19px;letter-spacing:.5px}
 
 /* ---------- 分頁 ---------- */
 nav.tabs{display:flex;gap:6px;margin-bottom:14px}
+nav.tabs[hidden]{display:none}
 nav.tabs .tb{display:flex;align-items:center;gap:6px;padding:9px 16px;border-radius:99px;
   background:#fff;color:var(--ink2);font-size:14px;font-weight:700;white-space:nowrap;
   box-shadow:var(--shadow);cursor:pointer}
@@ -93,11 +94,44 @@ nav.tabs .tb.on .cnt{background:rgba(255,255,255,.3)}
 .feeditem .snip{font-size:13px;color:var(--ink2);margin-top:3px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* ---------- 任務看板 ---------- */
+/* ---------- 任務看板（新版：要你處理＋一篇一行，2026-12-26） ---------- */
+.nb h3{font-size:14.5px;margin:18px 2px 8px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.nb h3 small{font-size:12px;font-weight:400;color:var(--ink2)}
+.nb .todo{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--s-wait);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.nb .todo>div{flex:1;min-width:0}.nb .todo b{display:block;font-size:14px}.nb .todo span{font-size:12.5px;color:var(--ink2)}
+.nb .act{flex:none;display:inline-block;padding:9px 15px;border-radius:99px;background:#C94F78;color:#fff;font-size:13px;font-weight:700;text-decoration:none}
+.nb .mt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.nb .mt button{padding:7px 14px;border-radius:99px;background:var(--pink-xl);color:var(--ink2);font-size:13px;font-weight:700}
+.nb .mt button[aria-pressed=true]{background:#C94F78;color:#fff}
+.nb .rows{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.nb .row{display:grid;grid-template-columns:44px minmax(0,1fr) 320px 108px;gap:12px;align-items:center;padding:11px 14px;background:#fff}
+.nb .row+.row{border-top:1px solid var(--line)}
+.nb .row .d{font-weight:700;color:#C94F78;font-size:14px}
+.nb .row .t{text-align:left;min-width:0}.nb .row .t b{display:block;font-size:13.5px;line-height:1.45}
+.nb .row .t[data-id]:hover b{text-decoration:underline}
+.nb .row .t small{font-size:12px;color:var(--ink2)}
+.nb .st{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.nb .st>*{font-size:12px;text-align:center;border-radius:8px;padding:6px 2px;background:#F5EDF0;color:#7A5F69;line-height:1.35}
+.nb .st .ok{background:#DDF3E4;color:#1F6B41;font-weight:700}.nb .st .run{background:#FFE7A8;color:#6B4A00;font-weight:700}
+.nb .st .bad{background:#FBD3D8;color:#96202F;font-weight:700}
+.nb .st button{box-shadow:inset 0 0 0 1px #E3CBD3}.nb .st button:hover{background:var(--pink-l)}
+.nb .n{font-size:12px;color:var(--ink2);text-align:right}
+.nb .n a,.nb .n button{color:#B83C67;font-weight:700;text-decoration:none;font-size:12.5px;padding:6px 0}
+.nb .fold{width:100%;text-align:left;font-size:13px;font-weight:700;color:var(--ink2);padding:12px 4px;margin-top:8px;display:flex;justify-content:space-between}
+.nb .om{font-size:12px;font-weight:700;color:var(--ink2);margin:10px 2px 6px}
+.swapv{font-size:12.5px;color:var(--ink2);text-decoration:underline;padding:8px}
+@media(max-width:820px){.nb .row{grid-template-columns:40px minmax(0,1fr) auto;row-gap:8px}.nb .row .st{grid-column:1/-1;grid-row:2}.nb .n{max-width:92px}}
+@media(max-width:480px){.nb .todo{flex-wrap:wrap}.nb .todo>div{flex-basis:100%}}
+
+/* ---------- 任務看板（舊版） ---------- */
 .proposalbox{background:#EFF6FF;border:1px solid #C7DEF5;border-radius:14px;padding:14px;margin-bottom:14px}
 .proposalbox .pt{font-size:13.5px;font-weight:700;color:#2C5A8A;margin-bottom:10px}
 .proposalbox .plist{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
 .proposalbox .pitem{background:#fff;border-radius:10px;padding:9px 11px;font-size:12.5px}
+.proposalbox label.pv{display:flex;gap:8px;align-items:flex-start;padding:8px 9px;margin-top:6px;border:1px solid #DCE7F2;border-radius:10px;font-size:13px;line-height:1.6;cursor:pointer}
+.proposalbox label.pv:has(input:checked){border-color:#2C5A8A;background:#EFF6FF}
+.proposalbox label.pv input{margin-top:4px;flex:none}
+.proposalbox .wbtn:disabled{opacity:.45;cursor:not-allowed}
 .proposalbox .pdate{font-size:11px;color:var(--ink3);font-weight:700;margin-right:6px}
 .proposalbox .pangle{font-size:12px;color:var(--ink2);margin-top:3px}
 .proposalbox .pwhy{font-size:11.5px;color:var(--ink2);margin-top:4px;padding-left:8px;border-left:2px solid #C7DEF5}
@@ -264,7 +298,8 @@ nav.tabs .tb.on .cnt{background:rgba(255,255,255,.3)}
 
 <div class="workbar" id="workbar"></div>
 
-<nav class="tabs" id="navTabs">
+<!-- 工作群、私聊 2026-12-26 收起來（9 月後就沒在用）；要恢復把 hidden 拿掉，舊對話都還在雲端 -->
+<nav class="tabs" id="navTabs" hidden>
   <div class="tb" data-tab="feed">👥 工作群</div>
   <div class="tb" data-tab="dm">💬 私聊</div>
   <div class="tb on" data-tab="tasks">✅ 任務<span class="cnt" id="taskCnt">0</span></div>
@@ -305,12 +340,12 @@ nav.tabs .tb.on .cnt{background:rgba(255,255,255,.3)}
   <div class="modal">
     <h3>新任務</h3>
 
-    <label>內容類型</label>
+    <label>主軸（D 是「老闆怎麼選」，其他是「趨勢解讀」）</label>
     <div class="typegrid" id="typeSeg">
-      <button class="on" data-v="老闆怎麼選">老闆怎麼選</button>
-      <button data-v="陪跑現場">陪跑現場</button>
-      <button data-v="廣告健檢">廣告健檢</button>
-      <button data-v="平台新消息">平台新消息</button>
+      <button class="on" data-v="A">A 廣告平台趨勢</button>
+      <button data-v="B">B AI 新知</button>
+      <button data-v="C">C 行銷 × AI</button>
+      <button data-v="D">D 陪跑與代操</button>
     </div>
 
     <div class="row2">
@@ -348,7 +383,7 @@ const $ = s => document.querySelector(s);
 const esc = s => (s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 let db, dbRef, dbSet, dbUpdate, dbPush, dbOnValue, dbGet;
-let tasks = {}, messages = {}, dms = {}, proposals = {}, hySocialPosts = {}, groupChat = {};
+let tasks = {}, messages = {}, dms = {}, proposals = {}, hySocialPosts = {}, groupChat = {}, designGo = {};
 const HY_ROOM = 'hy_social_r7n3k8'; // 禾言社群規劃網頁的節點，這裡只讀，算素材編號用
 
 // 素材編號算法要跟 heyen-social/index.html 的 autoCode() 保持一致，改一邊要記得改另一邊
@@ -528,7 +563,57 @@ function renderTasksTab(){
   if(activeTab!=='tasks') return;
   if(selectedTask && tasks[selectedTask]) renderTaskDetail(); else renderBoard();
 }
+/* 2026-12-30：每篇勾一個觀點才會開始寫。勾選先記在這裡，畫面重畫才不會洗掉；
+   按下送出只寫 picks＋status:chosen，建任務由背景程式做（同一天沿用同一筆，不會重複派工） */
+const PILLARS = {A:'廣告平台趨勢',B:'AI 新知',C:'行銷 × AI',D:'陪跑與代操'};
+const picks = {};
+const choosingList = () => Object.entries(proposals).filter(([,p])=>p && p.status==='choosing' && (p.items||[]).length)
+  .sort(([a],[b])=>b.startsWith('hot-')-a.startsWith('hot-') || a.localeCompare(b));
+const srcHtml = t => esc(t).replace(/https?:\/\/[^\s，、；）)]+/g, u=>`<a class="lk" href="${u}" target="_blank" rel="noopener">${u}</a>`);
+function renderChoosing(key, p){
+  const hot = key.startsWith('hot-'), items = p.items, mine = picks[key] ||= {};
+  const n = Object.values(mine).filter(v=>v==='A'||v==='B').length;
+  const ready = hot ? n===1 : items.every((_,i)=>mine[i]);
+  const opt = (i,v,txt,rec) => `<label class="pv"><input type="radio" name="pk-${esc(key)}${hot?'':'-'+i}" data-i="${i}" value="${v}" ${mine[i]===v?'checked':''}><span>${txt}${rec?' <b>（推薦）</b>':''}</span></label>`;
+  return `<div class="proposalbox" data-choose="${esc(key)}">
+    <div class="pt">${hot ? `🔥 ${esc(dateShort(key.slice(4)))} 那篇有當週熱點，要換嗎？勾一個就換，週五中午前沒選會用備用稿「${esc(p.backup||'')}」`
+      : `📅 ${+key.slice(5)} 月題目排好了，每篇勾一個觀點，勾完才開始寫`}</div>
+    ${p.theme?`<div class="pangle" style="margin-bottom:8px"><b>本月主題：</b>${esc(p.theme)}</div>`:''}
+    <div class="plist">${items.map((it,i)=>`<div class="pitem">
+      <span class="pdate">${esc(dateShort(it.date))}</span><span class="chip">${esc(it.pillar||'')} ${esc(PILLARS[it.pillar]||it.type||'')}</span>${it.slot==='hot'?' <span class="chip">🔥 熱點保留格，這篇是備用</span>':''}
+      <div style="margin-top:4px"><b style="font-size:14px">${esc(it.title)}</b></div>
+      ${it.impact?`<div class="pangle">對品牌的影響：${esc(it.impact)}</div>`:''}
+      ${opt(i,'A',esc(it.a||''),it.rec!=='B')}${opt(i,'B',esc(it.b||''),it.rec==='B')}${hot?'':opt(i,'skip','這篇先不要')}
+      ${it.recWhy?`<div class="pwhy">推薦理由：${esc(it.recWhy)}</div>`:''}
+      ${it.src?`<div class="pangle" style="overflow-wrap:anywhere">來源：${srcHtml(it.src)}</div>`:''}
+    </div>`).join('')}</div>
+    <div class="btns">${hot ? '' : '<button class="wbtn g" data-allrec>全部照推薦勾</button>'}
+      <button class="wbtn p" data-send ${ready?'':'disabled'}>${hot?'換成這一篇':ready?'送出，開始寫':'每篇都勾完才能送出'}</button>
+      ${hot?'<button class="wbtn g" data-keep>用備用稿就好</button>':''}</div>
+  </div>`;
+}
+function wireChoosing(){
+  document.querySelectorAll('[data-choose]').forEach(box=>{
+    const key = box.dataset.choose, p = proposals[key], hot = key.startsWith('hot-');
+    box.querySelectorAll('input[type=radio]').forEach(r=>r.onchange = () => {
+      if(hot) picks[key] = {};
+      picks[key][r.dataset.i] = r.value; renderBoard();
+    });
+    const save = async (btn, patch) => {
+      btn.disabled = true;
+      try{ await dbUpdate(dbRef(db, `${ROOM}/proposals/${key}`), patch); }
+      catch(e){ setSync('err','沒送出，再按一次'); btn.disabled = false; }
+    };
+    const all = box.querySelector('[data-allrec]'), send = box.querySelector('[data-send]'), keep = box.querySelector('[data-keep]');
+    if(all) all.onclick = () => { p.items.forEach((it,i)=>picks[key][i] = it.rec==='B'?'B':'A'); renderBoard(); };
+    send.onclick = () => save(send, {picks: picks[key], status:'chosen', chosenAt: Date.now()});
+    if(keep) keep.onclick = () => save(keep, {status:'backup'});
+  });
+}
 function renderProposalBanner(){
+  return choosingList().map(([k,p])=>renderChoosing(k,p)).join('') + renderOldProposal();
+}
+function renderOldProposal(){
   const pending = Object.entries(proposals).find(([,p])=>p && p.status==='pending');
   if(!pending) return '';
   const [key, p] = pending;
@@ -551,7 +636,8 @@ function renderProposalBanner(){
 }
 
 function wireProposalBanner(){
-  const box = $('.proposalbox');
+  wireChoosing();
+  const box = $('.proposalbox[data-key]');
   if(!box) return;
   const key = box.dataset.key;
   const p = proposals[key];
@@ -575,10 +661,121 @@ function wireProposalBanner(){
 }
 
 let showDone = false;
+/* 新版看板：以「規劃表的貼文」為主列，任務只用來看小幫手做到哪。
+   形式判斷跟規劃表的 fmtOf()、背景程式的 is_video() 同一套，改了要一起改 */
+const FMT_FROM = '2027-02-01';
+const SERIES_FMT = {'趨勢解讀':'輪播','老闆怎麼選':'輪播','陪跑現場':'短影音','廣告健檢':'輪播','平台新消息':'短影音'};
+const fmtOf = p => p.fmt || (((p.date||'') >= FMT_FROM && SERIES_FMT[p.type]) || (p.cardType==='single'?'單張':'輪播'));
+let oldBoard = false, boardMonth = '', showPast = false;
+try{ oldBoard = localStorage.getItem('ah_oldboard')==='1'; }catch(e){}
+function setOldBoard(v){ oldBoard = v; try{ localStorage.setItem('ah_oldboard', v?'1':'0'); }catch(e){} renderBoard(); }
+const isoDay = (n=0) => { const d = new Date(); d.setDate(d.getDate()+n); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+const safeUrl = u => /^https?:\/\//.test((u||'').trim()) ? esc(u.trim()) : '';
+const WAITING = ['waiting_human','awaiting_owner','awaiting_topic'];
+function boardRows(){
+  const byPost = {}, used = new Set();
+  Object.entries(tasks).forEach(([id,t])=>{ if(t && t.hySocialId) byPost[t.hySocialId] = {id,...t}; });
+  const rows = Object.entries(hySocialPosts).filter(([,p])=>p && p.date).map(([pid,p])=>{
+    const t = byPost[pid] || (p.agentTaskId && tasks[p.agentTaskId] ? {id:p.agentTaskId,...tasks[p.agentTaskId]} : null);
+    if(t) used.add(t.id);
+    return {pid, p, t};
+  });
+  Object.entries(tasks).forEach(([id,t])=>{ // 剛開的任務，規劃表還沒有那一篇
+    if(t && !used.has(id) && t.stage!=='done') rows.push({pid:null, p:{date:t.postDate||'', type:t.type, title:t.title}, t:{id,...t}});
+  });
+  return rows.filter(r=>!r.p.noDesign || r.p.done).sort((a,b)=>(a.p.date||'9').localeCompare(b.p.date||'9') || (a.p.ord??999)-(b.p.ord??999));
+}
+function rowState({p,t}){
+  const st = t && t.stage, vid = fmtOf(p)==='短影音';
+  const w = vid ? '口白稿' : '文案', a = vid ? '影片' : '圖卡';
+  const link = safeUrl(p.link), vurl = safeUrl(p.videoUrl), asset = vid ? vurl : link;
+  const mins = t && t.processingRole && t.processingStartedAt ? Math.max(0,Math.floor((Date.now()-t.processingStartedAt)/60000)) : null;
+  const running = mins!==null ? (mins<1 ? '剛開始做' : `已做 ${mins} 分鐘`) : '';
+  let c = ['', w], d = ['', a], note = '';
+  const writing = ['planning','making','reading','reviewing'].includes(st), wait = WAITING.includes(st);
+  const atDesign = st==='designing' || (st==='waiting_human' && t.resumeStage==='designing');
+  if(p.done || asset || link || atDesign || st==='awaiting_window' || st==='done' || (!t && (p.ig||'').trim())) c = ['ok', '✓ '+w];
+  else if(writing && t.processingRole) c = ['run', w+'撰寫中'];
+  else if(st==='awaiting_owner') c = ['ok', '✓ '+w];
+  else if(wait) c = ['bad', w+'停住了'];
+  if(asset) d = ['ok','✓ '+a];
+  else if(vid && link) d = ['ok','✓ 備用圖卡'];
+  else if(p.done) d = ['', '—'];
+  else if(st==='designing' && t.processingRole) d = ['run', '製作中'];
+  else if(st==='waiting_human' && atDesign) d = ['bad','沒做成'];
+  else if(st==='awaiting_owner') d = ['', '確認後做圖'];
+  if(p.done) note = asset||link ? `<a href="${asset||link}" target="_blank" rel="noopener">看${asset?a:'圖卡'}</a>` : '';
+  else if(wait) note = `<button data-id="${t.id}">去處理</button>`;
+  else if(asset||link) note = `<a href="${asset||link}" target="_blank" rel="noopener">看${asset?a:'圖卡'}</a>`;
+  else if(running) note = running;
+  else if(t && (t.retryAt||0) > Date.now()) note = '沒成功，等一下自動再試';
+  else if(writing || st==='designing') note = '排隊中';
+  else if(st==='awaiting_window'){
+    if(designGo[(p.date||'').slice(0,7)]) note = '排隊中';
+    else { const x = new Date(p.date+'T12:00'); x.setDate(x.getDate()-DESIGN_WINDOW_DAYS); note = `${x.getMonth()+1}/${x.getDate()} 自動做`; }
+  }
+  return {c, d, note, vid};
+}
+function boardTodos(rows){
+  const out = [], today = isoDay();
+  rows.forEach(r=>{
+    const {p,t,pid} = r, name = esc(p.title || (t&&t.title) || '還沒有標題');
+    if(t && WAITING.includes(t.stage) && !p.done){
+      const say = t.stage==='awaiting_topic' ? '挑一個開頭，小兔才會往下寫' : t.stage==='awaiting_owner' ? '看一遍文案和圖卡文字，確認後才做圖'+(t.reviewNote?'。'+t.reviewNote:'') : (t.waitingReason||'小幫手停住了，要你看一下');
+      out.push(`<div class="todo"><div><b>${esc(dateShort(p.date))}「${name}」</b><span>${esc(say)}</span></div><button class="act" data-id="${t.id}">去處理</button></div>`);
+    }
+    if(pid && !p.done && (p.link||p.videoUrl) && p.date<=today && p.date>=isoDay(-3))
+      out.push(`<div class="todo"><div><b>${p.date===today?'今天要發':esc(dateShort(p.date))+' 要發的'}「${name}」</b><span>${p.date===today?'發完按一下，之後就不會再提醒':'還沒標成已發布，發了就按一下'}</span></div><button class="act" data-pub="${pid}">發好了</button></div>`);
+  });
+  [...new Set(rows.map(r=>(r.p.date||'').slice(0,7)))].filter(m=>m>=today.slice(0,7)).forEach(m=>{
+    if(designGo[m]) return;
+    const inM = rows.filter(r=>r.p.date.startsWith(m) && !r.p.done), left = inM.filter(r=>r.t && r.t.stage==='awaiting_window' && !r.p.link && !r.p.videoUrl);
+    if(!left.length || inM.some(r=>r.t && ['planning','making','reading','reviewing'].includes(r.t.stage))) return;
+    out.push(`<div class="todo"><div><b>${+m.slice(5)} 月有 ${left.length} 篇寫好了，等你看一遍</b><span>改字直接在規劃表改，看完在那邊按「開始做圖」，整個月一起做</span></div><a class="act" href="../heyen-social/?m=${m}">去看文案</a></div>`);
+  });
+  return out;
+}
+function rowHtml(r){
+  const {p,t,pid} = r, s = rowState(r), open = t ? ` data-id="${t.id}"` : '';
+  const tog = (k,on,l) => pid ? `<button class="${on?'ok':''}" data-tog="${k}" data-pid="${pid}" aria-pressed="${!!on}" title="${on?'再按一次取消':'做好了按一下'}">${on?'✓ ':''}${l}</button>` : `<span>${l}</span>`;
+  return `<div class="row"><div class="d">${esc(dateShort(p.date))||'未定'}</div>
+    <${t?'button':'div'} class="t"${open}><b>${esc(p.title || (t&&t.title)) || '（還沒有標題）'}</b><small>${esc(p.type||'')}・${s.vid?'🎬':'🖼️'} ${esc(fmtOf(p))}</small></${t?'button':'div'}>
+    <div class="st"><span class="${s.c[0]}">${s.c[1]}</span><span class="${s.d[0]}">${s.d[1]}</span>${tog('scheduled', p.scheduled||p.done, '排程')}${tog('done', p.done, '發布')}</div>
+    <div class="n">${s.note}</div></div>`;
+}
+async function setPost(pid, patch){
+  try{ await dbUpdate(dbRef(db, `${HY_ROOM}/posts/${pid}`), patch); }
+  catch(e){ setSync('err', '沒存到，再按一次'); }
+}
+function renderNewBoard(){
+  const rows = boardRows(), todos = boardTodos(rows), now = isoDay().slice(0,7);
+  const ym = r => (r.p.date||'').slice(0,7);
+  const months = [...new Set([now, ...rows.map(ym).filter(m=>m>now)])].sort();
+  if(!months.includes(boardMonth)) boardMonth = now;
+  const list = rows.filter(r=>ym(r)===boardMonth), noDate = rows.filter(r=>!r.p.date);
+  const past = rows.filter(r=>r.p.date && ym(r)<now), pub = past.filter(r=>r.p.done).length;
+  let h = renderProposalBanner() + `<div class="boardhead"><h2 style="font-size:16px">任務看板</h2><div><button class="swapv" id="swapV">切回舊版看板</button><button class="addbtn" id="newBtn2">＋ 新任務</button></div></div><div class="nb">`;
+  if(todos.length) h += `<h3>要你處理<small>${todos.length} 件</small></h3>${todos.join('')}`;
+  h += `<h3>每篇做到哪<small>排程、發布做好了，按一下就會打勾</small></h3><div class="mt">${months.map(m=>`<button data-bm="${m}" aria-pressed="${m===boardMonth}">${m.slice(0,4)!==now.slice(0,4)?m.slice(0,4)+' 年 ':''}${+m.slice(5)} 月</button>`).join('')}</div>`;
+  h += `<div class="rows">${[...list, ...noDate].map(rowHtml).join('') || '<div class="empty">這個月還沒有貼文</div>'}</div>`;
+  if(past.length){
+    h += `<button class="fold" id="pastT" aria-expanded="${showPast}"><span>${showPast?'▾':'▸'} 之前的月份</span><span>已發布 ${pub} 篇・沒發 ${past.length-pub} 篇</span></button>`;
+    if(showPast) h += [...new Set(past.map(ym))].reverse().map(m=>`<div class="om">${+m.slice(0,4)} 年 ${+m.slice(5)} 月</div><div class="rows">${past.filter(r=>ym(r)===m).map(rowHtml).join('')}</div>`).join('');
+  }
+  const box = $('#tasksPanel'); box.innerHTML = h + '</div>';
+  $('#newBtn2').onclick = openModal; $('#swapV').onclick = () => setOldBoard(true);
+  if($('#pastT')) $('#pastT').onclick = () => { showPast = !showPast; renderBoard(); };
+  box.querySelectorAll('[data-bm]').forEach(b=>b.onclick = () => { boardMonth = b.dataset.bm; renderBoard(); });
+  box.querySelectorAll('.nb [data-id]').forEach(b=>b.onclick = () => { selectedTask = b.dataset.id; renderTaskDetail(); });
+  box.querySelectorAll('[data-pub]').forEach(b=>b.onclick = () => setPost(b.dataset.pub, {done:true}));
+  box.querySelectorAll('[data-tog]').forEach(b=>b.onclick = () => setPost(b.dataset.pid, {[b.dataset.tog]: b.getAttribute('aria-pressed')!=='true'}));
+  wireProposalBanner();
+}
 function renderBoard(){
+  if(!oldBoard) return renderNewBoard();
   const rows = Object.entries(tasks).map(([id,t])=>({id,...t}));
   let html = renderProposalBanner();
-  html += `<div class="boardhead"><h2 style="font-size:16px">任務看板</h2><button class="addbtn" id="newBtn2">＋ 新任務</button></div>`;
+  html += `<div class="boardhead"><h2 style="font-size:16px">任務看板</h2><div><button class="swapv" id="swapV">換成新版看板</button><button class="addbtn" id="newBtn2">＋ 新任務</button></div></div>`;
   let doneHtml = '';
   html += '<div class="board">' + STAGE_ORDER.map(stage=>{
     const items = rows.filter(t=> stage==='designing' ? (t.stage==='designing'||t.stage==='awaiting_window')
@@ -624,6 +821,7 @@ function renderBoard(){
 
   $('#tasksPanel').innerHTML = html;
   $('#newBtn2').onclick = openModal;
+  $('#swapV').onclick = () => setOldBoard(false);
   $('#doneToggle').onclick = () => { showDone = !showDone; renderBoard(); };
   $('#tasksPanel').querySelectorAll('.card').forEach(el=>{
     el.onclick = () => { if(!dragMoved) { selectedTask = el.dataset.id; renderTaskDetail(); } };
@@ -720,7 +918,7 @@ function renderTaskDetail(){
   if(!t){ selectedTask=null; renderBoard(); return; }
   const msgs = Object.values(messages[selectedTask]||{}).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
 
-  const stepsDef = [
+  const stepsAll = [
     {key:'awaiting_topic', label:'題目卡', role:null, icon:'🙋'},
     {key:'making', label:'撰寫', role:'maker'},
     {key:'reading', label:'試讀', role:'planner'},
@@ -729,9 +927,12 @@ function renderTaskDetail(){
     {key:'designing', label:'製圖', role:'designer'},
     {key:'done', label:'完成', role:null},
   ];
-  const topicPending = !t.round && !t.topicPick && !t.skipTopic;
+  const topicPending = t.stage==='awaiting_topic';
   const stepKeyOf = stage => stage==='awaiting_window' ? 'designing'
     : (stage==='planning'||stage==='making') ? (topicPending ? 'awaiting_topic' : 'making') : stage;
+  // 題目卡、試讀、校稿、你確認平常已停用，只有真的停在那一關才畫出來
+  const curKey = stepKeyOf(t.stage==='waiting_human' ? (t.resumeStage||'making') : t.stage);
+  const stepsDef = stepsAll.filter(s=>['making','designing','done'].includes(s.key) || s.key===curKey);
   const curIdx = t.stage==='waiting_human'
     ? stepsDef.findIndex(s=>s.key===stepKeyOf(t.resumeStage||'making'))
     : stepsDef.findIndex(s=>s.key===stepKeyOf(t.stage));
@@ -783,9 +984,9 @@ function renderTaskDetail(){
 
   if(t.stage==='awaiting_owner'){
     html += `<div class="waitbox">
-      <div class="wt">📝 小狐校稿通過了，請你確認定稿</div>
+      <div class="wt">📝 ${t.reviewNote?esc(t.reviewNote):'寫好了，請你確認定稿'}</div>
       <div class="wr">想改字可以先到 <a class="lk" href="../heyen-social/" target="_blank" rel="noopener">禾言社群規劃</a> 直接改文案或圖卡文字，改完再按確認，小蝶會照你改過的版本做圖。
-確認後會等到發布前 ${DESIGN_WINDOW_DAYS} 天內才開始做圖。</div>
+確認後會等到發布前 ${DESIGN_WINDOW_DAYS} 天內才開始做圖；沒確認就不會做。</div>
       ${t.plan?`<div class="planbox"><b>小兔的主張卡</b>\n${esc(t.plan)}</div>`:''}
       <textarea id="replyText" placeholder="要退回重寫的話，在這裡寫想調整的方向"></textarea>
       <div class="btns">
@@ -977,7 +1178,7 @@ function renderAll(){
 }
 
 /* ---------- 新任務表單 ---------- */
-let newType = '老闆怎麼選';
+let newType = 'A';   // 主軸代號，系列由它決定
 function nextTuesday(){
   const d = new Date();
   const add = (9 - d.getDay()) % 7 || 7; // 0=週日…2=週二；今天週二也跳到下週二
@@ -1003,7 +1204,7 @@ $('#submitBtn').onclick = async () => {
   const now = Date.now();
   const id = dbPush(dbRef(db, `${ROOM}/tasks`)).key;
   await dbSet(dbRef(db, `${ROOM}/tasks/${id}`), {
-    title: $('#fTitle').value.trim(), type: newType,
+    title: $('#fTitle').value.trim(), type: newType==='D' ? '老闆怎麼選' : '趨勢解讀', pillar: newType, use: '自然社群',
     postDate: $('#fDate').value || '', goal: $('#fGoal').value.trim(), brief,
     stage: 'making', round: 0, createdAt: now, updatedAt: now,
   });
@@ -1045,6 +1246,7 @@ async function initFirebase(interactive){
   onValue(ref(db, `${ROOM}/dms`), s => { dms = s.exists()? s.val() : {}; renderAll(); });
   onValue(ref(db, `${ROOM}/proposals`), s => { proposals = s.exists()? s.val() : {}; renderAll(); });
   onValue(ref(db, `${HY_ROOM}/posts`), s => { hySocialPosts = s.exists()? s.val() : {}; renderAll(); });
+  onValue(ref(db, `${HY_ROOM}/designGo`), s => { designGo = s.exists()? s.val() : {}; renderAll(); });
   onValue(ref(db, `${ROOM}/groupChat`), s => { groupChat = s.exists()? s.val() : {}; renderAll(); });
 
   return true;
@@ -1072,6 +1274,8 @@ $('#gateBtn').onclick = async () => {
 // 「已進行 N 分鐘」要自己跳動，不能只靠 Firebase 有新資料才刷新——
 // 不然畫面會卡在同一個數字不動，看起來像沒在動（2026-08-26 她反饋「看不出現在在做什麼」）
 setInterval(()=>{ if(document.visibilityState==='visible') renderWorkbar(); }, 4000);
+// 新版看板的「已做 N 分鐘」一分鐘更新一次
+setInterval(()=>{ if(document.visibilityState==='visible' && !oldBoard && activeTab==='tasks' && !selectedTask) renderBoard(); }, 60000);
 </script>
 </body>
 </html>

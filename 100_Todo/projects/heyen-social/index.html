@@ -13,7 +13,7 @@
   --line:#F6DCE4;
   --view:#9C8FD8; --teach:#7FB6E0; --life:#FFB86B; --coach:#6FC79A;
   --news:#E0769A; --fix:#3FA7A0; --num:#C99A2E;  
-  --pick:#8E7CC3; --live:#4E9FC9;  /* 2026-12-25 四個固定系列（廣告健檢沿用 fix 的綠） */
+  --pick:#8E7CC3; --live:#4E9FC9; --trend:#3E78B2;  /* 2026-12-25 四個固定系列（廣告健檢沿用 fix 的綠） */
   --shadow:0 2px 10px rgba(232,150,178,.13);
   --shadow-l:0 6px 22px rgba(232,150,178,.20);
   --r:18px;
@@ -79,7 +79,7 @@ header.top .sub{font-size:12px;color:var(--ink3);margin-left:2px;font-weight:400
 .t-view{background:var(--view)}  .t-teach{background:var(--teach)}
 .t-life{background:var(--life)}  .t-coach{background:var(--coach)}
 .t-news{background:var(--news)}  .t-fix{background:var(--fix)}  .t-num{background:var(--num)}
-.t-pick{background:var(--pick)}  .t-live{background:var(--live)}
+.t-pick{background:var(--pick)}  .t-live{background:var(--live)}  .t-trend{background:var(--trend)}
 .t-etc{background:var(--ink3)}
 
 /* ---------- 月曆上方的議題統計 ---------- */
@@ -134,7 +134,7 @@ header.top .sub{font-size:12px;color:var(--ink3);margin-left:2px;font-weight:400
 .ev.c-view{border-left-color:var(--view)}  .ev.c-teach{border-left-color:var(--teach)}
 .ev.c-life{border-left-color:var(--life)}  .ev.c-coach{border-left-color:var(--coach)}
 .ev.c-news{border-left-color:var(--news)}  .ev.c-fix{border-left-color:var(--fix)}  .ev.c-num{border-left-color:var(--num)}
-.ev.c-pick{border-left-color:var(--pick)}  .ev.c-live{border-left-color:var(--live)}
+.ev.c-pick{border-left-color:var(--pick)}  .ev.c-live{border-left-color:var(--live)}  .ev.c-trend{border-left-color:var(--trend)}
 .gobar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:10px;font-size:14px}
 .gobar[hidden]{display:none}
 .gobar button{background:var(--pink-d);color:#fff;font-weight:600;border-radius:99px;padding:9px 18px}
@@ -293,14 +293,24 @@ td.editing{background:#fff !important}
       <div style="flex:1;min-width:130px">
         <label>內容類型</label>
         <select id="fType">
-          <option>老闆怎麼選</option><option>陪跑現場</option><option>廣告健檢</option><option>平台新消息</option>
+          <option>趨勢解讀</option><option>老闆怎麼選</option>
           <optgroup label="舊類型">
+          <option>陪跑現場</option><option>廣告健檢</option><option>平台新消息</option>
           <option>後台常見設錯</option><option>數字怎麼看</option>
           <option>觀點/趨勢</option><option>教學/新手</option>
           <option>日常/節慶</option><option>廣告顧問陪跑</option></optgroup><option>其他</option>
         </select>
       </div>
     </div>
+    <div class="row">
+      <div style="flex:1;min-width:150px"><label>主軸</label>
+        <select id="fPillar"><option value="">未分類</option><option value="A">A 廣告平台趨勢</option><option value="B">B AI 新知</option><option value="C">C 行銷 × AI</option><option value="D">D 陪跑與代操</option></select></div>
+      <div style="flex:1;min-width:150px"><label>副標籤</label>
+        <select id="fSub"><option value="">無</option><option>經營決策／數據診斷</option><option>素材／消費心理</option></select></div>
+      <div style="flex:1;min-width:130px"><label>內容用途</label>
+        <select id="fUse"><option>自然社群</option><option>付費名單廣告</option></select></div>
+    </div>
+    <div class="hint" id="fStance" style="white-space:pre-line" hidden></div>
     <div><label>議題標題</label><input type="text" id="fTitle" placeholder="這篇要講什麼"></div>
     <div><label>這篇的目的</label><input type="text" id="fGoal" placeholder="專業形象 / 帶詢價 / 品牌好感"></div>
     <div>
@@ -317,7 +327,7 @@ td.editing{background:#fff !important}
         <option value="video">🎬 短影音（30～45 秒）</option>
       </select>
       <div class="tiny" style="margin-top:4px;opacity:.7">
-        陪跑現場、平台新消息預設短影音，其他預設輪播，想換改這裡就好</div>
+        趨勢解讀、老闆怎麼選預設輪播，想換改這裡就好</div>
     </div>
     <div id="videoBox" hidden>
       <div class="fieldhd"><label style="margin:0">🎬 口白稿（一行一句）</label>
@@ -389,8 +399,10 @@ const LS_KEY = 'hy_social_posts';
    class 選擇器用英文 slug，因為名稱裡有斜線 */
 /* 2026-11-17 改成三個固定系列（跟自己在投廣告的人說話）。舊四類保留給舊貼文，不搬資料 */
 /* 2026-12-25 改成四個系列（跟有在花廣告費的老闆說話），11/17 的三系列只剩平台新消息沿用 */
-const SERIES = ['老闆怎麼選','陪跑現場','廣告健檢','平台新消息'];
-const SERIES_FMT = { '老闆怎麼選':'輪播', '陪跑現場':'短影音', '廣告健檢':'輪播', '平台新消息':'短影音' };
+/* 2026-12-30 改成兩個系列＋四大主軸（2027-01 起），系列與主軸要跟協作平台、背景程式手動對齊 */
+const SERIES = ['趨勢解讀','老闆怎麼選'];
+const PILLARS = { A:'廣告平台趨勢', B:'AI 新知', C:'行銷 × AI', D:'陪跑與代操' };
+const SERIES_FMT = { '趨勢解讀':'輪播', '老闆怎麼選':'輪播', '陪跑現場':'短影音', '廣告健檢':'輪播', '平台新消息':'短影音' };
 const FMT_FROM = '2027-02-01';   // 2 月才開始用新系列；1 月以前的平台新消息還是輪播
 /* fmt＝她自己點的形式（輪播／單張／短影音），沒點過就照系列給。背景程式 is_video() 是同一套規則，要手動對齊 */
 const fmtOf = p => p.fmt || ((p.date||'') >= FMT_FROM ? (SERIES_FMT[p.type] || '') : '');
@@ -401,6 +413,7 @@ function setFmt(p, v){
   p.cardType = v === 'video' ? 'carousel' : v;
 }
 const SLUG = {
+  '趨勢解讀':'trend',
   '老闆怎麼選':'pick', '陪跑現場':'live', '廣告健檢':'fix',
   '平台新消息':'news', '後台常見設錯':'fix', '數字怎麼看':'num',
   '觀點/趨勢':'view', '教學/新手':'teach',
@@ -1061,6 +1074,10 @@ fb:`『才跑兩天完全沒單，可以關掉了吧❓』✋
 let posts = {};              // { id: {date,type,title,goal,ig,fb,done} }
 const nowYM = () => { const t = new Date(); return { y:t.getFullYear(), m:t.getMonth()+1 }; };
 let cur = nowYM();           // 目前看的月份，每次打開都是當月（2026-12-26 朱兒要求）
+{ // 從協作平台「去看文案」點過來會帶月份（?m=2027-02），看完把網址清乾淨，重新整理就回當月
+  const q = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(new URLSearchParams(location.search).get('m') || '');
+  if(q){ cur = { y:+q[1], m:+q[2] }; history.replaceState(null, '', location.pathname); }
+}
 let view = 'cal';
 let editId = null;
 let _db=null,_ref=null,_set=null,_remove=null,_ready=false;
@@ -1145,7 +1162,7 @@ function renderTheme(){
 }
 
 /* 看完一次做圖（2026-12-25）：按下去寫 designGo/{YYYY-MM}，背景程式看到就把這個月還沒有圖的一次做完，
-   全部做好才推一則 LINE，並自己把這個記號清掉。沒按照舊在發布前 3 天自動做。 */
+   全部做好才推一則 LINE，並自己把這個記號清掉。2026-12-30 起沒按就不做圖。 */
 let designGo = {};
 function renderGo(){
   const el = $('#goBar'); if(!el) return;
@@ -1159,7 +1176,7 @@ function renderGo(){
   el.innerHTML = on
     ? `<span>🦋 圖卡製作中，還有 ${todo.length} 篇。Mac 要開著，全部好了會推 LINE 給你</span><button class="off" data-go="off">先不要做</button>`
     : writing ? `<span>還有 ${writing} 篇在寫，寫好會推 LINE 給你</span>`
-    : `<button data-go="on">這個月看完了，開始做圖</button><span>${todo.length} 篇一次做好，圖會照你現在改好的字做</span>`;
+    : `<button data-go="on">這個月看完了，開始做圖</button><span>${todo.length} 篇一次做好，圖會照你現在改好的字做；沒按之前不會做圖</span>`;
 }
 function renderCalStats(){
   renderTheme();
@@ -1222,6 +1239,7 @@ function renderCal(){
              <span class="chip mini2 etc">社群(前台)</span>
              <span class="chip mini2 t-${slugOf(p.type)}">${esc(p.type||'其他')}</span>
            </div>
+           ${PILLARS[p.pillar] ? `<div class="evhead">${p.pillar} ${PILLARS[p.pillar]}${p.slot==='hot'?'・🔥 熱點可換':''}</div>` : ''}
            ${fmtOf(p) ? `<div class="evhead">${isVideo(p)?'🎬':'🖼'} ${fmtOf(p)}${p.videoUrl?'・影片好了':''}</div>` : ''}
            <span class="t" data-caltitle="${id}" title="點一下可以直接改標題">${esc(p.title||'（未命名）')}</span>
            ${p.headline ? `<div class="evhead">${esc(p.headline)}</div>` : ''}
@@ -1247,6 +1265,7 @@ function renderList(){
       <div class="hd">
         <span class="dt">${+p.date.slice(5,7)}/${+p.date.slice(8,10)}（${wd}）</span>
         <span class="chip t-${slugOf(p.type)}">${esc(p.type||'其他')}</span>
+        ${PILLARS[p.pillar]?`<span class="tiny">${p.pillar} ${PILLARS[p.pillar]}</span>`:''}
         ${fmtOf(p)?`<span class="tiny">${isVideo(p)?'🎬':'🖼'} ${fmtOf(p)}${p.videoUrl?'・影片好了':''}</span>`:''}
         ${p.done?'<span class="flag">✓ 已發布</span>':''}
         ${agentBadge(p)}
@@ -1528,7 +1547,12 @@ function openEdit(id){
   editId = id;
   const p = posts[id] || {};
   $('#fDate').value = p.date || ymd(cur.y,cur.m,1);
-  $('#fType').value = SLUG[p.type] ? p.type : '平台新消息';
+  $('#fType').value = SLUG[p.type] ? p.type : '趨勢解讀';
+  $('#fPillar').value = PILLARS[p.pillar] ? p.pillar : '';
+  $('#fSub').value = p.sub || ''; if($('#fSub').selectedIndex < 0) $('#fSub').value = '';
+  $('#fUse').value = p.use === '付費名單廣告' ? p.use : '自然社群';
+  const st = [p.stance && '這篇的觀點：' + p.stance, p.sources && '來源：' + p.sources].filter(Boolean).join('\n');
+  $('#fStance').textContent = st; $('#fStance').hidden = !st;
   $('#fTitle').value = p.title || '';
   $('#fGoal').value = p.goal || '';
   $('#fIg').value = p.ig || '';
@@ -1577,6 +1601,7 @@ $('#saveBtn').onclick = () => {
     ...(posts[editId] || {}),
     date : $('#fDate').value || ymd(cur.y,cur.m,1),
     type : $('#fType').value,
+    pillar: $('#fPillar').value, sub: $('#fSub').value, use: $('#fUse').value,
     title: $('#fTitle').value.trim(),
     goal : $('#fGoal').value.trim(),
     ig   : $('#fIg').value,
@@ -1616,7 +1641,7 @@ $('#fDone').onclick = () => $('#fDone').classList.toggle('on');
 $('#fStar').onclick = () => $('#fStar').classList.toggle('on');
 
 $('#forClaudeBtn').onclick = () => copyForClaude({
-  date: $('#fDate').value, type: $('#fType').value, title: $('#fTitle').value,
+  date: $('#fDate').value, type: $('#fType').value, pillar: $('#fPillar').value, title: $('#fTitle').value,
   goal: $('#fGoal').value,
   headline: $('#fHeadline').value, ig: $('#fIg').value
 }, $('#forClaudeBtn'), '複製這篇給 Claude', editId);
@@ -1640,6 +1665,7 @@ function briefForClaude(p, id){
   const L = [`請把這篇禾言貼文做成${spec}（柔和版模板，最後匯入 Canva 給我可編輯的連結）。`,''];
   L.push('上線時間：' + (p.date ? `${p.date}（${wd}）` : '未定'));
   L.push('內容類型：' + (p.type || '未定'));
+  if(PILLARS[p.pillar]) L.push('主軸：' + PILLARS[p.pillar]);
   L.push('圖卡形式：' + CARD_TYPE_LABEL[ct]);
   L.push('議題標題：' + (p.title || ''));
   if(p.goal)     L.push('這篇的目的：' + p.goal);

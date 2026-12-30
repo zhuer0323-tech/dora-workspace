@@ -73,17 +73,21 @@ OWNER_REMIND_DAYS = 2           # 等朱兒確認的稿，離發布日剩這幾�
 AGENT_HUB_URL = 'https://zhuer0323-tech.github.io/dora-workspace/agent-hub/'
 # 2026-11-17 題目卡：小兔寫全文前先交題目卡給朱兒勾（計劃書 2026-11-17-禾言社群-內容品質改善.md）
 # 2026-11-17 下午朱兒決定「一個月只看一次」（計劃書 2026-11-17-禾言社群-聚焦與一月一看.md）：
-# 每月自動排題、直接建任務，小兔寫完直接進等做圖，不經過試讀、校稿、等你確認、題目卡；整月寫完推一則 LINE。
+# 整月寫完推一則 LINE。2026-12-30 改版：排題先讓她勾題目與觀點，小兔寫完由小狐安靜校稿，
+# 整月停在 awaiting_owner，她確認了才做圖（之前是發布前 3 天自動做）。
 # 改回 False 就恢復四關流程（舊程式都還在）。
 SIMPLE_FLOW = True
+SIMPLE_ROUNDS = 2       # 一月一看時，小狐最多退回幾次
 TOPIC_CARD_ON = False   # 題目卡（上午做的），SIMPLE_FLOW 下關掉
-SERIES = ('老闆怎麼選', '陪跑現場', '廣告健檢', '平台新消息')   # 2026-12-25 四個固定系列，網頁兩處要手動對齊
+SERIES = ('趨勢解讀', '老闆怎麼選')   # 2026-12-30 改版，2027-01 起用。網頁兩處要手動對齊
+PILLARS = {'A': '廣告平台趨勢', 'B': 'AI 新知', 'C': '行銷 × AI', 'D': '陪跑與代操'}   # 四大主軸；D＝老闆怎麼選，其他＝趨勢解讀
+PLAN_FILE = '200_Reference/writing-samples/禾言社群-主題配置與候選題.md'
 SERIES_FMT = {'陪跑現場': '短影音', '平台新消息': '短影音'}   # 沒列到的是輪播。網頁 fmtOf() 同一套，要手動對齊
 FMT_FROM = '2027-02-01'   # 這天以後的貼文才照系列分形式
 ERR_RETRY_MAX = 2       # 小幫手跑失敗自動再試幾次（2026-12-25：12/15 那篇逾時一次就停，朱兒沒發現就漏發）
 ERR_RETRY_GAP = 1800    # 隔多久再試（秒）
 CARD_FIX_MAX = 1        # 圖卡字超過上限，自動退回小兔改幾次
-OLD_TYPES = ('後台常見設錯', '數字怎麼看', '觀點/趨勢', '教學/新手', '日常/節慶', '廣告顧問陪跑')
+OLD_TYPES = ('陪跑現場', '廣告健檢', '平台新消息', '後台常見設錯', '數字怎麼看', '觀點/趨勢', '教學/新手', '日常/節慶', '廣告顧問陪跑')
 HY_URL = 'https://zhuer0323-tech.github.io/dora-workspace/heyen-social/'
 TOPIC_REMIND_DAYS = 5   # 離發布日剩這幾天還沒勾，再推一次 LINE（每篇一次）
 TOPIC_AUTO_DAYS = 4     # 剩這幾天還沒勾，就用第一個開頭直接寫，並 LINE 告知（之後在「等你確認」還能退回）
@@ -196,11 +200,12 @@ MAKER_PROMPT = """你是「小兔」，禾言數位行銷社群規劃團隊的�
 這篇的類型：{type_label}
 標題：{title}
 預計發布日：{post_date}
+這篇只用在**禾言自家的自然社群貼文**，不要套用名單廣告或促銷文案的寫法。
 
 朱兒給的方向（這篇要寫什麼、這個月的主軸）：
 {brief}
 
-禾言規劃表這個月＋上個月已經排的貼文（**不要跟這些話題或切角撞在一起**）：
+禾言規劃表這個月＋前三個月已經排的貼文（**不要跟這些話題或切角撞在一起**，這篇自己除外）：
 {existing_posts}
 
 ## 老闆關心清單（2026-10-20 起，**動筆前先看這份**）
@@ -250,8 +255,14 @@ MAKER_PROMPT = """你是「小兔」，禾言數位行銷社群規劃團隊的�
 
 ## Caption 的規則
 
-- **全篇 150～300 字**（不算換行、空白、hashtag；2026-11-17 從 250～350 收緊）。300 是硬上限，超過小狐一定退回。
-  節慶篇 100 字上下
+- **全篇以 200～300 字為準**（不算換行、空白、hashtag、資料來源）。真的需要背景才寫到 300～500 字，
+  多出來的每一段都要有新資訊；**精簡講完就收，不要為了字數補內容**
+- **開頭點題 → 一個核心判斷 → 具體的商業影響或對照 → 【禾言建議】→ 讀者現在能做的一件事**。
+  至少要有一個具體的商業影響，不能只轉述消息
+- 舉例算式要寫「假設」，不能讓人以為是客戶成效；消息要分清楚是官方公告、測試中，還是已經開放
+- **最像朱兒的樣稿（2026-12-30 她確認的），語氣、斷行、篇幅都照這篇**：
+  `200_Reference/writing-samples/禾言社群-主題配置與候選題.md` 最後一段「確認樣稿」
+- 有引用平台或 AI 消息的，在 hashtag 後面空一行寫「資料來源：」附官方名稱、日期與網址；純實務判斷就不用寫
   壓字數要**整段刪掉在講同一件事的段落**，不是把每句話都縮短；同類的例子只留最有力的一個
 - **第一句就是重點**：直接講讀者的痛點或這篇的結論。不能是背景、定義或鋪陳。
   小梟只看前三句，第一句沒抓住人就退回
@@ -361,9 +372,9 @@ CTA 小字：
 NEED_HUMAN: <原因>，然後結束。"""
 
 FLOW_NOTE_FULL = "交出去之後，小梟會用外行老闆的眼光試讀（只看封面和 Caption 前三句），再由小狐校稿。"
-FLOW_NOTE_SIMPLE = ("交出去之後**沒有人再審**：文案直接進規劃表給朱兒看一遍，接著就做圖。"
-                    "所以交之前一定要照好貼文手冊四章自己嚴格檢查一次（系列寫法、字數、開頭兩行、比喻、括號註解、符號、數字出處），"
-                    "她希望看一遍就能直接用。")
+FLOW_NOTE_SIMPLE = ("交出去之後小狐會校稿，通過後整個月一次給朱兒看。她只看一遍，"
+                    "所以交之前先照好貼文手冊自己嚴格檢查（一個判斷、有沒有重複、開頭兩行、來源與日期、假設有沒有標）。")
+
 
 
 TOPIC_PROMPT = """你是「小兔」，禾言數位行銷社群規劃團隊的寫手。
@@ -499,11 +510,12 @@ REVIEWER_PROMPT = """你是「小狐」，朱兒的代理人，替她校稿把�
 
 ## 通過條件（全部達成才能寫「通過」）
 
-1. 五項**都至少 4 分**
+1. 五項**都至少 4 分**，而且寫得出：這篇的核心判斷是哪一句、來源與日期是什麼（純實務判斷就寫「實務判斷」）
 2. 沒有硬性問題
 3. Card Plan 存在，而且頁數符合這篇指定的圖卡形式（單張＝1 頁／輪播＝4～6 頁）
 4. 至少有一個具體的做法、場景或可執行方法
-5. **Caption 全篇 150～300 字**（不算換行、空白、hashtag；超過 300 就是太冗長，退回；節慶篇 100 字上下）
+5. **Caption 以 200～300 字為準**（不算換行、空白、hashtag、資料來源）。**不可以只因為字數退稿**：
+   200 字左右但有判斷、有具體影響就通過；到 300～500 字要每段都有新資訊，同一件事講兩次就退回；超過 500 字退回
 6. **Caption 第一句就是痛點或結論**，不是背景或定義
 7. 手冊四章都沒有明顯違反：比喻／搞笑、術語加括號註解、條列符號超過兩種、沒出處的數字，任一出現就不能通過
 
@@ -518,7 +530,12 @@ REVIEWER_PROMPT = """你是「小狐」，朱兒的代理人，替她校稿把�
 - ⚠️ **出現客戶名稱，或引用客戶的成效數字**（曝光、CTR、CPC、ROAS、訊息數、名單數）——
   這是硬性問題，一定退回。「我們有一個客戶」這種化名寫法同樣不行
 - 內容過度通用，換掉品牌名還完全成立
-- **Caption 超過 300 字**，或明顯有段落在講正文已經講過的事
+- 為了湊字數重複敘述，或有段落在講正文已經講過的事
+- 只有轉述消息，沒有講到對品牌的預算、名單、成交或工作有什麼影響，也沒有讀者能做的一件事
+- 平台或 AI 消息沒有官方來源與日期，或把「測試中」「部分地區」寫成全面上線
+- 舉例算式沒有標「假設」，看起來像客戶成效
+- 「老闆怎麼選」貶低代操，或拿代操和陪跑互相比較；其他主軸硬推銷服務
+- 把付費名單廣告的寫法（限時、急迫、一直催留資料）用在社群貼文
 - 用了比喻或搞笑、術語後面加括號註解、一篇混用三種以上條列符號（手冊第 2 章）
 - 第一句是背景、定義或鋪陳
 - 封面是主題式標題（「XX 是什麼」「認識 XX」），或輪播用定義頁開場
@@ -529,6 +546,14 @@ REVIEWER_PROMPT = """你是「小狐」，朱兒的代理人，替她校稿把�
   **缺「視覺」欄直接退回小兔**
 
 ⚠️ **AI 味在這一版是正式的通過條件，不是次要參考項。**
+
+## 鬆緊度（2026-12-30 朱兒確認樣稿後定）
+
+`200_Reference/writing-samples/禾言社群-主題配置與候選題.md` 最後的「確認樣稿」就是**及格線**。
+- 跟樣稿一樣精簡、有一個判斷、有對照或具體影響、有一件能做的事 → 文案就通過，不要為了「還可以更好」退回
+- 樣稿本身的寫法都算合格：點題問句後先交代消息來源、禾言建議用三點條列、最後講適用條件
+- 圖卡跟 Caption 出現相同的名詞、數字或短語**不算照抄**，整句一模一樣才算；兩頁用詞相近但任務不同也不算重複
+- 只有小瑕疵就寫「決定：通過」，把建議寫在「具體修改指示」。退回只留給上面「一定要退回」的情況，或有一項低於 4 分
 
 ## 退件時的要求
 
@@ -636,10 +661,10 @@ GROUP_CHAT_PROMPT = """你是「小梟」，禾言數位行銷社群規劃團隊
 如果她這次講的話是**明確要團隊產出一篇貼文**（要你們新寫一篇、重寫某篇、換方向改寫），
 在你的回覆最後另起一行，照這個格式輸出一行派工指令（前面不要加任何符號或說明）：
 
-PARTY_TASK: {{"title": "這篇的標題", "type": "四個系列其中之一", "brief": "要寫什麼、方向是什麼、要避開什麼，寫清楚一點讓小兔看得懂"}}
+PARTY_TASK: {{"title": "這篇的標題", "type": "兩個系列其中之一", "brief": "要寫什麼、方向是什麼、要避開什麼，寫清楚一點讓小兔看得懂"}}
 
 規則：
-- type 只能是：老闆怎麼選、陪跑現場、廣告健檢、平台新消息（2026-12-25 起的四個固定系列）
+- type 只能是：趨勢解讀（廣告平台趨勢、AI 新知、行銷 × AI）、老闆怎麼選（廣告顧問或代操能幫老闆什麼，一篇只講一種）
 - **只有她明確要求產出貼文才輸出這一行**。她只是在交代原則、講方向、問進度、聊天、
   或說「以後排到這類再照這樣走」，都不要輸出——寧可不派，也不要冒出她沒要的任務。
 - 一次最多派一篇。
@@ -1208,11 +1233,11 @@ def existing_hy_posts_summary(cfg, tok, post_date):
         return '（讀不到禾言規劃表，跳過比對，下筆時自己留意別跟明顯常見的主題撞題）'
 
     prefixes = set()
-    if post_date and len(post_date) >= 7:
+    if post_date and len(post_date) >= 7:      # 2026-12-30：當月＋前三個月（原本只看前一個月）
         y, m = int(post_date[:4]), int(post_date[5:7])
-        prefixes.add(f'{y:04d}-{m:02d}')
-        pm, py = (m - 1, y) if m > 1 else (12, y - 1)
-        prefixes.add(f'{py:04d}-{pm:02d}')
+        for back in range(4):
+            n = y * 12 + (m - 1) - back
+            prefixes.add(f'{n // 12:04d}-{n % 12 + 1:02d}')
 
     rows = []
     for p in posts.values():
@@ -1223,7 +1248,7 @@ def existing_hy_posts_summary(cfg, tok, post_date):
             continue
         rows.append((d, p.get('type') or '（沒類型）', p.get('title') or '（未命名）'))
     if not rows:
-        return '（這個月跟上個月規劃表裡還沒有其他貼文，不用擔心撞題）'
+        return '（這個月跟前三個月規劃表裡還沒有其他貼文，不用擔心撞題）'
     rows.sort()
     return '\n'.join(f'- {d}｜{t}｜{ti}' for d, t, ti in rows)
 
@@ -1234,13 +1259,19 @@ def recent_group_chat_summary(cfg, tok, limit=10):
         msgs = db_get(cfg, tok, ROOM, 'groupChat') or {}
     except Exception:
         return ''
-    human_msgs = [m for m in msgs.values() if isinstance(m, dict) and m.get('from') == 'human']
+    # 只看最近 30 天：工作群 2026-12-26 收起來了，「先叫小兔暫停」這種舊話不該一直帶進每一篇
+    since = (time.time() - 30 * 86400) * 1000
+    human_msgs = [m for m in msgs.values() if isinstance(m, dict) and m.get('from') == 'human'
+                  and (m.get('createdAt') or 0) >= since]
     if not human_msgs:
         return ''
     human_msgs.sort(key=lambda m: m.get('createdAt', 0))
     recent = human_msgs[-limit:]
     lines = [f"- {m.get('text', '')}" for m in recent]
     return '朱兒在工作群交代過的事（要記住，納入判斷）：\n' + '\n'.join(lines) + '\n\n'
+
+
+POST_TAGS = ('pillar', 'sub', 'use', 'slot', 'stance', 'sources')   # 主軸、副標籤、內容用途、熱點保留格、選定的觀點、來源
 
 
 def ensure_hy_social(cfg, tok, task):
@@ -1259,6 +1290,7 @@ def ensure_hy_social(cfg, tok, task):
         'ig': '', 'fb': '', 'done': False,
         'agentTaskId': tid, 'agentStage': task.get('stage'),
     }
+    post.update({k: task[k] for k in POST_TAGS if task.get(k)})
     hy_id = db_post(cfg, tok, HY_ROOM, 'posts', post)
     db_patch(cfg, tok, ROOM, f'tasks/{tid}', {'hySocialId': hy_id})
     task = dict(task); task['hySocialId'] = hy_id
@@ -1291,6 +1323,11 @@ def send_back(cfg, tok, task, now_ms, who, unclear_reason=None):
     """試讀（小梟）或校稿（小狐）退回小兔。兩種退回共用 round 計數與 MAX_ROUNDS 上限。
     unclear_reason 有值代表判斷不出結果，直接停下來問朱兒。"""
     resume = 'reading' if who == '試讀' else 'reviewing'
+    if SIMPLE_FLOW and (unclear_reason or task.get('round', 0) + 1 > SIMPLE_ROUNDS):
+        # 一月一看：改不過就連同意見一起放進整月那次給她看，不要一篇一篇推 LINE
+        set_stage(cfg, tok, task, {'stage': 'awaiting_owner', 'reviewNote': '小狐還有意見，請看討論紀錄最後一則', 'updatedAt': now_ms})
+        notify_written(cfg, tok, task)
+        return
     if unclear_reason:
         set_stage(cfg, tok, task, {
             'stage': 'waiting_human', 'waitingKind': 'needHuman',
@@ -1442,6 +1479,9 @@ def process_task(cfg, tok, task):
             final_copy=final_copy,
             card_text=card_text,
             card_plan=card_plan)
+        if task.get('cardHtml'):
+            prompt += (f'\n\n## 這篇的圖卡已經排好，朱兒看過了\n把 `{task["cardHtml"]}` 整份複製成 heyen-cards/index.html 再往下做，不要重新排版。'
+                       '只有上面「要印在圖上的文字」跟檔案裡不一樣時，才改那幾個字。')
     else:
         return False
 
@@ -1470,7 +1510,7 @@ def process_task(cfg, tok, task):
             'resumeStage': stage, 'updatedAt': now_ms})
         line_push(cfg, f'⚠️「{task.get("title","")}」（{task.get("postDate","")} 發）的{ROLE_LABEL[role]}試了 {tries} 次都沒成功，'
                        f'先停下來了。到協作平台按「確認，繼續」就會再試：\n{AGENT_HUB_URL}?task={tid}')
-        if SIMPLE_FLOW and role == 'maker' and task.get('batch'):
+        if SIMPLE_FLOW and role in ('maker', 'reviewer') and task.get('batch'):
             notify_written(cfg, tok, task)
         if role == 'designer':
             notify_designed(cfg, tok, task)
@@ -1519,9 +1559,10 @@ def process_task(cfg, tok, task):
         plan_only = bool(task.get('cardPlanOnly'))
         if plan_only:
             # 只補 Card Plan：一月一看直接回等做圖窗口（快到發文日會馬上接著做圖）；四關流程照規範要小狐通過
-            next_stage = 'awaiting_window' if SIMPLE_FLOW else 'reviewing'
+            # 她確認過、開工前才發現缺圖卡腳本的（cardPlanRetry），補完直接回製圖；其他都要先校稿
+            next_stage = 'awaiting_window' if SIMPLE_FLOW and task.get('cardPlanRetry') else 'reviewing'
         else:
-            next_stage = 'awaiting_window' if SIMPLE_FLOW else 'reading'
+            next_stage = 'reviewing' if SIMPLE_FLOW else 'reading'
         was_fix = bool(task.get('cardFix'))
         patch = {'stage': next_stage, 'cardPlanOnly': None, 'cardFix': None, 'updatedAt': now_ms}
         # 2026-12-25：圖卡字數由程式檢查，超過就自動退回縮短一次，不用朱兒在 Canva 救
@@ -1552,11 +1593,12 @@ def process_task(cfg, tok, task):
             if script and not plan_only:
                 hy_patch['videoScript'] = script
             db_patch(cfg, tok, HY_ROOM, f'posts/{task["hySocialId"]}', hy_patch)
-        if SIMPLE_FLOW and patch['stage'] != 'making' and (not plan_only or was_fix):
-            notify_written(cfg, tok, task)
     elif role == 'reviewer':
         verdict = parse_verdict(out)
-        if verdict == '通過':
+        if verdict == '通過' and SIMPLE_FLOW:
+            set_stage(cfg, tok, task, {'stage': 'awaiting_owner', 'reviewNote': None, 'updatedAt': now_ms})
+            notify_written(cfg, tok, task)
+        elif verdict == '通過':
             # 2026-10-08 改：小狐是代理人，通過後先請朱兒確認，她按確認才進 awaiting_window
             # （awaiting_window 那段照舊：等離發布日剩 DESIGN_WINDOW_DAYS 天才交給小蝶）
             # 已經在提醒範圍內（快到期或過期）的稿，這則通知本身就是提醒，不要緊接著再推一則
@@ -1701,7 +1743,7 @@ def check_design_window(cfg, tok):
     或朱兒按過「這個月看完了，開始做圖」，就推進到「製圖」。
     純資料庫操作、沒有 claude -p 呼叫，每輪都可以做，不佔「一次只跑一件」的名額。"""
     waiting = {tid: t for tid, t in (db_get(cfg, tok, ROOM, 'tasks') or {}).items()
-               if isinstance(t, dict) and t.get('stage') == 'awaiting_window'}
+               if isinstance(t, dict) and t.get('stage') in ('awaiting_window', 'awaiting_owner')}
     if not waiting:
         return
     posts = db_get(cfg, tok, HY_ROOM, 'posts') or {}
@@ -1731,7 +1773,8 @@ def check_design_window(cfg, tok):
         except ValueError:
             continue  # 沒填發布日就先不推，留給她自己在網頁上處理
         by_go = bool(go.get(ds[:7]))
-        if by_go or (pd - today).days <= DESIGN_WINDOW_DAYS:
+        # awaiting_owner＝她還沒確認，只有按「這個月看完了，開始做圖」才放行，日期到了也不自動做
+        if by_go or (t['stage'] == 'awaiting_window' and (pd - today).days <= DESIGN_WINDOW_DAYS):
             set_stage(cfg, tok, t, {'stage': 'designing', 'postDate': ds, 'updatedAt': now_ms,
                                     'batchGo': ds[:7] if by_go else None})
             print(f"{time.strftime('%F %T')} {tid} 進入製圖窗口，推進到 designing" + ('（整月一次做）' if by_go else ''))
@@ -1789,7 +1832,7 @@ def notify_written(cfg, tok, task):
     batch = task.get('batch')
     if not batch:
         line_push(cfg, f'📝「{task.get("title","")}」寫好了（{task.get("postDate","")} 發），到規劃表看一遍：\n{HY_URL}\n'
-                       f'想改字直接改，發布前 {DESIGN_WINDOW_DAYS} 天會照你改過的版本做圖')
+                       f'想改字直接改，確認後才會做圖：{AGENT_HUB_URL}?task={task.get("id","")}')
         return
     tasks = db_get(cfg, tok, ROOM, 'tasks') or {}
     mine = [t for t in tasks.values() if isinstance(t, dict) and t.get('batch') == batch and not t.get('cancelled')]
@@ -1802,20 +1845,7 @@ def notify_written(cfg, tok, task):
     y, m = batch.split('-')
     line_push(cfg, f'📝 {int(m)} 月禾言社群 {sum(t.get("stage") != "waiting_human" for t in mine)} 篇寫好了，到規劃表看一遍：\n{HY_URL}\n\n'
                    f'想改字直接改，不要的整篇刪掉。看完按上面的「這個月看完了，開始做圖」，整個月的圖會一次做好。\n'
-                   f'沒按也沒關係，發布前 {DESIGN_WINDOW_DAYS} 天會自動做')
-
-
-def create_batch_tasks(cfg, tok, target_key, items, theme=''):
-    """一月一看：題目排好直接建任務（不等朱兒按採用）。"""
-    now_ms = int(time.time() * 1000)
-    for it in items:
-        tid = db_post(cfg, tok, ROOM, 'tasks', {
-            'title': it.get('title', ''), 'type': it.get('type', ''), 'postDate': it.get('date', ''), 'goal': '',
-            'brief': (f'（本月主題：{theme}）' if theme else '') + (it.get('angle') or '')
-                     + (f'（為什麼想看：{it["why"]}）' if it.get('why') else ''),
-            'stage': 'making', 'round': 0, 'batch': target_key, 'createdAt': now_ms, 'updatedAt': now_ms})
-        db_post(cfg, tok, ROOM, f'messages/{tid}', {
-            'role': 'planner', 'text': f'（{target_key} 自動排題）{it.get("angle") or it.get("title","")}', 'createdAt': now_ms})
+                   f'沒按之前不會做圖')
 
 
 def check_topic_reminder(cfg, tok):
@@ -2023,46 +2053,47 @@ def check_publish_reminder(cfg, tok):
 
 
 PROPOSAL_PROMPT = """你是「小梟」，禾言數位行銷社群規劃團隊的規劃。現在要排 {target_month} 整個月的禾言社群貼文。
-排好之後會直接交給小兔寫，朱兒只會在整個月寫完後看一次，所以題目要一次排準。
+排好之後朱兒會先勾題目與觀點，勾完才開始寫。**這一步不寫正文。**
 
-## 先讀（2026-11-17 起的定位，**一切以這份為準**）
-`200_Reference/writing-samples/禾言社群-好貼文手冊.md` 第 1 章：
-- 說話對象：**有在花廣告費的老闆**（自己投、請人投都算），共同煩惱是「錢有沒有白花」
-- 只寫四個系列，類型欄只能填這四個，**每個系列一個月各一篇**，那個月有第 5 個週二就多一篇廣告健檢：
-  - 老闆怎麼選（輪播）：花錢之前的選擇，自己投、代操、陪跑、預算怎麼放。最後明確邀請私訊
-  - 陪跑現場（短影音）：老闆常說的一句話或常卡住的情境。只寫常見情境，不寫成某一位客戶的故事，不寫認得出是誰的產業＋地區
-  - 廣告健檢（輪播）：一個常見設定錯誤，或一個看不懂的數字
-  - 平台新消息（短影音）：Meta／Google／LINE **有正式公告**的改變。上網查最近一兩個月的官方公告，查不到就換題
-- **每週二一篇**（{target_month}的週二日期你自己算），**輪播、短影音一週換一種**，不要連兩週同一種
-- 不排純祝福的節慶貼文；當月有檔期（雙 11、母親節之類），寫成實用版放進系列裡、排在檔期前
-- 不排在賣服務的宣傳文，「老闆怎麼選」也是站在老闆的角度幫他選
-- 朱兒參考的 IG 帳號 drama_mamahow：看最多的就是平台新消息，只學方向，不抄題目
+## 先讀（一切以這兩份為準）
+1. `{plan_file}`：四大主軸、每週怎麼排、各月候選題
+2. `200_Reference/writing-samples/禾言社群-好貼文手冊.md`
 
-這個月＋上個月已經在禾言規劃表裡的內容（**不要撞題**）：
+## 這個月的格子（日期與主軸固定，不能換）
+{slots}
+
+- 主軸 A 廣告平台趨勢（Meta／Google／LINE 照消息的影響輪替）、B AI 新知、C 行銷 × AI、D 陪跑與代操（從老闆最想了解的事出發，以廣告顧問的優勢為主）
+- 先看候選題，再上網查最近一兩個月的**官方公告**；有更新、影響更大的消息就換掉候選題
+- 保留格那篇先排一個**不靠新聞也成立**的常青題當備用，發布前一週會另外找當週熱點
+- 只有 D 可以明確邀請私訊，其他三個主軸不推銷；D 不拿代操和陪跑互相比較（禾言兩種都做），一篇只講一種服務能幫老闆什麼
+- 查不到官方說法的消息不能寫成事實，換題
+
+## 這個月＋前三個月已經排過的內容（**主張不能重複**，換標題也算重複）
 {existing_posts}
 
-## 題材庫：老闆關心清單
-從「錢有沒有白花」這個煩惱出發來挑；「朱兒拿掉的」不要用。
-
+## 老闆關心清單（「朱兒拿掉的」不要用）
 {boss_list}
 
 {group_notes}
-## 先訂本月主題（2026-11-17 朱兒定）
-4～5 篇都要圍繞**同一個主題**，讓讀者一個月連著看是一條線（例如 12 月「年底檔期怎麼投才不浪費」）。
-- 主題從「有在花廣告費的老闆這個月最煩的事」挑：當月檔期、季節性的成本變化、平台剛上的大改變
-- 四個系列都從主題切進去；平台新消息要跟主題扯得上才排，扯不上的新消息寧可換題
-- 主題寫成一句話，讀者看得懂、不用專業名詞
+## 輸出格式（第一行主題，接著每篇一行，用全形｜分隔，欄位名稱一字不改）
+主題=一句老闆看得懂的話，整個月都圍繞它
+N. 日期=YYYY-MM-DD｜主軸=A｜副標籤=經營決策／數據診斷 或 素材／消費心理｜標題=老闆會停下來看的一句話｜觀點A=明確立場｜觀點B=另一個適用條件不同的立場｜推薦=A 或 B｜推薦理由=一句話｜影響=對品牌的預算、名單、成交或工作有什麼影響｜來源=官方名稱、日期與網址（純實務題寫「實務判斷」）
 
-## 輸出格式（第一行是主題，接著每篇一行，用全形｜分隔，不要換別的符號）
-主題=一句話
-N. 日期=YYYY-MM-DD｜類型=四個系列其中之一｜標題=XXX｜方向=一句話說明這篇唯一的判斷｜為什麼想看=老闆遇到什麼、看完能做什麼
+兩個觀點要各有適用情況，不能是同一句話換說法。只輸出這個清單，不要開場白，不要用 markdown。"""
 
-- 平台新消息那幾篇，「方向」裡要寫出是哪個平台、哪個公告、大約什麼時候
-- **標題寫成老闆會講的一句話**（例如「優惠結束了，廣告還在打折？」），
-  不要只寫大主題、只有專業名詞
-- 一篇只講一件事
+HOT_PROMPT = """你是「小梟」，禾言數位行銷社群規劃團隊的規劃。今天是 {today}。
+{post_date} 那篇是熱點保留格，已經有一篇備用稿「{backup}」。
+請上網查最近一週 AI、行銷、Meta／Google／LINE 廣告的**官方消息**，找出最多三個比備用稿更值得老闆看的題目。
 
-只輸出這個清單，不要加開場白或其他說明文字，不要用 markdown。"""
+先讀 `{plan_file}` 與 `200_Reference/writing-samples/禾言社群-好貼文手冊.md`。
+前三個月排過的（主張不能重複）：
+{existing_posts}
+
+沒有夠好的就只輸出一行「沒有更適合的」，不要硬湊、不要把舊消息講成新的。
+有的話每題一行，格式一字不改：
+N. 日期={post_date}｜主軸=A、B 或 C｜副標籤=經營決策／數據診斷 或 素材／消費心理｜標題=｜觀點A=｜觀點B=｜推薦=A 或 B｜推薦理由=｜影響=｜來源=官方名稱、日期與網址
+
+只輸出清單，不要開場白，不要用 markdown。"""
 
 LIST_REFRESH_PROMPT = """你是「小梟」，禾言數位行銷社群規劃團隊的讀者代表。今天是 {today}。
 每個月排下個月題目之前，你要先更新一次「老闆關心清單」：台灣中小企業老闆、品牌經營者
@@ -2128,19 +2159,196 @@ def parse_proposal_theme(out):
     return m.group(1).strip() if m else ''
 
 
+ITEM_KEYS = {'日期': 'date', '主軸': 'pillar', '副標籤': 'sub', '類型': 'type', '標題': 'title', '方向': 'angle', '為什麼想看': 'why',
+             '觀點A': 'a', '觀點B': 'b', '推薦': 'rec', '推薦理由': 'recWhy', '影響': 'impact', '來源': 'src'}
+
+
 def parse_proposal_items(out):
+    """每行一篇「N. 欄位=值｜欄位=值」。2026-12-30 前的舊格式（類型、方向、為什麼想看）照樣解析得出來。"""
     items = []
-    for line in out.splitlines():
-        # 「為什麼想看」是 2026-10-20 加的，舊格式（沒有這欄）照樣解析得出來
-        m = re.match(r'^\d+\.\s*日期=([\d-]+)｜類型=([^｜]+)｜標題=([^｜]+)｜方向=([^｜]+?)'
-                     r'(?:｜為什麼想看=(.+))?$', line.strip())
-        if m:
-            item = {'date': m.group(1), 'type': m.group(2).strip(),
-                    'title': m.group(3).strip(), 'angle': m.group(4).strip()}
-            if m.group(5):
-                item['why'] = m.group(5).strip()
-            items.append(item)
+    for line in (out or '').splitlines():
+        m = re.match(r'^\d+[.．、]\s*(日期\s*[=＝].+)$', line.strip())
+        if not m:
+            continue
+        it = {}
+        for seg in m.group(1).split('｜'):
+            k, eq, v = seg.replace('＝', '=', 1).partition('=')     # 只切第一個等號，網址裡的等號要留著
+            k = re.sub(r'\s', '', k)
+            if eq and k in ITEM_KEYS and v.strip():
+                it[ITEM_KEYS[k]] = v.strip()
+        if not it.get('title') or not re.match(r'^\d{4}-\d\d-\d\d$', it.get('date', '')):
+            continue
+        if it.get('pillar'):
+            it['pillar'] = it['pillar'][0].upper()
+            it['type'] = '老闆怎麼選' if it['pillar'] == 'D' else '趨勢解讀'
+        if it.get('rec'):
+            it['rec'] = 'B' if it['rec'].strip().upper().startswith('B') else 'A'
+        items.append(it)
     return items
+
+
+def month_slots(ym):
+    """這個月每個週二排哪個主軸：[(日期, 可用主軸, 是不是熱點保留格)]。3 趨勢＋1 怎麼選，第五個週二不加推銷。"""
+    y, m = (int(x) for x in ym.split('-'))
+    d = date(y, m, 1)
+    d += timedelta(days=(1 - d.weekday()) % 7)
+    out = []
+    while d.month == m:
+        out.append((d.isoformat(), ('A', 'B', 'C', 'D', 'ABC')[len(out)], len(out) == 2))
+        d += timedelta(days=7)
+    return out
+
+
+def proposal_problems(items, slots):
+    """程式先檢查排題有沒有照格子排，不對就不給她看半成品。"""
+    probs, by = [], {it['date']: it for it in items}
+    if len(by) != len(items) or set(by) != {s[0] for s in slots}:
+        probs.append('日期跟這個月的週二對不起來')
+    for ds, ok, hot in slots:
+        it = by.get(ds)
+        if not it:
+            continue
+        # 熱點格可以換成 A／B，其他格固定
+        if it.get('pillar', '') not in tuple('ABC' if hot else ok):
+            probs.append(f'{ds} 主軸應該是 {ok}')
+        if not it.get('a') or not it.get('b') or it.get('a') == it.get('b'):
+            probs.append(f'{ds} 沒有兩個不同的觀點')
+        if not it.get('src'):
+            probs.append(f'{ds} 沒寫來源')
+    return probs
+
+
+def item_task_fields(it, stance, batch, theme=''):
+    """把一個排題項目＋她選的觀點，整理成任務欄位。"""
+    view = it.get(stance.lower()) or it.get('angle') or ''
+    brief = '\n'.join(x for x in (
+        f'本月主題：{theme}' if theme else '',
+        f'主軸：{it["pillar"]} {PILLARS.get(it["pillar"], "")}' if it.get('pillar') else '',
+        f'朱兒選的觀點（整篇照這個立場寫，不要兩邊都講）：{view}',
+        f'對品牌的影響：{it["impact"]}' if it.get('impact') else '',
+        f'來源（寫之前再打開確認一次日期與開放範圍）：{it["src"]}' if it.get('src') else '') if x)
+    return {'title': it['title'], 'type': it.get('type') or '趨勢解讀', 'postDate': it['date'], 'brief': brief,
+            'goal': '帶詢價' if it.get('pillar') == 'D' else '建立專業形象', 'pillar': it.get('pillar'), 'sub': it.get('sub'),
+            'use': '自然社群', 'slot': it.get('slot'), 'stance': view, 'sources': it.get('src'), 'batch': batch}
+
+
+# 換題時要清掉的舊內容。任務與貼文的編號沿用，一個發布日只會有一筆任務
+_TASK_RESET = ('round', 'plan', 'cardPlan', 'cardPlanPages', 'cardPlanOnly', 'cardPlanRetry', 'cardFix', 'cardFixTry', 'cardHtml',
+               'waitingKind', 'waitingReason', 'resumeStage', 'ownerReminded', 'reviewNote', 'topicCard', 'topicPick', 'topicRedo',
+               'errRetry', 'retryAt', 'batchGo', 'cancelled', 'canvaUrl', 'processingRole', 'processingStartedAt')
+_POST_RESET = ('cardPlan', 'videoScript', 'videoUrl', 'fmt', 'noDesign', 'headline')
+
+
+def fill_slot(cfg, tok, fields, stage='making', post_extra=None, task_extra=None, note=''):
+    """把一篇新內容放進某個發布日。那天已經有還沒發、還沒做圖的貼文就沿用同一筆（舊內容先存進 archive），沒有才新建。
+    那天已經發布或已經有圖卡就不動，回傳 None。重複呼叫結果一樣，不會多出第二筆任務。"""
+    ds, now_ms = fields['postDate'], int(time.time() * 1000)
+    posts = db_get(cfg, tok, HY_ROOM, 'posts') or {}
+    same = [(pid, p) for pid, p in posts.items() if isinstance(p, dict) and p.get('date') == ds]
+    if any(p.get('done') or (p.get('link') or '').strip() for _, p in same):
+        return None
+    same.sort(key=lambda x: not x[1].get('agentTaskId'))
+    pid, old_post = same[0] if same else (None, {})
+    tid = old_post.get('agentTaskId')
+    old_task = (db_get(cfg, tok, ROOM, f'tasks/{tid}') or {}) if tid else {}
+    if pid:
+        db_patch(cfg, tok, ROOM, f'archive/{pid}_{now_ms}', {
+            'post': old_post, 'task': old_task or None, 'taskId': tid, 'at': now_ms,
+            'messages': (db_get(cfg, tok, ROOM, f'messages/{tid}') if tid else None)})
+    task = {k: None for k in _TASK_RESET}
+    task.update({k: fields.get(k) for k in ('title', 'type', 'postDate', 'brief', 'goal', 'batch') + POST_TAGS})
+    task.update({'stage': stage, 'round': 0, 'createdAt': now_ms, 'updatedAt': now_ms})
+    task.update(task_extra or {})
+    post = {k: None for k in _POST_RESET}
+    post.update({k: fields.get(k) for k in ('title', 'type', 'goal') + POST_TAGS})
+    post.update({'date': ds, 'ig': '', 'fb': '', 'cardText': '', 'cardType': 'carousel', 'done': False, 'agentStage': stage})
+    post.update(post_extra or {})
+    if not pid:
+        pid = db_post(cfg, tok, HY_ROOM, 'posts', {k: v for k, v in post.items() if v is not None})
+    task['hySocialId'] = pid
+    if old_task:
+        db_patch(cfg, tok, ROOM, f'tasks/{tid}', task)
+        db_patch(cfg, tok, ROOM, 'messages', {tid: None})     # 舊對話已進 archive，不清掉會被小兔當成上一版
+    else:
+        tid = db_post(cfg, tok, ROOM, 'tasks', {k: v for k, v in task.items() if v is not None})
+    post['agentTaskId'] = tid
+    db_patch(cfg, tok, HY_ROOM, f'posts/{pid}', post)
+    db_post(cfg, tok, ROOM, f'messages/{tid}', {'role': 'system', 'text': note or fields.get('brief') or fields['title'], 'createdAt': now_ms})
+    return tid
+
+
+def apply_choices(cfg, tok):
+    """她在協作平台勾好題目與觀點（status=chosen）→ 放進對應的發布日開始寫。純資料庫操作。"""
+    for key, p in (db_get(cfg, tok, ROOM, 'proposals') or {}).items():
+        if not isinstance(p, dict) or p.get('status') != 'chosen':
+            continue
+        hot = key.startswith('hot-')
+        items, picks = p.get('items') or [], p.get('picks') or {}
+        get = (lambda i: picks[i] if i < len(picks) else None) if isinstance(picks, list) else (lambda i: picks.get(str(i)))
+        n = 0
+        for i, it in enumerate(items):
+            if get(i) in ('A', 'B'):
+                n += bool(fill_slot(cfg, tok, item_task_fields(it, get(i), None if hot else key, p.get('theme', ''))))
+        db_patch(cfg, tok, ROOM, f'proposals/{key}', {'status': 'approved', 'notified': None})
+        if p.get('theme') and not hot:
+            db_patch(cfg, tok, HY_ROOM, 'themes', {key: p['theme']})
+        print(f"{time.strftime('%F %T')} {key} 照她勾的開始寫 {n} 篇")
+
+
+def hot_window(ds, now=None):
+    """熱點保留格現在該做什麼：發布前一週的週四 9 點～週五中午＝'find'，週五中午後＝'closed'，還沒到＝None。"""
+    now = now or time.localtime()
+    left = (date.fromisoformat(ds) - date(now.tm_year, now.tm_mon, now.tm_mday)).days
+    if left < 4 or (left == 4 and now.tm_hour >= 12):
+        return 'closed'
+    return 'find' if left == 4 or (left == 5 and now.tm_hour >= 9) else None
+
+
+def hot_posts(cfg, tok):
+    for pid, p in (db_get(cfg, tok, HY_ROOM, 'posts') or {}).items():
+        if (isinstance(p, dict) and p.get('slot') == 'hot' and not p.get('done') and not (p.get('link') or '').strip()
+                and re.match(r'^\d{4}-\d\d-\d\d$', p.get('date') or '')):
+            yield p
+
+
+def check_hot_topic(cfg, tok):
+    """有沒有保留格該找熱點了。每篇只找一次；回傳那篇貼文或 None。"""
+    for p in hot_posts(cfg, tok):
+        if hot_window(p['date']) == 'find' and not db_get(cfg, tok, ROOM, f'proposals/hot-{p["date"]}'):
+            return p
+    return None
+
+
+def close_hot_topics(cfg, tok):
+    """週五中午還沒選 → 安靜改用備用稿（備用稿一樣要她確認才做圖）。"""
+    for key, p in (db_get(cfg, tok, ROOM, 'proposals') or {}).items():
+        if key.startswith('hot-') and isinstance(p, dict) and p.get('status') == 'choosing' and hot_window(key[4:]) == 'closed':
+            db_patch(cfg, tok, ROOM, f'proposals/{key}', {'status': 'backup'})
+            print(f"{time.strftime('%F %T')} {key} 沒選熱點，用備用稿")
+
+
+def run_hot_topic(cfg, tok, post):
+    ds, key = post['date'], f'proposals/hot-{post["date"]}'
+    now_ms = int(time.time() * 1000)
+    db_patch(cfg, tok, ROOM, key, {'status': 'searching', 'createdAt': now_ms})     # 先佔位，失敗也不重複找
+    try:
+        out = run_claude(HOT_PROMPT.format(today=date.today().isoformat(), post_date=ds, backup=post.get('title', ''),
+                                           plan_file=PLAN_FILE, existing_posts=existing_hy_posts_summary(cfg, tok, ds)),
+                         allowed=PLANNER_ALLOWED + ',WebFetch', timeout=TIMEOUT)
+    except QuotaExhausted:
+        db_patch(cfg, tok, ROOM, 'proposals', {f'hot-{ds}': None})
+        raise
+    except Exception as e:
+        print('找熱點失敗，用備用稿：', e)
+        db_patch(cfg, tok, ROOM, key, {'status': 'backup', 'error': str(e)[:300]})
+        return
+    items = [dict(it, date=ds) for it in parse_proposal_items(out)
+             if it.get('pillar', '') in ('A', 'B', 'C') and it.get('a') and it.get('b') and 'http' in it.get('src', '')][:3]
+    db_patch(cfg, tok, ROOM, key, {'status': 'choosing' if items else 'backup', 'items': items, 'rawText': out,
+                                   'backup': post.get('title', '')})
+    if items:
+        line_push(cfg, f'🔥 {ds[5:].replace("-", "/")} 那篇找到 {len(items)} 個當週熱點，要換就到協作平台勾一個：\n{AGENT_HUB_URL}\n'
+                       f'週五中午前沒選，就用原本的備用稿')
 
 
 def boss_list_block():
@@ -2262,13 +2470,16 @@ def run_monthly_proposal(cfg, tok, target_key):
     ty, tm = (int(x) for x in target_key.split('-'))
     target_month_label = f'{ty} 年 {tm} 月'
     existing = existing_hy_posts_summary(cfg, tok, f'{target_key}-01')
-    prompt = PROPOSAL_PROMPT.format(target_month=target_month_label, existing_posts=existing,
+    slots = month_slots(target_key)
+    prompt = PROPOSAL_PROMPT.format(target_month=target_month_label, existing_posts=existing, plan_file=PLAN_FILE,
+                                     slots='\n'.join(f'- {d}：主軸 ' + (f'{ok}（熱點保留格）' if hot else ' 或 '.join(ok) + ('（看這個月哪個主軸缺，不推銷）' if len(ok) > 1 else ''))
+                                                     for d, ok, hot in slots),
                                      boss_list=boss_list_block(),
                                      group_notes=recent_group_chat_summary(cfg, tok))
     print(f"{time.strftime('%F %T')} 開始跑月規劃建議 / {target_key}")
     now_ms = int(time.time() * 1000)
     try:
-        out = run_claude(prompt, allowed=PLANNER_ALLOWED, timeout=TIMEOUT)
+        out = run_claude(prompt, allowed=PLANNER_ALLOWED + ',WebFetch', timeout=TIMEOUT)
     except QuotaExhausted:
         raise
     except Exception as e:
@@ -2277,17 +2488,21 @@ def run_monthly_proposal(cfg, tok, target_key):
     items = parse_proposal_items(out)
     theme = parse_proposal_theme(out)
     if SIMPLE_FLOW:
-        if items:
+        probs = proposal_problems(items, slots)
+        if probs:
+            print('排題沒過檢查：', probs)
             db_patch(cfg, tok, ROOM, f'proposals/{target_key}', {
-                'status': 'approved', 'auto': True, 'items': items, 'theme': theme, 'rawText': out, 'createdAt': now_ms})
-            create_batch_tasks(cfg, tok, target_key, items, theme)
-            if theme:
-                db_patch(cfg, tok, HY_ROOM, 'themes', {target_key: theme})   # 規劃表月曆上方顯示
-            print(f"{time.strftime('%F %T')} {target_key} 自動建了 {len(items)} 篇任務")
-        else:
-            db_patch(cfg, tok, ROOM, f'proposals/{target_key}', {
-                'status': 'pending', 'items': [], 'rawText': out, 'createdAt': now_ms})
-            line_push(cfg, f'⚠️ {target_month_label} 的禾言題目排不出來（格式解析失敗），到 agent-hub 看一下原始內容')
+                'status': 'failed', 'items': [], 'rawText': out, 'error': '、'.join(probs)[:300], 'createdAt': now_ms})
+            line_push(cfg, f'⚠️ {target_month_label} 的禾言題目沒排好（{probs[0]}），先沒有派工，請 Claude Code 看一下')
+            return
+        hot_days = {d for d, _, hot in slots if hot}
+        for it in items:
+            if it['date'] in hot_days:
+                it['slot'] = 'hot'
+        # 狀態用 choosing：她勾了題目與觀點才會派工（舊版網頁只認 pending，不會誤按）
+        db_patch(cfg, tok, ROOM, f'proposals/{target_key}', {
+            'status': 'choosing', 'items': items, 'theme': theme, 'rawText': out, 'createdAt': now_ms})
+        line_push(cfg, f'📅 {tm} 月禾言社群題目排好了（{len(items)} 篇），每篇勾一個觀點就會開始寫：\n{AGENT_HUB_URL}')
         return
     db_patch(cfg, tok, ROOM, f'proposals/{target_key}', {
         'status': 'pending', 'items': items, 'theme': theme, 'rawText': out, 'createdAt': now_ms})
@@ -2369,6 +2584,8 @@ def run_round(cfg, tok):
     # 這幾項要讀整份禾言規劃表，比較重。launchd 改成 20 秒一次是為了讓聊天快點被接到，
     # 掃描沒必要跟著變三倍，維持約一分鐘一次（2026-09-09）。
     if should_scan():
+        apply_choices(cfg, tok)           # 她勾好題目的，放進發布日開始寫
+        close_hot_topics(cfg, tok)        # 週五中午沒選熱點就用備用稿
         check_design_window(cfg, tok)     # 純資料庫操作，不吃額度
         check_owner_reminder(cfg, tok)    # 等朱兒確認的稿快到發布日了，提醒一次
         check_topic_reminder(cfg, tok)    # 題目卡快到期還沒勾：提醒一次／自動用第一個
@@ -2421,6 +2638,10 @@ def run_round(cfg, tok):
         return
 
     # 沒有任務/私聊要處理，這輪換去做背景維護：月規劃建議或定期稽核，一樣一次只做一件
+    hot = check_hot_topic(cfg, tok)
+    if hot:
+        run_hot_topic(cfg, tok2, hot)
+        return
     target = check_monthly_proposal(cfg, tok)
     if target:
         # 2026-10-20：排題目前先更新老闆關心清單（一輪只做一件，下一輪才排題目）

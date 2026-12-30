@@ -18,3 +18,7 @@
 
 # Codex 設定（含 API 金鑰，不進公開倉庫）
 .codex/config.toml
+
+# AI 剪輯工具的測試輸出（影片、口白、畫面），不進公開倉庫
+100_Todo/projects/ai-editor-v2/test-output
+100_Todo/projects/ai-editor-v2/assets/bgm
